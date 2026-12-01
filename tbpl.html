@@ -8,727 +8,745 @@
 <style>
 :root{
   --green:#1B5E20;--gp:#E8F5E9;--red:#C62828;--rp:#FFEBEE;
-  --blue:#1565C0;--bp:#E3F2FD;--gold:#7B5800;--gop:#FDF6E3;
-  --orange:#BF360C;--op:#FBE9E7;
+  --blue:#1565C0;--gold:#7B5800;
   --g9:#1a1a1a;--g7:#444;--g5:#777;--g3:#ccc;--g1:#f7f7f7;--w:#fff;
   --r:5px;--f:'Inter',system-ui,sans-serif;
 }
 *{box-sizing:border-box;margin:0;padding:0;}
 body{font-family:var(--f);background:#111;color:var(--g9);min-height:100vh;}
-.topbar{background:var(--green);padding:10px 14px;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;z-index:200;}
-.topbar-title h1{font-size:9px;font-weight:700;letter-spacing:.12em;color:rgba(255,255,255,.5);text-transform:uppercase;}
+.topbar{background:var(--green);padding:10px 14px;display:flex;justify-content:space-between;align-items:center;gap:8px;position:sticky;top:0;z-index:200;flex-wrap:wrap;}
+.topbar-title h1{font-size:9px;font-weight:700;letter-spacing:.12em;color:rgba(255,255,255,.55);text-transform:uppercase;}
 .topbar-title h2{font-size:15px;font-weight:800;color:#fff;}
-.top-btns{display:flex;gap:6px;}
-.tbtn{background:rgba(255,255,255,.12);border:1.5px solid rgba(255,255,255,.35);color:#fff;font-family:var(--f);font-size:10px;font-weight:700;padding:5px 11px;border-radius:4px;cursor:pointer;}
+.top-btns{display:flex;gap:6px;flex-wrap:wrap;}
+.tbtn{background:rgba(255,255,255,.12);border:1.5px solid rgba(255,255,255,.35);color:#fff;font-family:var(--f);font-size:10px;font-weight:700;padding:6px 11px;border-radius:4px;cursor:pointer;}
 .tbtn.primary{background:#fff;color:var(--green);}
 
-/* 3-column comparison */
-.comp3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:1px;margin:10px;border-radius:var(--r);overflow:hidden;background:#ccc;box-shadow:0 2px 8px rgba(0,0,0,.3);}
-.comp-col{padding:12px 14px;}
-.comp-col.cur{background:#ececec;}
-.comp-col.scen{background:var(--w);}
-.comp-col.tgt{background:#E8F5E9;}
-.comp-label{font-size:9px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;margin-bottom:5px;}
-.comp-col.cur .comp-label{color:var(--g5);}
-.comp-col.scen .comp-label{color:var(--blue);}
+.comp3{display:grid;grid-template-columns:1.1fr 1fr 1fr;gap:1px;margin:10px;border-radius:var(--r);overflow:hidden;background:#ccc;box-shadow:0 2px 8px rgba(0,0,0,.3);}
+.comp-col{padding:12px 14px;background:var(--w);}
+.comp-col.ref{background:#ececec;}
+.comp-col.tgt{background:var(--gp);}
+.comp-label{font-size:9px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;margin-bottom:6px;}
 .comp-col.tgt .comp-label{color:var(--green);}
+.comp-col.ref .comp-label{color:var(--g5);}
+.comp-col.net .comp-label{color:var(--blue);}
 .comp-net{font-size:22px;font-weight:900;line-height:1;}
-.comp-sub{font-size:10px;font-weight:600;margin-top:3px;}
-.comp-be{font-size:10px;color:var(--g5);margin-top:4px;}
+.comp-sub{font-size:11px;font-weight:600;margin-top:4px;line-height:1.35;}
+.pct-inp{width:78px;border:1.5px solid #A5D6A7;border-radius:3px;padding:4px 6px;font-size:18px;font-weight:900;font-family:var(--f);color:var(--green);text-align:right;background:#fff;}
+.pct-inp.ref{border-color:#ddd;color:var(--g7);font-size:18px;}
+.pct-inp:focus{outline:none;border-color:var(--blue);}
+.unit{font-size:14px;font-weight:800;color:var(--g7);margin-left:4px;}
 
-/* Revenue sliders */
-.rev-section{background:var(--w);border-radius:var(--r);margin:0 10px 8px;padding:12px 14px;}
-.rev-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px;}
-.rev-col-label{font-size:9px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;margin-bottom:5px;}
-.rev-amount{font-size:24px;font-weight:900;line-height:1;margin-bottom:6px;}
-.rev-locked{color:var(--g5);}
-.rev-scen{color:var(--blue);}
-.rev-tgt{color:var(--green);}
-input[type=range]{width:100%;height:4px;-webkit-appearance:none;border-radius:3px;background:var(--g3);margin:4px 0;}
+.card{background:var(--w);border-radius:var(--r);margin:0 10px 8px;padding:12px 14px;}
+.math-kicker{font-size:9px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--green);margin-bottom:6px;}
+.eq{font-size:18px;font-weight:800;line-height:1.45;}
+.eq span{font-weight:600;font-size:13px;color:var(--g7);}
+.eq + .eq{margin-top:2px;}
+.math-note{font-size:11px;color:var(--g5);margin-top:8px;line-height:1.45;}
+.pool-note{font-size:12px;font-weight:700;margin-top:6px;}
+.pool-note.bad{color:var(--red);}
+.pool-note.ok{color:var(--green);}
+.linkish{background:none;border:none;color:var(--blue);font-family:var(--f);font-size:11px;font-weight:700;cursor:pointer;padding:8px 0 0;text-decoration:underline;}
+
+.rev-grid{display:grid;grid-template-columns:1.3fr .9fr;gap:16px;align-items:end;}
+.rev-col-label{font-size:9px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;margin-bottom:5px;color:var(--g7);}
+.rev-inp{width:100%;max-width:220px;border:1.5px solid #ddd;border-radius:3px;padding:6px 8px;font-size:28px;font-weight:900;font-family:var(--f);color:var(--blue);text-align:right;background:#fff;}
+.rev-inp:focus,.grow-inp:focus{outline:none;border-color:var(--blue);}
+.grow-inp{width:110px;border:1.5px solid #ddd;border-radius:3px;padding:6px 8px;font-size:16px;font-weight:800;font-family:var(--f);text-align:right;}
+input[type=range]{width:100%;height:4px;-webkit-appearance:none;border-radius:3px;background:var(--g3);margin:6px 0;}
 input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:18px;border-radius:50%;background:var(--blue);cursor:pointer;box-shadow:0 1px 4px rgba(0,0,0,.2);}
-input.green-range::-webkit-slider-thumb{background:var(--green);}
-input.orange-range::-webkit-slider-thumb{background:var(--orange);}
 .rev-marks{display:flex;justify-content:space-between;font-size:9px;color:var(--g5);}
+.hint{font-size:11px;color:var(--g5);margin-top:4px;line-height:1.4;}
 
-/* Materials % row */
-.mat-section{background:var(--w);border-radius:var(--r);margin:0 10px 8px;padding:10px 14px;}
-.mat-grid{display:grid;grid-template-columns:auto 1fr 1fr 1fr;gap:10px;align-items:center;}
-.mat-label{font-size:11px;font-weight:700;color:var(--g7);}
-.mat-val{font-size:18px;font-weight:900;text-align:center;}
-
-/* P&L table */
 .pl-wrap{margin:0 10px 8px;border-radius:var(--r);overflow:hidden;background:var(--w);}
-.pl-sh{padding:8px 12px;font-size:9px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:#fff;display:grid;grid-template-columns:1fr 72px 72px 72px;gap:3px;align-items:center;}
-.sh-green{background:var(--green);}
-.sh-dark{background:#1a1a1a;}
-.sh-gold{background:var(--gold);}
-.sh-orange{background:var(--orange);}
-.pl-sh span{text-align:right;font-size:8px;}
-.pl-sh span:first-child{text-align:left;font-size:9px;}
-
-.pl-row{display:grid;grid-template-columns:1fr 72px 72px 72px;gap:3px;padding:7px 12px;border-bottom:1px solid #f0f0f0;align-items:center;}
+.pl-sh{padding:8px 12px;font-size:9px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#fff;background:#1a1a1a;display:grid;grid-template-columns:minmax(140px,1.6fr) 92px 108px 124px 92px;gap:6px;align-items:center;}
+.pl-sh span{text-align:right;}
+.pl-sh span:first-child{text-align:left;}
+.pl-row{display:grid;grid-template-columns:minmax(140px,1.6fr) 92px 108px 124px 92px;gap:6px;padding:7px 12px;border-bottom:1px solid #f0f0f0;align-items:center;}
 .pl-row:last-child{border-bottom:none;}
 .pl-row.alt{background:var(--g1);}
 .pl-row.sub{background:#efefef;}
-.pl-row.tot{background:var(--g9);}
-.pl-row.comm-row{background:#FFFDE7;}
-.pl-row.driven-row{background:var(--op);}
-.pl-row.disabled{opacity:.35;}
-
-.cell-l{min-width:0;}
-.cell-name{font-size:11px;font-weight:500;color:var(--g7);}
-.cell-name.bold{font-weight:700;color:var(--g9);}
-.cell-name.white{color:#fff;font-weight:800;}
-.cell-sub{font-size:9px;color:var(--g5);margin-top:1px;}
-
-/* Value cells */
-.vc{font-size:11px;font-weight:700;text-align:right;font-variant-numeric:tabular-nums;padding:2px 0;}
-.vc.cur{color:#aaa;}
-.vc.cur.neg{color:#bbb;}
-.vc.cur.pos{color:#66BB6A;}
-.vc.scen{color:var(--g9);}
-.vc.scen.neg{color:var(--red);}
-.vc.scen.pos{color:var(--green);}
-.vc.tgt{color:var(--green);}
-.vc.tgt.neg{color:#2E7D32;}
-.vc.tgt.pos{color:#1B5E20;}
-.vc.white{color:#fff!important;}
-
-/* Inputs */
-.num-inp{width:66px;border:1.5px solid #ddd;border-radius:3px;padding:3px 4px;font-size:10px;font-weight:700;font-family:var(--f);color:var(--g9);text-align:right;-moz-appearance:textfield;}
-.num-inp::-webkit-outer-spin-button,.num-inp::-webkit-inner-spin-button{-webkit-appearance:none;}
+.pl-row.gross{background:var(--gp);}
+.pl-row.net{background:var(--g9);color:#fff;}
+.pl-row.over{background:var(--rp);}
+.c-name{font-size:12px;font-weight:600;color:var(--g7);min-width:0;}
+.c-name b{color:var(--g9);font-weight:800;}
+.pl-row.net .c-name,.pl-row.net .c-bud,.pl-row.net .c-flag{color:#fff;}
+.c-sub{display:block;font-size:10px;font-weight:500;color:var(--g5);margin-top:1px;}
+.pl-row.net .c-sub{color:rgba(255,255,255,.7);}
+.c-pct,.c-bud,.c-act,.c-flag{text-align:right;}
+.c-bud{font-size:12px;font-weight:800;font-variant-numeric:tabular-nums;}
+.c-flag{font-size:10px;font-weight:800;}
+.flag-over{color:var(--red);}
+.flag-ok{color:#2E7D32;}
+.pl-row.net .flag-ok{color:#A5D6A7;}
+.pl-row.net .flag-over{color:#FFCDD2;}
+.num-inp{width:100%;max-width:116px;border:1.5px solid #ddd;border-radius:3px;padding:5px 6px;font-size:12px;font-weight:700;font-family:var(--f);color:var(--g9);text-align:right;background:#fff;}
 .num-inp:focus{outline:none;border-color:var(--blue);}
-.num-inp.green{border-color:#A5D6A7;}
-.num-inp.green:focus{border-color:var(--green);}
-.tog{position:relative;display:inline-block;width:30px;height:17px;flex-shrink:0;margin-right:4px;vertical-align:middle;}
-.tog input{opacity:0;width:0;height:0;}
-.tsl{position:absolute;cursor:pointer;inset:0;background:#ddd;border-radius:17px;transition:.2s;}
-.tsl:before{position:absolute;content:"";height:11px;width:11px;left:3px;bottom:3px;background:white;border-radius:50%;transition:.2s;}
-input:checked+.tsl{background:var(--green);}
-input:checked+.tsl:before{transform:translateX(13px);}
+.num-inp.pct{max-width:84px;}
+.mini{display:none;font-size:9px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--g5);text-align:left;margin-bottom:2px;}
 
-/* Commission config */
-.comm-config{background:#FFFDE7;border-top:1px solid #FFF176;padding:8px 12px;}
-.comm-row-inner{display:flex;align-items:center;gap:8px;flex-wrap:wrap;}
-.comm-row-inner label{font-size:10px;font-weight:600;color:var(--gold);}
-.comm-mode{font-size:10px;font-weight:700;padding:4px 10px;border-radius:20px;border:1.5px solid;cursor:pointer;background:transparent;}
-.comm-mode.active-rev{background:#F57F17;color:#fff;border-color:#F57F17;}
-.comm-mode.active-margin{background:var(--green);color:#fff;border-color:var(--green);}
-.comm-mode.inactive{color:var(--g5);border-color:var(--g3);}
+.fc-head{display:flex;justify-content:space-between;gap:8px;align-items:baseline;flex-wrap:wrap;margin-bottom:8px;}
+.fc-head h3{font-size:13px;font-weight:800;}
+.fc-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;border-radius:var(--r);border:1px solid #eee;}
+table.fc{border-collapse:collapse;min-width:980px;width:100%;background:#fff;}
+.fc th,.fc td{padding:6px 8px;font-size:11px;font-weight:700;text-align:right;border-bottom:1px solid #f0f0f0;white-space:nowrap;font-variant-numeric:tabular-nums;}
+.fc th{font-size:9px;letter-spacing:.04em;text-transform:uppercase;background:#1a1a1a;color:#fff;position:sticky;top:0;}
+.fc th:first-child,.fc td:first-child{text-align:left;position:sticky;left:0;z-index:2;background:#fff;min-width:168px;}
+.fc th:first-child{z-index:3;background:#1a1a1a;}
+.fc tr.sub td{background:#efefef;}
+.fc tr.sub td:first-child{background:#efefef;}
+.fc tr.gross td{background:var(--gp);}
+.fc tr.gross td:first-child{background:var(--gp);}
+.fc tr.net td{background:var(--g9);color:#fff;}
+.fc tr.net td:first-child{background:var(--g9);color:#fff;}
+.fc tr.short td{color:var(--red);}
+.fc tr.short td:first-child{color:var(--red);background:#fff;}
+.note{font-size:10px;color:#bbb;text-align:center;padding:4px 14px 18px;line-height:1.5;}
 
-/* Driven */
-.driven-config{background:var(--op);border-top:1px solid #FFCCBC;padding:8px 12px;}
-
-.note{font-size:9px;color:#555;text-align:center;padding:4px 10px 14px;line-height:1.5;}
-.pct-small{font-size:9px;font-weight:600;opacity:.65;display:block;margin-top:1px;}
-.pct-small.warn{color:#C62828;}
-.pct-small.ok{color:#2E7D32;}
-.bmark-wrap{margin:0 10px 8px;border-radius:var(--r);overflow:hidden;background:var(--w);}
-.bmark-grid{display:grid;grid-template-columns:1fr 80px 80px 80px;gap:0;}
-.bmark-sh{padding:8px 12px;font-size:9px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:#fff;background:#1565C0;display:grid;grid-template-columns:1fr 80px 80px 80px;gap:3px;}
-.bmark-sh span{text-align:right;font-size:8px;}
-.bmark-sh span:first-child{text-align:left;font-size:9px;}
-.bmark-row{display:grid;grid-template-columns:1fr 80px 80px 80px;gap:3px;padding:7px 12px;border-bottom:1px solid #f0f0f0;align-items:center;}
-.bmark-row:last-child{border-bottom:none;}
-.bmark-row.alt{background:var(--g1);}
-.bmark-name{font-size:11px;font-weight:500;color:var(--g7);}
-.bmark-cur{font-size:11px;font-weight:700;text-align:right;color:#aaa;}
-.bmark-std{font-size:11px;font-weight:700;text-align:right;color:#1565C0;}
-.bmark-gap{font-size:11px;font-weight:700;text-align:right;}
-.bmark-gap.good{color:#2E7D32;}
-.bmark-gap.bad{color:#C62828;}
-.bmark-gap.ok{color:#F57F17;}
-@media print{body{background:#fff;}.topbar{display:none;}.sh-dark,.sh-green,.sh-gold,.sh-orange,.pl-row.tot{-webkit-print-color-adjust:exact;print-color-adjust:exact;}}
+@media (max-width:720px){
+  .comp3,.rev-grid{grid-template-columns:1fr;}
+  .eq{font-size:16px;}
+  .pl-sh{display:none;}
+  .pl-row{grid-template-columns:1fr 1fr;gap:8px;padding:10px 12px;}
+  .c-name{grid-column:1 / -1;}
+  .mini{display:block;}
+  .c-pct,.c-bud,.c-act,.c-flag{text-align:left;}
+  .num-inp{font-size:16px;padding:8px;max-width:none;}
+  .pct-inp,.rev-inp,.grow-inp{font-size:16px;}
+  .pl-row.net .mini{color:rgba(255,255,255,.65);}
+}
+@media print{
+  body{background:#fff;}
+  .topbar{position:static;}
+  .top-btns,.linkish,input[type=range],.rev-marks{display:none!important;}
+  .pl-sh,.pl-row.net,.fc th,.fc tr.net td{-webkit-print-color-adjust:exact;print-color-adjust:exact;}
+  .fc-wrap{overflow:visible;border:none;}
+  table.fc{min-width:0;font-size:8px;}
+  .fc th,.fc td{font-size:8px;padding:3px 4px;}
+  .note{color:#333;}
+  @page{size:landscape;margin:0.4in;}
+}
 </style>
 </head>
 <body>
 
 <div class="topbar">
-  <div class="topbar-title"><h1>Trailblazers Landscaping</h1><h2>P&L — 3-Column Builder</h2></div>
+  <div class="topbar-title">
+    <h1>Trailblazers Landscaping</h1>
+    <h2>P&amp;L Builder</h2>
+  </div>
   <div class="top-btns">
-    <button class="tbtn" onclick="window.print()">🖨 Print</button>
-    <button class="tbtn primary" id="dlBtn">⬇ Download</button>
+    <button class="tbtn" type="button" onclick="document.getElementById('month').scrollIntoView({behavior:'smooth'})">This month</button>
+    <button class="tbtn" type="button" onclick="document.getElementById('forecast').scrollIntoView({behavior:'smooth'})">12-month</button>
+    <button class="tbtn primary" type="button" onclick="window.print()">Print</button>
   </div>
 </div>
 
-<!-- 3-column comparison -->
 <div class="comp3">
-  <div class="comp-col cur">
-    <div class="comp-label">🔒 Current</div>
-    <div class="comp-net" id="c-net" style="color:var(--red)">—</div>
-    <div class="comp-sub" id="c-status" style="color:var(--red)">—</div>
-    <div class="comp-be" id="c-be">BE: —</div>
-  </div>
-  <div class="comp-col scen">
-    <div class="comp-label">✏️ Scenario</div>
-    <div class="comp-net" id="s-net">—</div>
-    <div class="comp-sub" id="s-status">—</div>
-    <div class="comp-be" id="s-be">BE: —</div>
-  </div>
   <div class="comp-col tgt">
-    <div class="comp-label">🎯 Target</div>
-    <div class="comp-net" id="t-net">—</div>
-    <div class="comp-sub" id="t-status">—</div>
-    <div class="comp-be" id="t-be">BE: —</div>
+    <div class="comp-label">Margin target (after cost of goods)</div>
+    <div>
+      <input class="pct-inp" id="margin" inputmode="decimal" aria-label="Margin target after cost of goods, percent of revenue" value="25">
+      <span class="unit">%</span>
+    </div>
+    <div class="comp-sub" id="margin-dollars">—</div>
+  </div>
+  <div class="comp-col ref">
+    <div class="comp-label" id="actual-label">Current actual gross margin</div>
+    <div>
+      <input class="pct-inp ref" id="actual" inputmode="decimal" aria-label="Current actual gross margin, comparison only" value="">
+      <span class="unit">%</span>
+    </div>
+    <div class="comp-sub" id="gap">Comparison only. Not used in the budget.</div>
+  </div>
+  <div class="comp-col net">
+    <div class="comp-label">Net income vs target</div>
+    <div class="comp-net" id="net-hero">—</div>
+    <div class="comp-sub" id="net-status">—</div>
   </div>
 </div>
 
-<!-- Revenue -->
-<div class="rev-section">
+<div class="card" id="math">
+  <div class="math-kicker">How the target splits</div>
+  <div class="eq" id="math-eq1">—</div>
+  <div class="eq" id="math-eq2">—</div>
+  <div class="pool-note" id="pool-note"></div>
+  <p class="math-note" id="math-note"></p>
+  <button class="linkish" type="button" id="reset-pct">Reset percentages from the margin target</button>
+</div>
+
+<div class="card" id="month">
   <div class="rev-grid">
     <div>
-      <div class="rev-col-label">Current Revenue 🔒</div>
-      <div class="rev-amount rev-locked" id="c-rev-disp">$26,000</div>
-      <div style="font-size:9px;color:var(--g5);font-weight:600;">YTD monthly avg · $536K ÷ 9.7 months</div>
+      <div class="rev-col-label">Monthly revenue</div>
+      <input class="rev-inp" id="revenue" inputmode="decimal" aria-label="Monthly revenue" placeholder="Type monthly revenue" value="">
+      <input type="range" id="rev-slider" min="0" max="500000" step="1000" value="0" aria-label="Monthly revenue slider">
+      <div class="rev-marks"><span id="rev-min">$0</span><span id="rev-mid">$250K</span><span id="rev-max">$500K</span></div>
     </div>
     <div>
-      <div class="rev-col-label">Scenario Revenue ✏️</div>
-      <div class="rev-amount rev-scen" id="s-rev-disp">$26,000</div>
-      <input type="range" id="s-rev-slider" min="10000" max="150000" step="1000" value="55320">
-      <div class="rev-marks"><span>$10K</span><span>$80K</span><span>$150K</span></div>
-    </div>
-    <div>
-      <div class="rev-col-label">Target Revenue 🎯</div>
-      <div class="rev-amount rev-tgt" id="t-rev-disp">$70,000</div>
-      <input type="range" class="green-range" id="t-rev-slider" min="10000" max="150000" step="1000" value="70000">
-      <div class="rev-marks"><span>$10K</span><span>$80K</span><span>$150K</span></div>
+      <div class="rev-col-label">Monthly revenue growth</div>
+      <div>
+        <input class="grow-inp" id="growth" inputmode="decimal" aria-label="Monthly revenue growth percent" value="0">
+        <span class="unit">%</span>
+      </div>
+      <div class="hint" id="growth-hint">—</div>
     </div>
   </div>
 </div>
 
-<!-- Materials % -->
-<div class="mat-section">
-  <div class="mat-grid">
-    <div class="mat-label">Materials % of Revenue (COGS)</div>
-    <div style="text-align:center;">
-      <div style="font-size:9px;font-weight:700;color:var(--g5);margin-bottom:2px;">CURRENT</div>
-      <div class="mat-val" style="color:#aaa;" id="c-mat-disp">—%</div>
-    </div>
-    <div>
-      <div style="font-size:9px;font-weight:700;color:var(--blue);margin-bottom:2px;text-align:center;">SCENARIO</div>
-      <div class="mat-val rev-scen" id="s-mat-disp">—%</div>
-      <input type="range" id="s-mat-slider" min="5" max="60" step="5" value="20">
-    </div>
-    <div>
-      <div style="font-size:9px;font-weight:700;color:var(--green);margin-bottom:2px;text-align:center;">TARGET</div>
-      <div class="mat-val rev-tgt" id="t-mat-disp">—%</div>
-      <input type="range" class="green-range" id="t-mat-slider" min="5" max="60" step="5" value="20">
-    </div>
-  </div>
-  <div style="font-size:9px;color:var(--g5);margin-top:6px;">Current QB shows ~3% COGS (materials not coded correctly) · Business plan assumed 55% · Adjust to your real job cost</div>
-</div>
+<div class="pl-wrap" id="sheet"></div>
 
-<!-- Commission -->
-<div class="pl-wrap">
-  <div class="pl-sh sh-gold">
-    <span>Commission</span><span>Current</span><span>Scenario</span><span>Target</span>
+<div class="card" id="forecast">
+  <div class="fc-head">
+    <h3>12-month forecast · Dec 2026 – Nov 2027</h3>
+    <div class="hint" id="fc-blurb" style="margin:0">Each month uses that month’s revenue times the planning percentages.</div>
   </div>
-  <div class="pl-row comm-row">
-    <div class="cell-l">
-      <div class="cell-name bold" style="color:var(--gold)">Sales Commission</div>
-      <div class="cell-sub" id="comm-mode-desc">paid to closer on each job</div>
-    </div>
-    <div class="vc cur neg" id="c-comm">—</div>
-    <div class="vc scen neg" id="s-comm">—</div>
-    <div class="vc tgt neg" id="t-comm">—</div>
-  </div>
-  <div class="comm-config">
-    <div class="comm-row-inner">
-      <label>Mode:</label>
-      <button class="comm-mode active-rev" id="btn-rev" onclick="setCommMode('rev')">% of Revenue</button>
-      <button class="comm-mode inactive" id="btn-margin" onclick="setCommMode('margin')">% of Gross Profit</button>
-      <label>Scen rate:</label>
-      <input type="number" class="num-inp" id="s-comm-rate" value="7.5" min="0" max="25" step="0.5">%
-      <label>Target rate:</label>
-      <input type="number" class="num-inp green" id="t-comm-rate" value="12" min="0" max="25" step="0.5">%
-    </div>
-  </div>
-  <div class="pl-row sub">
-    <div class="cell-l"><div class="cell-name bold">Net After COGS + Commission</div></div>
-    <div class="vc cur" id="c-after-comm">—</div>
-    <div class="vc scen" id="s-after-comm">—</div>
-    <div class="vc tgt" id="t-after-comm">—</div>
+  <div class="fc-wrap">
+    <table class="fc" id="fc-table"></table>
   </div>
 </div>
 
-<!-- Labor -->
-<div class="pl-wrap">
-  <div class="pl-sh sh-dark">
-    <span>Labor (+15% tax loaded)</span><span>Current</span><span>Scenario</span><span>Target</span>
-  </div>
-  <!-- Dylan -->
-  <div class="pl-row" id="row-dylan">
-    <div class="cell-l"><div class="cell-name">Dylan</div><div class="cell-sub">$40/hr × 40hrs</div></div>
-    <div class="vc cur neg">($7,968)</div>
-    <div class="vc scen neg" style="display:flex;justify-content:flex-end;"><input type="number" class="num-inp" id="s-dylan" value="7968" min="0" max="25000"></div>
-    <div class="vc tgt neg" style="display:flex;justify-content:flex-end;"><input type="number" class="num-inp green" id="t-dylan" value="7968" min="0" max="25000"></div>
-  </div>
-  <!-- Justin -->
-  <div class="pl-row alt">
-    <div class="cell-l"><div class="cell-name">Justin</div><div class="cell-sub">$25/hr × 40hrs</div></div>
-    <div class="vc cur neg">($4,980)</div>
-    <div class="vc scen neg" style="display:flex;justify-content:flex-end;"><input type="number" class="num-inp" id="s-justin" value="4980" min="0" max="25000"></div>
-    <div class="vc tgt neg" style="display:flex;justify-content:flex-end;"><input type="number" class="num-inp green" id="t-justin" value="4980" min="0" max="25000"></div>
-  </div>
-  <!-- Bryce -->
-  <div class="pl-row">
-    <div class="cell-l"><div class="cell-name">Bryce — Base</div><div class="cell-sub">$80K/yr · adjust to model restructure</div></div>
-    <div class="vc cur neg">($7,667)</div>
-    <div class="vc scen neg" style="display:flex;justify-content:flex-end;"><input type="number" class="num-inp" id="s-bryce" value="7667" min="0" max="25000"></div>
-    <div class="vc tgt neg" style="display:flex;justify-content:flex-end;"><input type="number" class="num-inp green" id="t-bryce" value="5292" min="0" max="25000"></div>
-  </div>
-  <!-- Admin -->
-  <div class="pl-row alt">
-    <div class="cell-l"><div class="cell-name">Admin</div><div class="cell-sub">PT · $25/hr × 20hrs</div></div>
-    <div class="vc cur neg">($2,490)</div>
-    <div class="vc scen neg" style="display:flex;justify-content:flex-end;"><input type="number" class="num-inp" id="s-admin" value="2490" min="0" max="25000"></div>
-    <div class="vc tgt neg" style="display:flex;justify-content:flex-end;"><input type="number" class="num-inp green" id="t-admin" value="1245" min="0" max="25000"></div>
-  </div>
-  <!-- Rich -->
-  <div class="pl-row">
-    <div class="cell-l">
-      <div class="cell-name" style="display:flex;align-items:center;">
-        <label class="tog"><input type="checkbox" id="tog-s-rich"><span class="tsl"></span></label>Rich — Draw
-        <label class="tog" style="margin-left:12px;"><input type="checkbox" id="tog-t-rich"><span class="tsl"></span></label><span style="color:var(--green);">Tgt</span>
-      </div>
-      <div class="cell-sub">Spring — toggle on to include</div>
-    </div>
-    <div class="vc cur">($0)</div>
-    <div class="vc scen neg" style="display:flex;justify-content:flex-end;"><input type="number" class="num-inp" id="s-rich" value="2500" min="0" max="10000" disabled></div>
-    <div class="vc tgt neg" style="display:flex;justify-content:flex-end;"><input type="number" class="num-inp green" id="t-rich" value="2500" min="0" max="10000" disabled></div>
-  </div>
-  <div class="pl-row sub">
-    <div class="cell-l"><div class="cell-name bold">Total Labor</div></div>
-    <div class="vc cur neg">($23,105)</div>
-    <div class="vc scen neg" id="s-labor-tot">—</div>
-    <div class="vc tgt neg" id="t-labor-tot">—</div>
-  </div>
-</div>
-
-<!-- Equipment -->
-<div class="pl-wrap">
-  <div class="pl-sh sh-dark">
-    <span>Equipment · toggle = sold</span><span>Current</span><span>Scenario</span><span>Target</span>
-  </div>
-  <!-- S595 -->
-  <div class="pl-row" id="row-s595">
-    <div class="cell-l">
-      <div class="cell-name" style="display:flex;align-items:center;">
-        <label class="tog"><input type="checkbox" id="tog-s-s595" checked><span class="tsl"></span></label>S595 Skid Steer
-        <label class="tog" style="margin-left:8px;"><input type="checkbox" id="tog-t-s595" checked><span class="tsl"></span></label><span style="font-size:9px;color:var(--green)">Tgt</span>
-      </div>
-      <div class="cell-sub">Kinetic · $974/mo</div>
-    </div>
-    <div class="vc cur neg">($974)</div>
-    <div class="vc scen neg" id="sv-s595">—</div>
-    <div class="vc tgt neg" id="tv-s595">—</div>
-  </div>
-  <!-- Bandit -->
-  <div class="pl-row alt" id="row-bandit">
-    <div class="cell-l">
-      <div class="cell-name" style="display:flex;align-items:center;">
-        <label class="tog"><input type="checkbox" id="tog-s-bandit" checked><span class="tsl"></span></label>Stump Grinder (Bandit)
-        <label class="tog" style="margin-left:8px;"><input type="checkbox" id="tog-t-bandit"><span class="tsl"></span></label><span style="font-size:9px;color:var(--green)">Tgt</span>
-      </div>
-      <div class="cell-sub">$736/mo · for sale</div>
-    </div>
-    <div class="vc cur neg">($736)</div>
-    <div class="vc scen neg" id="sv-bandit">—</div>
-    <div class="vc tgt neg" id="tv-bandit">—</div>
-  </div>
-  <!-- Dump -->
-  <div class="pl-row" id="row-dump">
-    <div class="cell-l">
-      <div class="cell-name" style="display:flex;align-items:center;color:var(--blue);">
-        <label class="tog"><input type="checkbox" id="tog-s-dump"><span class="tsl"></span></label>Dump Trailer (Green)
-        <label class="tog" style="margin-left:8px;"><input type="checkbox" id="tog-t-dump"><span class="tsl"></span></label><span style="font-size:9px;color:var(--green)">Tgt</span>
-      </div>
-      <div class="cell-sub">$642/mo lease</div>
-    </div>
-    <div class="vc cur neg">($642)</div>
-    <div class="vc scen neg" id="sv-dump">—</div>
-    <div class="vc tgt neg" id="tv-dump">—</div>
-  </div>
-  <!-- GMC -->
-  <div class="pl-row alt" id="row-gmc">
-    <div class="cell-l">
-      <div class="cell-name" style="display:flex;align-items:center;">
-        <label class="tog"><input type="checkbox" id="tog-s-gmc" checked><span class="tsl"></span></label>GMC
-        <label class="tog" style="margin-left:8px;"><input type="checkbox" id="tog-t-gmc" checked><span class="tsl"></span></label><span style="font-size:9px;color:var(--green)">Tgt</span>
-      </div>
-      <div class="cell-sub">$800/mo</div>
-    </div>
-    <div class="vc cur neg">($800)</div>
-    <div class="vc scen neg" id="sv-gmc">—</div>
-    <div class="vc tgt neg" id="tv-gmc">—</div>
-  </div>
-  <!-- F450 -->
-  <div class="pl-row" id="row-f450">
-    <div class="cell-l">
-      <div class="cell-name" style="display:flex;align-items:center;">
-        <label class="tog"><input type="checkbox" id="tog-s-f450" checked><span class="tsl"></span></label>Ford F-450
-        <label class="tog" style="margin-left:8px;"><input type="checkbox" id="tog-t-f450"><span class="tsl"></span></label><span style="font-size:9px;color:var(--green)">Tgt</span>
-      </div>
-      <div class="cell-sub">$316/mo · blown motor</div>
-    </div>
-    <div class="vc cur neg">($316)</div>
-    <div class="vc scen neg" id="sv-f450">—</div>
-    <div class="vc tgt neg" id="tv-f450">—</div>
-  </div>
-  <!-- F350 -->
-  <div class="pl-row alt" id="row-f350">
-    <div class="cell-l">
-      <div class="cell-name" style="display:flex;align-items:center;">
-        <label class="tog"><input type="checkbox" id="tog-s-f350" checked><span class="tsl"></span></label>Ford F-350
-        <label class="tog" style="margin-left:8px;"><input type="checkbox" id="tog-t-f350" checked><span class="tsl"></span></label><span style="font-size:9px;color:var(--green)">Tgt</span>
-      </div>
-      <div class="cell-sub">$329/mo</div>
-    </div>
-    <div class="vc cur neg">($329)</div>
-    <div class="vc scen neg" id="sv-f350">—</div>
-    <div class="vc tgt neg" id="tv-f350">—</div>
-  </div>
-  <div class="pl-row sub">
-    <div class="cell-l"><div class="cell-name bold">Total Equipment</div></div>
-    <div class="vc cur neg">($3,155)</div>
-    <div class="vc scen neg" id="s-equip-tot">—</div>
-    <div class="vc tgt neg" id="t-equip-tot">—</div>
-  </div>
-</div>
-
-<!-- Other Fixed -->
-<div class="pl-wrap">
-  <div class="pl-sh sh-dark">
-    <span>Other Fixed Costs</span><span>Current</span><span>Scenario</span><span>Target</span>
-  </div>
-  <div class="pl-row">
-    <div class="cell-l"><div class="cell-name">Insurance</div></div>
-    <div class="vc cur neg">($4,000)</div>
-    <div class="vc scen neg" style="display:flex;justify-content:flex-end;"><input type="number" class="num-inp" id="s-ins" value="4000" min="0" max="20000"></div>
-    <div class="vc tgt neg" style="display:flex;justify-content:flex-end;"><input type="number" class="num-inp green" id="t-ins" value="4000" min="0" max="20000"></div>
-  </div>
-  <div class="pl-row alt">
-    <div class="cell-l"><div class="cell-name">Marketing (incl. GHL)</div></div>
-    <div class="vc cur neg">($3,300)</div>
-    <div class="vc scen neg" style="display:flex;justify-content:flex-end;"><input type="number" class="num-inp" id="s-mkt" value="3300" min="0" max="20000"></div>
-    <div class="vc tgt neg" style="display:flex;justify-content:flex-end;"><input type="number" class="num-inp green" id="t-mkt" value="2000" min="0" max="20000"></div>
-  </div>
-  <div class="pl-row">
-    <div class="cell-l"><div class="cell-name">Rent / Yard</div></div>
-    <div class="vc cur neg">($1,400)</div>
-    <div class="vc scen neg" style="display:flex;justify-content:flex-end;"><input type="number" class="num-inp" id="s-rent" value="1400" min="0" max="10000"></div>
-    <div class="vc tgt neg" style="display:flex;justify-content:flex-end;"><input type="number" class="num-inp green" id="t-rent" value="1400" min="0" max="10000"></div>
-  </div>
-  <div class="pl-row alt">
-    <div class="cell-l"><div class="cell-name">Fuel</div></div>
-    <div class="vc cur neg">($1,250)</div>
-    <div class="vc scen neg" style="display:flex;justify-content:flex-end;"><input type="number" class="num-inp" id="s-fuel" value="1250" min="0" max="10000"></div>
-    <div class="vc tgt neg" style="display:flex;justify-content:flex-end;"><input type="number" class="num-inp green" id="t-fuel" value="1000" min="0" max="10000"></div>
-  </div>
-  <div class="pl-row">
-    <div class="cell-l"><div class="cell-name">Software (Jobber + QB)</div></div>
-    <div class="vc cur neg">($200)</div>
-    <div class="vc scen neg" style="display:flex;justify-content:flex-end;"><input type="number" class="num-inp" id="s-sw" value="200" min="0" max="2000"></div>
-    <div class="vc tgt neg" style="display:flex;justify-content:flex-end;"><input type="number" class="num-inp green" id="t-sw" value="200" min="0" max="2000"></div>
-  </div>
-  <div class="pl-row alt">
-    <div class="cell-l"><div class="cell-name">Phones + Supplies</div></div>
-    <div class="vc cur neg">($260)</div>
-    <div class="vc scen neg" style="display:flex;justify-content:flex-end;"><input type="number" class="num-inp" id="s-misc" value="260" min="0" max="2000"></div>
-    <div class="vc tgt neg" style="display:flex;justify-content:flex-end;"><input type="number" class="num-inp green" id="t-misc" value="260" min="0" max="2000"></div>
-  </div>
-  <div class="pl-row sub">
-    <div class="cell-l"><div class="cell-name bold">Total Other Fixed</div></div>
-    <div class="vc cur neg">($10,410)</div>
-    <div class="vc scen neg" id="s-other-tot">—</div>
-    <div class="vc tgt neg" id="t-other-tot">—</div>
-  </div>
-</div>
-
-<!-- Driven -->
-<div class="pl-wrap">
-  <div class="pl-sh sh-orange">
-    <span>Driven Repayment · profit-based only</span><span>Current</span><span>Scenario</span><span>Target</span>
-  </div>
-  <div class="pl-row driven-row">
-    <div class="cell-l">
-      <div class="cell-name" style="display:flex;align-items:center;color:var(--orange);">
-        <label class="tog"><input type="checkbox" id="tog-s-driven"><span class="tsl" style=""></span></label>
-        <span>Driven Repayment (Scen)</span>
-      </div>
-      <div class="cell-sub" style="color:var(--orange);" id="driven-calc">toggle on to model</div>
-    </div>
-    <div class="vc cur">$0</div>
-    <div class="vc scen neg" id="sv-driven">$0</div>
-    <div class="vc tgt" style="color:#999;">TBD</div>
-  </div>
-  <div class="driven-config">
-    <div class="comm-row-inner">
-      <label style="color:var(--orange);font-size:10px;font-weight:600;">% of profit:</label>
-      <input type="range" class="orange-range" id="driven-pct-slider" min="5" max="50" step="5" value="25" style="flex:1;">
-      <div style="font-size:14px;font-weight:900;color:var(--orange);width:32px;" id="driven-pct-val">25%</div>
-      <label style="color:var(--orange);font-size:10px;font-weight:600;">Balance: $</label>
-      <input type="number" class="num-inp" id="driven-bal" value="45000" min="0" max="500000" style="border-color:#FFAB91;width:76px;">
-    </div>
-  </div>
-</div>
-
-<!-- Net -->
-<div class="pl-wrap" style="margin-bottom:10px;">
-  <div class="pl-row tot">
-    <div class="cell-l"><div class="cell-name white" style="font-size:13px;font-weight:900;">NET PROFIT / LOSS</div></div>
-    <div class="vc white" id="c-net-row" style="font-size:13px;">—</div>
-    <div class="vc white" id="s-net-row" style="font-size:13px;">—</div>
-    <div class="vc white" id="t-net-row" style="font-size:13px;">—</div>
-  </div>
-</div>
-
-<!-- INDUSTRY BENCHMARKS -->
-<div class="bmark-wrap">
-  <div class="bmark-sh">
-    <span>Industry Benchmarks — Landscaping</span>
-    <span>Your %</span><span>Industry Std</span><span>Gap</span>
-  </div>
-  <div class="bmark-row"><div class="bmark-name">Materials / COGS</div><div class="bmark-cur" id="bm-mat">—</div><div class="bmark-std">25–35%</div><div class="bmark-gap" id="bg-mat">—</div></div>
-  <div class="bmark-row alt"><div class="bmark-name">Total Labor</div><div class="bmark-cur" id="bm-labor">—</div><div class="bmark-std">25–35%</div><div class="bmark-gap" id="bg-labor">—</div></div>
-  <div class="bmark-row"><div class="bmark-name">Commission</div><div class="bmark-cur" id="bm-comm">—</div><div class="bmark-std">3–8%</div><div class="bmark-gap" id="bg-comm">—</div></div>
-  <div class="bmark-row alt"><div class="bmark-name">Marketing</div><div class="bmark-cur" id="bm-mkt">—</div><div class="bmark-std">3–5%</div><div class="bmark-gap" id="bg-mkt">—</div></div>
-  <div class="bmark-row"><div class="bmark-name">Insurance</div><div class="bmark-cur" id="bm-ins">—</div><div class="bmark-std">2–4%</div><div class="bmark-gap" id="bg-ins">—</div></div>
-  <div class="bmark-row alt"><div class="bmark-name">Equipment Payments</div><div class="bmark-cur" id="bm-equip">—</div><div class="bmark-std">3–6%</div><div class="bmark-gap" id="bg-equip">—</div></div>
-  <div class="bmark-row"><div class="bmark-name">Gross Margin (after COGS)</div><div class="bmark-cur" id="bm-gm">—</div><div class="bmark-std">45–65%</div><div class="bmark-gap" id="bg-gm">—</div></div>
-  <div class="bmark-row alt"><div class="bmark-name">Net Profit</div><div class="bmark-cur" id="bm-net">—</div><div class="bmark-std">10–15%</div><div class="bmark-gap" id="bg-net">—</div></div>
-  <div class="bmark-row" style="background:#E3F2FD;">
-    <div class="bmark-name" style="font-weight:700;color:#1565C0;">⚡ Note: % improves as revenue grows</div>
-    <div class="bmark-std" colspan="3" style="color:#1565C0;text-align:right;font-size:9px;" id="bm-note">At $26K/mo fixed costs dominate</div>
-    <div></div><div></div>
-  </div>
-</div>
-<div class="note">
-  Current column locked to Oct actual · Scenario + Target columns fully adjustable<br>
-  Materials % is the key variable — adjust to your real job cost, not the plan assumption<br>
-  Target defaults show lean structure: Bandit+Dump+F450 sold, Bryce at $55K base, marketing cut
-</div>
+<p class="note" id="foot-note"></p>
 
 <script>
-// ── LOCKED CURRENT ──────────────────────────────────────────────────────────
-const CUR={rev:55320,matPct:0.20,labor:23105,equip:3797,other:10410,commRate:0.075,commOnRev:true};
+const COMPANY = {
+  id: 'tb',
+  kicker: 'Trailblazers Landscaping',
+  actualLabel: 'Current actual gross margin (comparison only)',
+  actualDefault: null,
+  revenueDefault: 0,
+  growthDefault: 0,
+  growthHint: 'Growth compounds each month from Dec 2026 through Nov 2027. Budgets use the margin target, not the actual margin.',
+  revSlider: { min: 0, max: 500000, step: 1000 }
+};
 
-let commMode='rev'; // 'rev' or 'margin'
+const LINES = [
+  { id: 'rent', name: 'Rent' },
+  { id: 'ins', name: 'Insurance' },
+  { id: 'soft', name: 'Software' },
+  { id: 'veh', name: 'Vehicles and fuel' },
+  { id: 'mkt', name: 'Marketing' },
+  { id: 'prof', name: 'Professional fees' },
+  { id: 'util', name: 'Utilities' },
+  { id: 'oth', name: 'Other' }
+];
 
-const $=id=>document.getElementById(id);
-const fmt=n=>{const a=Math.abs(n),s='$'+Math.round(a).toLocaleString();return n<0?'('+s+')':s;};
-const pos=n=>'$'+Math.round(Math.abs(n)).toLocaleString();
-const fmtSign=n=>(n>=0?'+':'')+fmt(n);
-const pct=n=>Math.round(n*100)+'%';
+const MONTHS = ['Dec 2026','Jan 2027','Feb 2027','Mar 2027','Apr 2027','May 2027','Jun 2027','Jul 2027','Aug 2027','Sep 2027','Oct 2027','Nov 2027'];
 
-function setCommMode(m){
-  commMode=m;
-  $('btn-rev').className='comm-mode '+(m==='rev'?'active-rev':'inactive');
-  $('btn-margin').className='comm-mode '+(m==='margin'?'active-margin':'inactive');
-  $('comm-mode-desc').textContent=m==='rev'?'% of gross revenue — paid to closer':'% of gross profit — rewards high-margin jobs';
-  update();
+// Planning rule: monthBudget() reads margin, net, labor, and line percentages only.
+// actualMargin is a reference. It is never an argument to the budget.
+const state = {
+  margin: 25,
+  actualMargin: null,
+  net: 12,
+  labor: 7,
+  otherPool: 6,
+  linePct: {},
+  linesCustom: false,
+  revenue: 0,
+  growth: 0
+};
+
+const $ = id => document.getElementById(id);
+const round2 = n => Math.round(n * 100) / 100;
+const clamp = (n, a, b) => Math.min(b, Math.max(a, n));
+
+function fmtPct(n){
+  if (!Number.isFinite(n)) return '—';
+  const r = round2(n);
+  const cents = Math.round(r * 100);
+  if (cents % 100 === 0) return (cents / 100) + '%';
+  if (cents % 10 === 0) return (cents / 100).toFixed(1) + '%';
+  return (cents / 100).toFixed(2) + '%';
+}
+function fmtPctInput(n){
+  if (!Number.isFinite(n)) return '';
+  const cents = Math.round(n * 100);
+  if (cents % 100 === 0) return String(cents / 100);
+  if (cents % 10 === 0) return (cents / 100).toFixed(1);
+  return (cents / 100).toFixed(2);
+}
+function money(n){
+  const neg = n < -0.5;
+  const s = '$' + Math.abs(Math.round(n)).toLocaleString('en-US');
+  return neg ? '(' + s + ')' : s;
+}
+function moneyOrDash(n){
+  if (!state.revenue) return '—';
+  return money(n);
 }
 
-function calcComm(rev,matPct,rate,mode){
-  const gp=rev*(1-matPct);
-  return mode==='rev'?rev*rate:gp*rate;
+function lineSum(){
+  return round2(LINES.reduce((s, l) => s + (state.linePct[l.id] || 0), 0));
 }
 
-function calcNet(rev,matPct,commRate,commMode,labor,equip,other,drivenPayment){
-  const gp=rev*(1-matPct);
-  const comm=calcComm(rev,matPct,commRate,commMode);
-  return gp-comm-labor-equip-other-drivenPayment;
+function applyMarginTarget(m){
+  state.margin = clamp(round2(m), 0, 100);
+  state.net = round2(state.margin * 12 / 25);
+  state.labor = round2(state.margin * 7 / 25);
+  state.otherPool = round2(state.margin - state.net - state.labor);
+  state.linesCustom = false;
+  distributeOtherEqual();
 }
 
-function calcBE(labor,equip,other,matPct,commRate,commMode){
-  // BE: rev*(1-matPct) - comm - fixed = 0
-  // if commOnRev: rev*(1-matPct-commRate) = fixed → rev = fixed/(1-matPct-commRate)
-  // if commOnMargin: rev*(1-matPct)*(1-commRate) = fixed → rev = fixed/((1-matPct)*(1-commRate))
-  const fixed=labor+equip+other;
-  if(commMode==='rev') return Math.round(fixed/((1-matPct)-commRate));
-  else return Math.round(fixed/((1-matPct)*(1-commRate)));
-}
-
-function getEquip(prefix){
-  const items={s595:974,bandit:736,dump:0,gmc:800,f450:316,f350:329};
-  let total=0;
-  Object.entries(items).forEach(([k,v])=>{
-    const on=$('tog-'+prefix+'-'+k).checked;
-    const rowEl=$('row-'+k);
-    if(rowEl) rowEl.classList.toggle('disabled',!on&&prefix==='s');
-    if(on) total+=v;
-    const el=$(prefix+'v-'+k);
-    if(el) el.textContent=on?fmt(-v):'—';
+function distributeOtherEqual(){
+  if (state.otherPool <= 0){
+    LINES.forEach(l => { state.linePct[l.id] = 0; });
+    return;
+  }
+  const poolCents = Math.round(state.otherPool * 100);
+  const base = Math.floor(poolCents / LINES.length);
+  let rem = poolCents - base * LINES.length;
+  LINES.forEach(l => {
+    const cents = base + (rem > 0 ? 1 : 0);
+    if (rem > 0) rem -= 1;
+    state.linePct[l.id] = cents / 100;
   });
-  return total;
 }
 
-function getLabor(prefix){
-  const sRich=$('tog-s-rich').checked, tRich=$('tog-t-rich').checked;
-  $('s-rich').disabled=!sRich; $('t-rich').disabled=!tRich;
-  const d=parseFloat($(`${prefix}-dylan`).value)||0;
-  const j=parseFloat($(`${prefix}-justin`).value)||0;
-  const b=parseFloat($(`${prefix}-bryce`).value)||0;
-  const a=parseFloat($(`${prefix}-admin`).value)||0;
-  const r=prefix==='s'?(sRich?(parseFloat($('s-rich').value)||0):0):(tRich?(parseFloat($('t-rich').value)||0):0);
-  return d+j+b+a+r;
+function syncOtherPool(){
+  state.otherPool = round2(state.margin - state.net - state.labor);
+  if (!state.linesCustom) distributeOtherEqual();
 }
 
-function getOther(prefix){
-  return ['ins','mkt','rent','fuel','sw','misc'].reduce((sum,k)=>sum+(parseFloat($(prefix+'-'+k).value)||0),0);
+// Largest-remainder split so visible dollars add up to the pool.
+function allocate(total, weights){
+  const n = weights.length;
+  if (n === 0) return [];
+  const sumW = weights.reduce((a, b) => a + b, 0);
+  if (total === 0 || sumW <= 0) return weights.map(() => 0);
+  const raw = weights.map(w => total * w / sumW);
+  const base = raw.map(x => Math.floor(x));
+  let left = total - base.reduce((a, b) => a + b, 0);
+  const order = raw.map((x, i) => ({ i, frac: x - base[i] })).sort((a, b) => b.frac - a.frac || a.i - b.i);
+  for (let k = 0; k < left; k++) base[order[k % order.length].i] += 1;
+  return base;
 }
 
-function statusText(net,be,rev){
-  if(net<0) return{t:'🔴 Losing money',c:'var(--red)'};
-  if(rev<be*1.1) return{t:'🟡 Thin margin',c:'#C65100'};
-  return{t:'🟢 Profitable',c:'var(--green)'};
+function monthBudget(rev){
+  rev = Math.round(Number(rev) || 0);
+  const gross = Math.round(rev * state.margin / 100);
+  const cogs = rev - gross;
+  const labor = Math.round(rev * state.labor / 100);
+  const netTarget = Math.round(rev * state.net / 100);
+  const weights = LINES.map(l => state.linePct[l.id] || 0);
+  const pctSum = round2(weights.reduce((a, b) => a + b, 0));
+  const balanced = Math.abs((state.net + state.labor + pctSum) - state.margin) < 0.02 && state.otherPool >= 0;
+  let lineDollars;
+  let otherTotal;
+  if (balanced){
+    otherTotal = gross - labor - netTarget;
+    lineDollars = allocate(otherTotal, weights);
+  } else {
+    lineDollars = weights.map(p => Math.round(rev * p / 100));
+    otherTotal = lineDollars.reduce((a, b) => a + b, 0);
+  }
+  const net = gross - labor - otherTotal;
+  const opex = labor + otherTotal;
+  return { rev, cogs, gross, labor, lineDollars, otherTotal, opex, net, netTarget, balanced };
+}
+
+function forecastRevenues(start, growthPct){
+  const g = (Number(growthPct) || 0) / 100;
+  const out = [];
+  let r = Number(start) || 0;
+  for (let i = 0; i < 12; i++){
+    out.push(Math.round(r));
+    r = r * (1 + g);
+  }
+  return out;
+}
+
+function readNum(raw){
+  const t = String(raw).trim();
+  if (t === '' || t === '-' || t === '.' || t === '-.' || t.endsWith('.')) return null;
+  const n = parseFloat(t);
+  return Number.isFinite(n) ? n : null;
+}
+
+function buildSheet(){
+  const rows = [];
+  rows.push(rowHtml('rev', 'Revenue', false, null));
+  rows.push(rowHtml('cogs', 'Cost of goods', false, null));
+  rows.push(rowHtml('gross', 'Margin target (after cost of goods)', false, null));
+  rows.push(rowHtml('labor', 'Labor', true, 'labor'));
+  LINES.forEach((l, i) => rows.push(rowHtml('line-' + l.id, l.name, true, l.id, i % 2 === 0)));
+  rows.push(rowHtml('other', 'Total other fixed costs', false, null));
+  rows.push(rowHtml('opex', 'Total operating costs', false, null));
+  rows.push(rowHtml('target', 'Net income target', true, 'net'));
+  rows.push(rowHtml('net', 'Net income', false, null));
+  $('sheet').innerHTML =
+    '<div class="pl-sh"><span>Line</span><span>Target %</span><span>Budget</span><span>Current actuals</span><span></span></div>' +
+    rows.join('');
+}
+
+function rowHtml(key, name, editablePct, pctId, alt){
+  const pctCell = editablePct
+    ? '<input class="num-inp pct" id="pct-' + pctId + '" data-pct="' + pctId + '" inputmode="decimal" aria-label="' + name + ' target percent" value="">'
+    : '<span id="pct-show-' + key + '"></span>';
+  const actual = key === 'gross' || key === 'other' || key === 'opex' || key === 'net' || key === 'target'
+    ? '<span id="act-show-' + key + '"></span>'
+    : '<input class="num-inp" id="act-' + key + '" data-act="' + key + '" inputmode="decimal" aria-label="' + name + ' current actual dollars" value="">';
+  const cls = ['pl-row', alt ? 'alt' : '', key === 'gross' ? 'gross' : '', key === 'net' ? 'net' : '', key === 'target' || key === 'other' || key === 'opex' ? 'sub' : ''].filter(Boolean).join(' ');
+  return '<div class="' + cls + '" id="row-' + key + '">' +
+    '<div class="c-name" id="name-' + key + '"><b>' + name + '</b><span class="c-sub" id="sub-' + key + '"></span></div>' +
+    '<div class="c-pct"><span class="mini">Target %</span>' + pctCell + '</div>' +
+    '<div class="c-bud" id="bud-' + key + '"><span class="mini">Budget</span><span id="budv-' + key + '">—</span></div>' +
+    '<div class="c-act"><span class="mini">Current actuals</span>' + actual + '</div>' +
+    '<div class="c-flag" id="flag-' + key + '"></div>' +
+    '</div>';
+}
+
+function buildForecast(){
+  const head = '<thead><tr><th>Line</th>' + MONTHS.map(m => '<th>' + m + '</th>').join('') + '<th>Total</th></tr></thead>';
+  const keys = [
+    ['rev', 'Revenue', ''],
+    ['cogs', 'Cost of goods', ''],
+    ['gross', 'Margin target (after cost of goods)', 'gross'],
+    ['labor', 'Labor', ''],
+    ...LINES.map(l => ['line-' + l.id, l.name, '']),
+    ['opex', 'Total operating costs', 'sub'],
+    ['net', 'Net income', 'net'],
+    ['var', 'Net vs target', '']
+  ];
+  const body = '<tbody>' + keys.map(([k, label, cls]) => {
+    const cells = MONTHS.map((_, i) => '<td id="fc-' + k + '-' + i + '"></td>').join('') + '<td id="fc-' + k + '-t"></td>';
+    return '<tr class="' + cls + '" id="fc-row-' + k + '"><td id="fc-name-' + k + '">' + label + '</td>' + cells + '</tr>';
+  }).join('') + '</tbody>';
+  $('fc-table').innerHTML = head + body;
+}
+
+function actualDollars(key){
+  const el = $('act-' + key);
+  if (!el) return null;
+  const n = readNum(el.value);
+  if (n == null) return null;
+  return Math.round(n);
+}
+
+function denom(){
+  const actualRev = actualDollars('rev');
+  if (actualRev != null && actualRev > 0) return actualRev;
+  return state.revenue || 0;
+}
+
+function setFlag(key, text, kind){
+  const el = $('flag-' + key);
+  const row = $('row-' + key);
+  el.textContent = text || '';
+  el.className = 'c-flag' + (kind === 'over' ? ' flag-over' : kind === 'ok' ? ' flag-ok' : '');
+  if (row && key !== 'net' && key !== 'gross') row.classList.toggle('over', kind === 'over');
 }
 
 function update(){
-  // --- CURRENT (locked) ---
-  const cRev=CUR.rev;
-  const cMatPct=CUR.matPct;
-  const cCommRate=CUR.commRate;
-  const cGP=cRev*(1-cMatPct);
-  const cComm=calcComm(cRev,cMatPct,cCommRate,commMode); // use current mode for display
-  const cNet=calcNet(cRev,cMatPct,cCommRate,commMode,CUR.labor,CUR.equip,CUR.other,0);
-  const cBE=calcBE(CUR.labor,CUR.equip,CUR.other,cMatPct,cCommRate,commMode);
-  $('c-comm').textContent=fmt(-cComm);
-  $('c-after-comm').textContent=pos(cGP-cComm);
-  const cSt=statusText(cNet,cBE,cRev);
-  $('c-net').textContent=fmtSign(cNet); $('c-net').style.color=cSt.c;
-  $('c-status').textContent=cSt.t; $('c-status').style.color=cSt.c;
-  $('c-be').textContent='BE: $'+cBE.toLocaleString()+'/mo';
-  $('c-net-row').textContent=fmtSign(cNet);
-  $('c-mat-disp').textContent=Math.round(cMatPct*100)+'%';
+  const b = monthBudget(state.revenue);
+  const opexPct = round2(state.net >= 0 ? state.margin - state.net : state.margin);
+  const linesTotal = lineSum();
+  const active = document.activeElement;
 
-  // --- SCENARIO ---
-  const sRev=parseInt($('s-rev-slider').value);
-  const sMatPct=(parseInt($('s-mat-slider').value)||20)/100;
-  const sCommRate=(parseFloat($('s-comm-rate').value)||0)/100;
-  const sLabor=getLabor('s');
-  const sEquip=getEquip('s');
-  const sOther=getOther('s');
-  $('s-labor-tot').textContent=fmt(-sLabor);
-  $('s-other-tot').textContent=fmt(-sOther);
-  $('s-equip-tot').textContent=fmt(-sEquip);
-  $('s-rev-disp').textContent='$'+sRev.toLocaleString();
-  $('s-mat-disp').textContent=Math.round(sMatPct*100)+'%';
-  const sGP=sRev*(1-sMatPct);
-  const sComm=calcComm(sRev,sMatPct,sCommRate,commMode);
+  if (active !== $('margin')) $('margin').value = fmtPctInput(state.margin);
+  if (active !== $('actual')) $('actual').value = state.actualMargin == null ? '' : fmtPctInput(state.actualMargin);
+  if (active !== $('revenue')) $('revenue').value = state.revenue ? String(state.revenue) : '';
+  if (active !== $('growth')) $('growth').value = String(Math.round(state.growth * 1e6) / 1e6);
+  if (active !== $('rev-slider')) $('rev-slider').value = String(Math.min(COMPANY.revSlider.max, Math.max(COMPANY.revSlider.min, state.revenue)));
 
-  // Driven
-  const drivenOn=$('tog-s-driven').checked;
-  const drivenPct=(parseInt($('driven-pct-slider').value)||25)/100;
-  const drivenBal=parseFloat($('driven-bal').value)||0;
-  $('driven-pct-val').textContent=Math.round(drivenPct*100)+'%';
-  const preDrivenNet=calcNet(sRev,sMatPct,sCommRate,commMode,sLabor,sEquip,sOther,0);
-  const drivenPay=drivenOn&&preDrivenNet>0?Math.min(preDrivenNet*drivenPct,drivenBal):0;
-  $('sv-driven').textContent=drivenPay>0?fmt(-drivenPay):'$0';
-  if(drivenOn&&preDrivenNet<=0) $('driven-calc').textContent='not triggered — not yet profitable';
-  else if(drivenOn&&drivenPay>0){const mo=Math.ceil(drivenBal/drivenPay);$('driven-calc').textContent='$'+Math.round(drivenPay).toLocaleString()+'/mo → ~'+mo+' months to clear';}
-  else $('driven-calc').textContent='toggle on to model';
+  $('margin-dollars').textContent = state.revenue
+    ? money(b.gross) + ' on ' + money(b.rev) + ' revenue'
+    : 'Type a monthly revenue to see dollars';
 
-  const sNet=preDrivenNet-drivenPay;
-  const sBE=calcBE(sLabor,sEquip,sOther,sMatPct,sCommRate,commMode);
-  $('s-comm').textContent=fmt(-sComm);
-  $('s-after-comm').textContent=pos(sGP-sComm);
-  const sSt=statusText(sNet,sBE,sRev);
-  $('s-net').textContent=fmtSign(sNet); $('s-net').style.color=sSt.c;
-  $('s-status').textContent=sSt.t; $('s-status').style.color=sSt.c;
-  $('s-be').textContent='BE: $'+sBE.toLocaleString()+'/mo';
-  $('s-net-row').textContent=fmtSign(sNet);
+  if (state.actualMargin == null){
+    $('gap').textContent = 'Comparison only. Not used in the budget.';
+  } else {
+    const gap = round2(state.margin - state.actualMargin);
+    const dir = gap > 0 ? 'below the target' : gap < 0 ? 'above the target' : 'the same as the target';
+    const pts = gap === 0 ? 'Matches the target.' : fmtPct(Math.abs(gap)).replace('%', '') + ' points ' + dir + '.';
+    $('gap').textContent = pts + ' Not used in the budget.';
+  }
 
-  // --- TARGET ---
-  const tRev=parseInt($('t-rev-slider').value);
-  const tMatPct=(parseInt($('t-mat-slider').value)||15)/100;
-  const tCommRate=(parseFloat($('t-comm-rate').value)||0)/100;
-  const tLabor=getLabor('t');
-  const tEquip=getEquip('t');
-  const tOther=getOther('t');
-  $('t-labor-tot').textContent=fmt(-tLabor);
-  $('t-other-tot').textContent=fmt(-tOther);
-  $('t-equip-tot').textContent=fmt(-tEquip);
-  $('t-rev-disp').textContent='$'+tRev.toLocaleString();
-  $('t-mat-disp').textContent=Math.round(tMatPct*100)+'%';
-  const tGP=tRev*(1-tMatPct);
-  const tComm=calcComm(tRev,tMatPct,tCommRate,commMode);
-  const tNet=calcNet(tRev,tMatPct,tCommRate,commMode,tLabor,tEquip,tOther,0);
-  const tBE=calcBE(tLabor,tEquip,tOther,tMatPct,tCommRate,commMode);
-  $('t-comm').textContent=fmt(-tComm);
-  $('t-after-comm').textContent=pos(tGP-tComm);
-  const tSt=statusText(tNet,tBE,tRev);
-  $('t-net').textContent=fmtSign(tNet); $('t-net').style.color=tSt.c;
-  $('t-status').textContent=tSt.t; $('t-status').style.color=tSt.c;
-  $('t-be').textContent='BE: $'+tBE.toLocaleString()+'/mo';
-  $('t-net-row').textContent=fmtSign(tNet);
-}
+  $('math-eq1').innerHTML = fmtPct(state.margin) + ' − ' + fmtPct(state.net) + ' = <span>' + fmtPct(opexPct) + ' available for all operating costs</span>';
+  $('math-eq2').innerHTML = fmtPct(opexPct) + ' − ' + fmtPct(state.labor) + ' labor = <span>' + fmtPct(state.otherPool) + ' for everything else</span>';
+  $('math-note').textContent = 'Every budget dollar is monthly revenue times that line’s planning %. Those percentages are calculated from the margin target above. The current actual margin is only a comparison.';
 
-// Wire all inputs
-['s-rev-slider','t-rev-slider','s-mat-slider','t-mat-slider','driven-pct-slider'].forEach(id=>$(id).addEventListener('input',update));
-['s-dylan','t-dylan','s-justin','t-justin','s-bryce','t-bryce','s-admin','t-admin','s-rich','t-rich',
- 's-ins','t-ins','s-mkt','t-mkt','s-rent','t-rent','s-fuel','t-fuel','s-sw','t-sw','s-misc','t-misc',
- 's-comm-rate','t-comm-rate','driven-bal'].forEach(id=>$(id).addEventListener('input',update));
-['tog-s-rich','tog-t-rich','tog-s-driven',
- 'tog-s-s595','tog-t-s595','tog-s-bandit','tog-t-bandit','tog-s-dump','tog-t-dump',
- 'tog-s-gmc','tog-t-gmc','tog-s-f450','tog-t-f450','tog-s-f350','tog-t-f350'].forEach(id=>$(id).addEventListener('change',update));
+  const poolGap = round2(linesTotal - state.otherPool);
+  const pool = $('pool-note');
+  if (state.otherPool < 0){
+    pool.className = 'pool-note bad';
+    pool.textContent = 'Net income plus labor is more than the margin target, so nothing is left for other fixed costs.';
+  } else if (Math.abs(poolGap) >= 0.02){
+    pool.className = 'pool-note bad';
+    pool.textContent = 'Other fixed lines add up to ' + fmtPct(linesTotal) + '. The margin target leaves ' + fmtPct(state.otherPool) + '.';
+  } else {
+    pool.className = 'pool-note ok';
+    pool.textContent = 'Other fixed lines add up to ' + fmtPct(linesTotal) + ', the amount left after labor.';
+  }
 
-function pctOf(val, rev) { return rev > 0 ? Math.round(val/rev*100) : 0; }
-function bmarkGap(actual, lo, hi) {
-  if(actual < lo) return {t: actual+'% — below std', c:'good'};
-  if(actual > hi) return {t: actual+'% — above std', c:'bad'};
-  return {t: actual+'% — on target', c:'ok'};
-}
-function updateBenchmarks(rev, matPct, commAmt, laborAmt, equipAmt, insAmt, mktAmt, gpAmt, netAmt) {
-  const bm = [
-    ['mat', Math.round(matPct*100), 25, 35],
-    ['labor', pctOf(laborAmt, rev), 25, 35],
-    ['comm', pctOf(commAmt, rev), 3, 8],
-    ['mkt', pctOf(mktAmt, rev), 3, 5],
-    ['ins', pctOf(insAmt, rev), 2, 4],
-    ['equip', pctOf(equipAmt, rev), 3, 6],
-    ['gm', pctOf(gpAmt, rev), 45, 65],
-    ['net', Math.round(netAmt/rev*100), 10, 15],
-  ];
-  bm.forEach(([k, actual, lo, hi]) => {
-    const el = document.getElementById('bm-'+k);
-    const gap = document.getElementById('bg-'+k);
-    if(el) el.textContent = actual+'%';
-    if(gap) { const g = bmarkGap(actual, lo, hi); gap.textContent = g.t; gap.className = 'bmark-gap '+g.c; }
+  const revs = forecastRevenues(state.revenue, state.growth);
+  const end = revs[11];
+  $('growth-hint').textContent = state.revenue
+    ? ('Nov 2027 revenue ' + money(end) + ' · run rate ' + money(end * 12) + ' a year. ' + COMPANY.growthHint)
+    : COMPANY.growthHint;
+
+  const netShort = b.netTarget - b.net;
+  $('net-hero').textContent = state.revenue ? money(b.net) : '—';
+  $('net-hero').style.color = !state.revenue ? 'inherit' : netShort > 1 ? 'var(--red)' : 'var(--green)';
+  $('net-status').textContent = !state.revenue
+    ? 'Target is ' + fmtPct(state.net) + ' of revenue'
+    : (Math.abs(netShort) <= 1
+      ? 'On the ' + fmtPct(state.net) + ' target'
+      : (netShort > 0 ? money(netShort) + ' under the ' + fmtPct(state.net) + ' target' : money(-netShort) + ' over the ' + fmtPct(state.net) + ' target'));
+
+  paintRow('rev', 'The month you are budgeting. Dec 2026 is month 1 of the forecast.', '', moneyOrDash(b.rev), false);
+  paintRow('cogs', '100% minus the margin target. Not the actual margin.', fmtPct(round2(100 - state.margin)), moneyOrDash(-b.cogs), false);
+  paintRow('gross', 'Planning margin. Dollars use this %, not the actual.', fmtPct(state.margin), moneyOrDash(b.gross), false);
+  if (active !== $('pct-labor')) $('pct-labor').value = fmtPctInput(state.labor);
+  if (active !== $('pct-net')) $('pct-net').value = fmtPctInput(state.net);
+  paintRow('labor', fmtPct(state.labor) + ' of revenue, from the margin target', null, moneyOrDash(-b.labor), false);
+
+  LINES.forEach(l => {
+    const inp = $('pct-' + l.id);
+    if (active !== inp) inp.value = fmtPctInput(state.linePct[l.id] || 0);
   });
-  const noteEl = document.getElementById('bm-note');
-  if(noteEl) noteEl.textContent = rev < 50000 ? 'At $'+Math.round(rev/1000)+'K/mo fixed costs dominate — % improves with revenue' : 'Revenue at $'+Math.round(rev/1000)+'K/mo — % ratios becoming meaningful';
+
+  const lineMap = {};
+  LINES.forEach((l, i) => { lineMap[l.id] = b.lineDollars[i]; });
+  LINES.forEach(l => {
+    paintRow('line-' + l.id, 'Shares the ' + fmtPct(state.otherPool) + ' left after labor', null, state.revenue ? money(-lineMap[l.id]) : '—', false);
+  });
+  paintRow('other', 'Rent through other', fmtPct(linesTotal), state.revenue ? money(-b.otherTotal) : '—', false);
+  paintRow('opex', 'Labor plus every other fixed cost', fmtPct(round2(state.labor + linesTotal)), state.revenue ? money(-b.opex) : '—', false);
+  paintRow('target', 'Calculated from the margin target. Edit it to change the plan.', null, moneyOrDash(b.netTarget), false);
+  paintRow('net', 'Margin target minus operating costs', fmtPct(state.revenue ? (b.rev ? round2(b.net / b.rev * 100) : 0) : state.net), moneyOrDash(b.net), false);
+
+  flagCosts(b, lineMap);
+  paintForecast(revs);
 }
 
-update();
+function paintRow(key, sub, pctText, budgetText){
+  const subEl = $('sub-' + key);
+  if (subEl) subEl.textContent = sub || '';
+  const pctEl = $('pct-show-' + key);
+  if (pctEl && pctText != null) pctEl.textContent = pctText;
+  const bud = $('budv-' + key);
+  if (bud) bud.textContent = budgetText;
+}
 
-// Update benchmarks using scenario column values
-  const sMatPctForBmark = (parseInt($('s-mat-slider').value)||20)/100;
-  const sRevForBmark = parseInt($('s-rev-slider').value);
-  const sCommForBmark = calcComm(sRevForBmark, sMatPctForBmark, (parseFloat($('s-comm-rate').value)||0)/100, commMode);
-  const sLaborForBmark = getLabor('s');
-  const sEquipForBmark = getEquip('s');
-  const sInsForBmark = parseFloat($('s-ins').value)||0;
-  const sMktForBmark = parseFloat($('s-mkt').value)||0;
-  const sGPForBmark = sRevForBmark * (1 - sMatPctForBmark);
-  const sNetForBmark = calcNet(sRevForBmark, sMatPctForBmark, (parseFloat($('s-comm-rate').value)||0)/100, commMode, sLaborForBmark, sEquipForBmark, (parseFloat($('s-ins').value)||0)+(parseFloat($('s-mkt').value)||0)+(parseFloat($('s-rent').value)||0)+(parseFloat($('s-fuel').value)||0)+(parseFloat($('s-sw').value)||0)+(parseFloat($('s-misc').value)||0), 0);
-  updateBenchmarks(sRevForBmark, sMatPctForBmark, sCommForBmark, sLaborForBmark, sEquipForBmark, sInsForBmark, sMktForBmark, sGPForBmark, sNetForBmark);
+function flagCosts(b, lineMap){
+  const base = denom();
+  const costKeys = [{ key: 'cogs', budget: b.cogs, pct: round2(100 - state.margin) }, { key: 'labor', budget: b.labor, pct: state.labor }];
+  LINES.forEach(l => costKeys.push({ key: 'line-' + l.id, budget: lineMap[l.id], pct: state.linePct[l.id] || 0 }));
 
-// Download
-// Download
-(async()=>{
-  const btn=$('dlBtn');
-  try{
-    const dl=await window.claude?.use?.('downloads');
-    if(!dl){btn.remove();return;}
-    btn.onclick=async()=>{
-      btn.textContent='Saving...';btn.disabled=true;
-      try{await dl.save({filename:'Trailblazers_PL_Builder.html',data:new Blob([document.documentElement.outerHTML],{type:'text/html'})});}
-      catch(e){window.print();}
-      btn.textContent='⬇ Download';btn.disabled=false;
-    };
-  }catch(e){btn.remove();}
-})();
+  costKeys.forEach(({ key, budget, pct }) => {
+    const actual = actualDollars(key);
+    if (actual == null || !state.revenue){ setFlag(key, '', ''); return; }
+    const actualPct = base ? round2(actual / base * 100) : null;
+    if (actual > budget + 0.5){
+      setFlag(key, 'Over its %', 'over');
+    } else {
+      setFlag(key, actualPct == null ? '' : fmtPct(actualPct), 'ok');
+    }
+  });
+
+  const cogsActual = actualDollars('cogs');
+  const grossShow = $('act-show-gross');
+  if (cogsActual == null || !base){
+    grossShow.textContent = '';
+    setFlag('gross', '', '');
+  } else {
+    const actualGross = base - cogsActual;
+    const actualMargin = round2(actualGross / base * 100);
+    grossShow.textContent = money(actualGross);
+    if (actualMargin + 0.02 < state.margin) setFlag('gross', 'Under target', 'over');
+    else setFlag('gross', fmtPct(actualMargin), 'ok');
+  }
+
+  $('act-show-other').textContent = '';
+  $('act-show-opex').textContent = '';
+  const planShort = b.netTarget - b.net;
+  if (!state.revenue) setFlag('net', '', '');
+  else if (planShort > 1) setFlag('net', 'Under target', 'over');
+  else if (planShort < -1) setFlag('net', 'Over target', 'ok');
+  else setFlag('net', 'On target', 'ok');
+
+  const parts = ['cogs', 'labor', ...LINES.map(l => 'line-' + l.id)].map(actualDollars);
+  const complete = parts.every(v => v != null);
+  const actNetEl = $('act-show-net');
+  if (!complete || !base){
+    actNetEl.textContent = '';
+    setFlag('rev', '', '');
+    setFlag('other', '', '');
+    setFlag('opex', '', '');
+    return;
+  }
+  const actualRev = actualDollars('rev');
+  const revenueForNet = actualRev != null ? actualRev : state.revenue;
+  const actualNet = revenueForNet - parts.reduce((s, v) => s + v, 0);
+  const target = Math.round(revenueForNet * state.net / 100);
+  actNetEl.textContent = money(actualNet);
+  if (actualNet + 1 < target) setFlag('net', 'Under target', 'over');
+  else setFlag('net', 'On target', 'ok');
+
+  const otherActual = LINES.map(l => actualDollars('line-' + l.id)).reduce((s, v) => s + v, 0);
+  $('act-show-other').textContent = money(-otherActual);
+  const opexActual = (actualDollars('labor') || 0) + otherActual;
+  $('act-show-opex').textContent = money(-opexActual);
+  const otherBudget = b.otherTotal;
+  setFlag('other', otherActual > otherBudget + 0.5 ? 'Over its %' : '', otherActual > otherBudget + 0.5 ? 'over' : '');
+  setFlag('opex', opexActual > b.opex + 0.5 ? 'Over its %' : '', opexActual > b.opex + 0.5 ? 'over' : '');
+  setFlag('rev', '', '');
+}
+
+function paintForecast(revs){
+  const rows = {
+    rev: [], cogs: [], gross: [], labor: [], opex: [], net: [], var: []
+  };
+  LINES.forEach(l => { rows['line-' + l.id] = []; });
+  revs.forEach(rev => {
+    const b = monthBudget(rev);
+    rows.rev.push(b.rev);
+    rows.cogs.push(-b.cogs);
+    rows.gross.push(b.gross);
+    rows.labor.push(-b.labor);
+    LINES.forEach((l, i) => rows['line-' + l.id].push(-b.lineDollars[i]));
+    rows.opex.push(-b.opex);
+    rows.net.push(b.net);
+    rows.var.push(b.net - b.netTarget);
+  });
+  const labels = {
+    rev: 'Revenue',
+    cogs: 'Cost of goods · ' + fmtPct(round2(100 - state.margin)),
+    gross: 'Margin target (after cost of goods) · ' + fmtPct(state.margin),
+    labor: 'Labor · ' + fmtPct(state.labor),
+    opex: 'Total operating costs · ' + fmtPct(round2(state.labor + lineSum())),
+    net: 'Net income',
+    var: 'Net vs ' + fmtPct(state.net) + ' target'
+  };
+  LINES.forEach(l => { labels['line-' + l.id] = l.name + ' · ' + fmtPct(state.linePct[l.id] || 0); });
+
+  Object.keys(rows).forEach(k => {
+    $('fc-name-' + k).textContent = labels[k];
+    let total = 0;
+    rows[k].forEach((v, i) => {
+      total += v;
+      $('fc-' + k + '-' + i).textContent = state.revenue ? money(v) : '—';
+    });
+    $('fc-' + k + '-t').textContent = state.revenue ? money(total) : '—';
+  });
+  const varRow = $('fc-row-var');
+  const short = rows.var.some(v => v < -1);
+  varRow.classList.toggle('short', short);
+}
+
+function wire(){
+  function commitMargin(){
+    const n = readNum($('margin').value);
+    if (n == null){ update(); return; }
+    applyMarginTarget(n);
+    update();
+  }
+  $('margin').addEventListener('input', () => {
+    const raw = $('margin').value.trim();
+    const n = readNum(raw);
+    if (n == null) return;
+    // A single digit is usually the start of a two-digit target (25, 30).
+    if (raw.length < 2 && n < 10 && state.margin >= 10) return;
+    applyMarginTarget(n);
+    update();
+  });
+  $('margin').addEventListener('change', commitMargin);
+  $('actual').addEventListener('input', () => {
+    const t = $('actual').value.trim();
+    if (t === '' || t === '.' || t === '-'){ state.actualMargin = null; update(); return; }
+    const n = readNum(t);
+    if (n == null) return;
+    state.actualMargin = clamp(round2(n), 0, 100);
+    update();
+  });
+  $('revenue').addEventListener('input', () => {
+    const n = readNum($('revenue').value);
+    state.revenue = n == null ? 0 : Math.max(0, Math.round(n));
+    update();
+  });
+  $('rev-slider').addEventListener('input', () => {
+    state.revenue = parseInt($('rev-slider').value, 10) || 0;
+    update();
+  });
+  $('growth').addEventListener('input', () => {
+    const n = readNum($('growth').value);
+    if (n == null) return;
+    state.growth = clamp(n, -50, 50);
+    update();
+  });
+  $('reset-pct').addEventListener('click', () => {
+    applyMarginTarget(state.margin);
+    update();
+  });
+  document.querySelectorAll('[data-pct]').forEach(inp => {
+    inp.addEventListener('input', () => {
+      const n = readNum(inp.value);
+      if (n == null) return;
+      const id = inp.getAttribute('data-pct');
+      const v = clamp(round2(n), 0, 100);
+      if (id === 'labor'){
+        state.labor = v;
+        syncOtherPool();
+      } else if (id === 'net'){
+        state.net = v;
+        syncOtherPool();
+      } else {
+        state.linesCustom = true;
+        state.linePct[id] = v;
+      }
+      update();
+    });
+  });
+  document.querySelectorAll('[data-act]').forEach(inp => {
+    inp.addEventListener('input', update);
+  });
+}
+
+function init(){
+  document.querySelector('.topbar-title h1').textContent = COMPANY.kicker;
+  document.title = COMPANY.kicker + ' — P&L Builder';
+  $('actual-label').textContent = COMPANY.actualLabel;
+  state.actualMargin = COMPANY.actualDefault;
+  state.revenue = COMPANY.revenueDefault || 0;
+  state.growth = Math.round((COMPANY.growthDefault || 0) * 1e6) / 1e6;
+  const slider = $('rev-slider');
+  slider.min = String(COMPANY.revSlider.min);
+  slider.max = String(COMPANY.revSlider.max);
+  slider.step = String(COMPANY.revSlider.step);
+  $('rev-min').textContent = money(COMPANY.revSlider.min);
+  $('rev-mid').textContent = money((COMPANY.revSlider.min + COMPANY.revSlider.max) / 2);
+  $('rev-max').textContent = money(COMPANY.revSlider.max);
+  $('foot-note').textContent = 'Nothing on this page is saved. Print keeps what is on the screen. Planning percentages and budget dollars come from the margin target. Current actuals are a comparison column only.';
+  applyMarginTarget(25);
+  buildSheet();
+  buildForecast();
+  wire();
+  update();
+}
+
+init();
+
+window.__plCheck = function(){
+  const b = monthBudget(state.revenue);
+  return {
+    margin: state.margin,
+    actual: state.actualMargin,
+    net: state.net,
+    labor: state.labor,
+    otherPool: state.otherPool,
+    lines: Object.assign({}, state.linePct),
+    lineSum: lineSum(),
+    budget: b,
+    forecast: forecastRevenues(state.revenue, state.growth),
+    eq1: $('math-eq1').textContent,
+    eq2: $('math-eq2').textContent,
+    gap: $('gap').textContent,
+    laborText: $('budv-labor').textContent,
+    netText: $('budv-net').textContent
+  };
+};
 </script>
 </body>
 </html>
