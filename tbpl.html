@@ -720,14 +720,14 @@ update();
   const btn=$('dlBtn');
   try{
     const dl=await window.claude?.use?.('downloads');
-    if(!dl){btn.onclick=()=>window.print();btn.textContent='🖨 Print';return;}
+    if(!dl){btn.remove();return;}
     btn.onclick=async()=>{
       btn.textContent='Saving...';btn.disabled=true;
       try{await dl.save({filename:'Trailblazers_PL_Builder.html',data:new Blob([document.documentElement.outerHTML],{type:'text/html'})});}
       catch(e){window.print();}
       btn.textContent='⬇ Download';btn.disabled=false;
     };
-  }catch(e){btn.onclick=()=>window.print();}
+  }catch(e){btn.remove();}
 })();
 </script>
 </body>
