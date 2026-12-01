@@ -91,7 +91,7 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:18px;heigh
 table.fc{border-collapse:collapse;min-width:980px;width:100%;background:#fff;}
 .fc th,.fc td{padding:6px 8px;font-size:11px;font-weight:700;text-align:right;border-bottom:1px solid #f0f0f0;white-space:nowrap;font-variant-numeric:tabular-nums;}
 .fc th{font-size:9px;letter-spacing:.04em;text-transform:uppercase;background:#1a1a1a;color:#fff;position:sticky;top:0;}
-.fc th:first-child,.fc td:first-child{text-align:left;position:sticky;left:0;z-index:2;background:#fff;min-width:168px;}
+.fc th:first-child,.fc td:first-child{text-align:left;position:sticky;left:0;z-index:2;background:#fff;min-width:200px;max-width:240px;white-space:normal;}
 .fc th:first-child{z-index:3;background:#1a1a1a;}
 .fc tr.sub td{background:#efefef;}
 .fc tr.sub td:first-child{background:#efefef;}
@@ -220,12 +220,14 @@ const COMPANY = {
   revSlider: { min: 0, max: 500000, step: 1000 }
 };
 
+const LABOR_NAME = 'Overhead/office labor (field crew in cost of goods)';
 const LINES = [
   { id: 'rent', name: 'Rent' },
   { id: 'ins', name: 'Insurance' },
-  { id: 'soft', name: 'Software' },
-  { id: 'veh', name: 'Vehicles and fuel' },
+  { id: 'equip', name: 'Equipment and vehicle loans' },
+  { id: 'fuel', name: 'Fuel' },
   { id: 'mkt', name: 'Marketing' },
+  { id: 'soft', name: 'Software' },
   { id: 'prof', name: 'Professional fees' },
   { id: 'util', name: 'Utilities' },
   { id: 'oth', name: 'Other' }
@@ -369,7 +371,7 @@ function buildSheet(){
   rows.push(rowHtml('rev', 'Revenue', false, null));
   rows.push(rowHtml('cogs', 'Cost of goods', false, null));
   rows.push(rowHtml('gross', 'Margin target (after cost of goods)', false, null));
-  rows.push(rowHtml('labor', 'Labor', true, 'labor'));
+  rows.push(rowHtml('labor', LABOR_NAME, true, 'labor'));
   LINES.forEach((l, i) => rows.push(rowHtml('line-' + l.id, l.name, true, l.id, i % 2 === 0)));
   rows.push(rowHtml('other', 'Total other fixed costs', false, null));
   rows.push(rowHtml('opex', 'Total operating costs', false, null));
@@ -403,7 +405,7 @@ function buildForecast(){
     ['rev', 'Revenue', ''],
     ['cogs', 'Cost of goods', ''],
     ['gross', 'Margin target (after cost of goods)', 'gross'],
-    ['labor', 'Labor', ''],
+    ['labor', LABOR_NAME, ''],
     ...LINES.map(l => ['line-' + l.id, l.name, '']),
     ['opex', 'Total operating costs', 'sub'],
     ['net', 'Net income', 'net'],
@@ -463,21 +465,21 @@ function update(){
     $('gap').textContent = pts + ' Not used in the budget.';
   }
 
-  $('math-eq1').innerHTML = fmtPct(state.margin) + ' − ' + fmtPct(state.net) + ' = <span>' + fmtPct(opexPct) + ' available for all operating costs</span>';
-  $('math-eq2').innerHTML = fmtPct(opexPct) + ' − ' + fmtPct(state.labor) + ' labor = <span>' + fmtPct(state.otherPool) + ' for everything else</span>';
-  $('math-note').textContent = 'Every budget dollar is monthly revenue times that line’s planning %. Those percentages are calculated from the margin target above. The current actual margin is only a comparison.';
+  $('math-eq1').innerHTML = 'Margin target ' + fmtPct(state.margin) + ' (after cost of goods) − net income target ' + fmtPct(state.net) + ' = <span>' + fmtPct(opexPct) + ' available</span>';
+  $('math-eq2').innerHTML = 'Overhead/office labor ' + fmtPct(state.labor) + ' · <span>other fixed costs share the remaining ' + fmtPct(state.otherPool) + '</span>';
+  $('math-note').textContent = 'Field crew labor sits in cost of goods. The ' + fmtPct(state.labor) + ' line is overhead and office labor, and it is editable. Rent, insurance, equipment and vehicle loans, fuel, marketing, software, professional fees, utilities, and other share the remaining ' + fmtPct(state.otherPool) + '. Every budget dollar is monthly revenue times that planning %. Those percentages come from the margin target. The actual margin is only a comparison.';
 
   const poolGap = round2(linesTotal - state.otherPool);
   const pool = $('pool-note');
   if (state.otherPool < 0){
     pool.className = 'pool-note bad';
-    pool.textContent = 'Net income plus labor is more than the margin target, so nothing is left for other fixed costs.';
+    pool.textContent = 'Net income plus overhead/office labor is more than the margin target, so nothing is left for other fixed costs.';
   } else if (Math.abs(poolGap) >= 0.02){
     pool.className = 'pool-note bad';
     pool.textContent = 'Other fixed lines add up to ' + fmtPct(linesTotal) + '. The margin target leaves ' + fmtPct(state.otherPool) + '.';
   } else {
     pool.className = 'pool-note ok';
-    pool.textContent = 'Other fixed lines add up to ' + fmtPct(linesTotal) + ', the amount left after labor.';
+    pool.textContent = 'Those other fixed lines add up to ' + fmtPct(linesTotal) + ', the amount left after overhead/office labor.';
   }
 
   const revs = forecastRevenues(state.revenue, state.growth);
@@ -496,11 +498,11 @@ function update(){
       : (netShort > 0 ? money(netShort) + ' under the ' + fmtPct(state.net) + ' target' : money(-netShort) + ' over the ' + fmtPct(state.net) + ' target'));
 
   paintRow('rev', 'The month you are budgeting. Dec 2026 is month 1 of the forecast.', '', moneyOrDash(b.rev), false);
-  paintRow('cogs', '100% minus the margin target. Not the actual margin.', fmtPct(round2(100 - state.margin)), moneyOrDash(-b.cogs), false);
-  paintRow('gross', 'Planning margin. Dollars use this %, not the actual.', fmtPct(state.margin), moneyOrDash(b.gross), false);
+  paintRow('cogs', 'Includes field crew labor. 100% minus the margin target, not the actual margin.', fmtPct(round2(100 - state.margin)), moneyOrDash(-b.cogs), false);
+  paintRow('gross', 'Planning margin after cost of goods. Dollars use this %, not the actual.', fmtPct(state.margin), moneyOrDash(b.gross), false);
   if (active !== $('pct-labor')) $('pct-labor').value = fmtPctInput(state.labor);
   if (active !== $('pct-net')) $('pct-net').value = fmtPctInput(state.net);
-  paintRow('labor', fmtPct(state.labor) + ' of revenue, from the margin target', null, moneyOrDash(-b.labor), false);
+  paintRow('labor', 'Editable. ' + fmtPct(state.labor) + ' of revenue, from the margin target. Field crew is in cost of goods.', null, moneyOrDash(-b.labor), false);
 
   LINES.forEach(l => {
     const inp = $('pct-' + l.id);
@@ -510,10 +512,10 @@ function update(){
   const lineMap = {};
   LINES.forEach((l, i) => { lineMap[l.id] = b.lineDollars[i]; });
   LINES.forEach(l => {
-    paintRow('line-' + l.id, 'Shares the ' + fmtPct(state.otherPool) + ' left after labor', null, state.revenue ? money(-lineMap[l.id]) : '—', false);
+    paintRow('line-' + l.id, 'Shares the ' + fmtPct(state.otherPool) + ' left after overhead/office labor', null, state.revenue ? money(-lineMap[l.id]) : '—', false);
   });
-  paintRow('other', 'Rent through other', fmtPct(linesTotal), state.revenue ? money(-b.otherTotal) : '—', false);
-  paintRow('opex', 'Labor plus every other fixed cost', fmtPct(round2(state.labor + linesTotal)), state.revenue ? money(-b.opex) : '—', false);
+  paintRow('other', 'Rent, insurance, equipment and vehicle loans, fuel, marketing, software, professional fees, utilities, and other', fmtPct(linesTotal), state.revenue ? money(-b.otherTotal) : '—', false);
+  paintRow('opex', 'Overhead/office labor plus every other fixed cost', fmtPct(round2(state.labor + linesTotal)), state.revenue ? money(-b.opex) : '—', false);
   paintRow('target', 'Calculated from the margin target. Edit it to change the plan.', null, moneyOrDash(b.netTarget), false);
   paintRow('net', 'Margin target minus operating costs', fmtPct(state.revenue ? (b.rev ? round2(b.net / b.rev * 100) : 0) : state.net), moneyOrDash(b.net), false);
 
@@ -613,9 +615,9 @@ function paintForecast(revs){
   });
   const labels = {
     rev: 'Revenue',
-    cogs: 'Cost of goods · ' + fmtPct(round2(100 - state.margin)),
+    cogs: 'Cost of goods (field crew included) · ' + fmtPct(round2(100 - state.margin)),
     gross: 'Margin target (after cost of goods) · ' + fmtPct(state.margin),
-    labor: 'Labor · ' + fmtPct(state.labor),
+    labor: LABOR_NAME + ' · ' + fmtPct(state.labor),
     opex: 'Total operating costs · ' + fmtPct(round2(state.labor + lineSum())),
     net: 'Net income',
     var: 'Net vs ' + fmtPct(state.net) + ' target'
@@ -718,7 +720,7 @@ function init(){
   $('rev-min').textContent = money(COMPANY.revSlider.min);
   $('rev-mid').textContent = money((COMPANY.revSlider.min + COMPANY.revSlider.max) / 2);
   $('rev-max').textContent = money(COMPANY.revSlider.max);
-  $('foot-note').textContent = 'Nothing on this page is saved. Print keeps what is on the screen. Planning percentages and budget dollars come from the margin target. Current actuals are a comparison column only.';
+  $('foot-note').textContent = 'Nothing on this page is saved. Print keeps what is on the screen. Planning percentages and budget dollars come from the margin target. Current actuals are a comparison column only. Field crew labor is inside cost of goods. This page has no names and no individual pay.';
   applyMarginTarget(25);
   buildSheet();
   buildForecast();
