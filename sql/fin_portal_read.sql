@@ -1,5 +1,7 @@
 -- Driven Finance Desk — read path and append-only notes.
--- Run this once in the Supabase SQL editor for project igaylyhkssahczubiztb.
+-- Access control lives in supabase/migrations/20261202120000_command_center_private.sql.
+-- Run that migration first. It is not applied automatically.
+-- Re-running this file keeps the allowlist check and does not grant anon.
 -- It does not DROP, ALTER, UPDATE, or DELETE existing tables or rows.
 -- It does not read or write fin_config or dashboard_data.
 -- It does not send email.
@@ -33,12 +35,16 @@
 
 create or replace function public.fin_portal_read()
 returns jsonb
-language sql
+language plpgsql
 stable
 security definer
 set search_path = public
 as $$
-  select jsonb_build_object(
+begin
+  if not cc_private.is_allowlisted() then
+    raise exception 'not allowlisted' using errcode = '42501';
+  end if;
+  return jsonb_build_object(
     'timezone', 'America/Chicago',
     'snapshots', coalesce((
       select jsonb_agg(jsonb_build_object(
@@ -56,6 +62,7 @@ as $$
       ) s
     ), '[]'::jsonb)
   );
+end;
 $$;
 
 create or replace function public.fin_portal_append(p_action text, p_payload jsonb)
@@ -69,6 +76,9 @@ declare
   wk date;
   clean jsonb;
 begin
+  if not cc_private.is_allowlisted() then
+    raise exception 'not allowlisted' using errcode = '42501';
+  end if;
   if p_action not in ('portal_contact', 'portal_draft', 'portal_pay_date', 'portal_autopay_note') then
     raise exception 'action not allowed';
   end if;
@@ -102,7 +112,7 @@ begin
 end;
 $$;
 
-revoke all on function public.fin_portal_read() from public;
-revoke all on function public.fin_portal_append(text, jsonb) from public;
-grant execute on function public.fin_portal_read() to anon, authenticated, service_role;
-grant execute on function public.fin_portal_append(text, jsonb) to anon, authenticated, service_role;
+revoke all on function public.fin_portal_read() from public, anon;
+revoke all on function public.fin_portal_append(text, jsonb) from public, anon;
+grant execute on function public.fin_portal_read() to authenticated, service_role;
+grant execute on function public.fin_portal_append(text, jsonb) to authenticated, service_role;

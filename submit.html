@@ -1,11 +1,16 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+<script src="cc-lock.js"></script>
+<link rel="stylesheet" href="cc-gate.css">
+
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Trailblazers — Weekly KPI Entry</title>
 <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Barlow:wght@400;500;600;700&family=Barlow+Condensed:wght@600;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="cc-access.js"></script>
+<script src="cc-gate.js"></script>
 <style>
 :root{
   --dk:#060808;--s:#0C1010;--s2:#121818;--s3:#1A2020;
@@ -218,68 +223,68 @@ const db = createClient(
 // ══════════════════════════════════════════════════════════
 const KPIS = {
   sales: [
-    {key:'close_rate',            label:'Close Rate % (last 30 days)',     floor:55,   target:65,    unit:'%',  hint:'Won quotes ÷ total quotes sent'},
-    {key:'pipeline_count',        label:'Open Quotes in Pipeline',         floor:15,   target:25,    unit:'',   hint:'Active quotes not yet won/lost'},
-    {key:'estimates_per_day',     label:'Estimates Sent / Day (avg)',      floor:5,    target:8,     unit:'',   hint:'Average per business day this week'},
-    {key:'avg_ticket',            label:'Avg Ticket ($) — All Services',   floor:1800, target:2500,  unit:'$',  hint:'Average job value won this week (all)'},
-    {key:'maint_contracts',       label:'Maintenance Contracts Signed',    floor:1,    target:2,     unit:'',   hint:'New recurring contracts this week'},
-    {key:'tree_close_rate',       label:'🌳 Tree Close Rate %',            floor:45,   target:80,    unit:'%',  hint:'Tree service quotes only'},
-    {key:'tree_avg_ticket',       label:'🌳 Tree Avg Ticket ($)',          floor:2000, target:5000,  unit:'$',  hint:'Average tree job won this week'},
+    {key:'close_rate',            label:'Close Rate % (last 30 days)',     floor: null,   target: null,    unit:'%',  hint:'Won quotes ÷ total quotes sent'},
+    {key:'pipeline_count',        label:'Open Quotes in Pipeline',         floor: null,   target: null,    unit:'',   hint:'Active quotes not yet won/lost'},
+    {key:'estimates_per_day',     label:'Estimates Sent / Day (avg)',      floor: null,    target: null,     unit:'',   hint:'Average per business day this week'},
+    {key:'avg_ticket',            label:'Avg Ticket ($) — All Services',   floor: null, target: null,  unit:'$',  hint:'Average job value won this week (all)'},
+    {key:'maint_contracts',       label:'Maintenance Contracts Signed',    floor: null,    target: null,     unit:'',   hint:'New recurring contracts this week'},
+    {key:'tree_close_rate',       label:'🌳 Tree Close Rate %',            floor: null,   target: null,    unit:'%',  hint:'Tree service quotes only'},
+    {key:'tree_avg_ticket',       label:'🌳 Tree Avg Ticket ($)',          floor: null, target: null,  unit:'$',  hint:'Average tree job won this week'},
   ],
   revenue: [
-    {key:'weekly_revenue',        label:'Weekly Revenue ($)',              floor:46000,target:57700, unit:'$',  hint:'Total company revenue this week'},
-    {key:'daily_revenue_avg',     label:'Daily Revenue Avg ($)',           floor:8000, target:11540, unit:'$',  hint:'Weekly revenue ÷ working days'},
-    {key:'rev_crew_day',          label:'Revenue / Crew / Day ($)',        floor:3200, target:4000,  unit:'$',  hint:'Avg revenue produced per crew per day'},
-    {key:'annual_run_rate',       label:'Annual Run Rate ($)',             floor:2000000,target:3000000,unit:'$',hint:'Weekly revenue × 52'},
+    {key:'weekly_revenue',        label:'Weekly Revenue ($)',              floor: null,target: null, unit:'$',  hint:'Total company revenue this week'},
+    {key:'daily_revenue_avg',     label:'Daily Revenue Avg ($)',           floor: null, target: null, unit:'$',  hint:'Weekly revenue ÷ working days'},
+    {key:'rev_crew_day',          label:'Revenue / Crew / Day ($)',        floor: null, target: null,  unit:'$',  hint:'Avg revenue produced per crew per day'},
+    {key:'annual_run_rate',       label:'Annual Run Rate ($)',             floor: null,target: null,unit:'$',hint:'Weekly revenue × 52'},
   ],
   ops: [
-    {key:'crew_util',             label:'Crew Utilization %',              floor:75,   target:88,    unit:'%',  hint:'Billable hours ÷ total clocked'},
-    {key:'on_time_pct',           label:'On-Time Completion %',            floor:90,   target:95,    unit:'%',  hint:'Jobs finished on scheduled day'},
-    {key:'safety_incidents',      label:'Safety Incidents',                floor:0,    target:0,     unit:'',   hint:'Any injury, near-miss, or property damage'},
-    {key:'complaints',            label:'Customer Complaints',             floor:0,    target:0,     unit:'',   hint:'Calls, emails, or reviews about issues'},
-    {key:'dispatch_pct',          label:'Dispatch by 6:30 AM %',           floor:90,   target:100,   unit:'%',  hint:'Crews rolling on time daily avg'},
+    {key:'crew_util',             label:'Crew Utilization %',              floor: null,   target: null,    unit:'%',  hint:'Billable hours ÷ total clocked'},
+    {key:'on_time_pct',           label:'On-Time Completion %',            floor: null,   target: null,    unit:'%',  hint:'Jobs finished on scheduled day'},
+    {key:'safety_incidents',      label:'Safety Incidents',                floor: null,    target: null,     unit:'',   hint:'Any injury, near-miss, or property damage'},
+    {key:'complaints',            label:'Customer Complaints',             floor: null,    target: null,     unit:'',   hint:'Calls, emails, or reviews about issues'},
+    {key:'dispatch_pct',          label:'Dispatch by 6:30 AM %',           floor: null,   target: null,   unit:'%',  hint:'Crews rolling on time daily avg'},
   ],
   marketing: [
-    {key:'google_reviews',        label:'Google Reviews This Month',       floor:20,   target:40,    unit:'',   hint:'New reviews added in current month'},
-    {key:'social_posts',          label:'Social Posts This Week',          floor:7,    target:14,    unit:'',   hint:'Across all social channels'},
-    {key:'door_hangers',          label:'Door Hangers Distributed',        floor:300,  target:500,   unit:'',   hint:'Total distributed by all crews'},
-    {key:'lsa_cpl',               label:'LSA Cost Per Lead ($)',           floor:50,   target:35,    unit:'$',  hint:'Lower is better'},
+    {key:'google_reviews',        label:'Google Reviews This Month',       floor: null,   target: null,    unit:'',   hint:'New reviews added in current month'},
+    {key:'social_posts',          label:'Social Posts This Week',          floor: null,    target: null,    unit:'',   hint:'Across all social channels'},
+    {key:'door_hangers',          label:'Door Hangers Distributed',        floor: null,  target: null,   unit:'',   hint:'Total distributed by all crews'},
+    {key:'lsa_cpl',               label:'LSA Cost Per Lead ($)',           floor: null,   target: null,    unit:'$',  hint:'Lower is better'},
   ],
   finance: [
-    {key:'weekly_revenue',        label:'Weekly Revenue ($)',              floor:20000,target:40000, unit:'$',  hint:'Total company revenue this week'},
-    {key:'gross_margin',          label:'Gross Margin %',                  floor:28,   target:32,    unit:'%',  hint:'(Revenue - COGS) ÷ Revenue × 100'},
-    {key:'net_profit',            label:'Net Profit ($)',                  floor:5000, target:12000, unit:'$',  hint:'Bottom-line profit this week'},
-    {key:'cash_on_hand',          label:'Cash on Hand ($)',                floor:40000,target:120000,unit:'$',  hint:'Total across all accounts'},
-    {key:'cash_runway',           label:'Cash Runway (weeks)',             floor:4,    target:8,     unit:'wk', hint:'Cash ÷ weekly burn rate'},
-    {key:'ar_days',               label:'AR Days Outstanding',             floor:35,   target:28,    unit:'d',  hint:'Average days to collect (lower is better)'},
-    {key:'revenue_per_employee',  label:'Revenue / Employee ($)',          floor:5000, target:10000, unit:'$',  hint:'Weekly revenue ÷ total employees'},
-    {key:'percent_of_target',     label:'% of Revenue Target',             floor:50,   target:100,   unit:'%',  hint:'Actual weekly rev ÷ $40K target × 100'},
-    {key:'cash_collection_rate',  label:'Cash Collection Rate %',          floor:80,   target:95,    unit:'%',  hint:'Collected ÷ invoiced this week'},
+    {key:'weekly_revenue',        label:'Weekly Revenue ($)',              floor: null,target: null, unit:'$',  hint:'Total company revenue this week'},
+    {key:'gross_margin',          label:'Gross Margin %',                  floor: null,   target: null,    unit:'%',  hint:'(Revenue - COGS) ÷ Revenue × 100'},
+    {key:'net_profit',            label:'Net Profit ($)',                  floor: null, target: null, unit:'$',  hint:'Bottom-line profit this week'},
+    {key:'cash_on_hand',          label:'Cash on Hand ($)',                floor: null,target: null,unit:'$',  hint:'Total across all accounts'},
+    {key:'cash_runway',           label:'Cash Runway (weeks)',             floor: null,    target: null,     unit:'wk', hint:'Cash ÷ weekly burn rate'},
+    {key:'ar_days',               label:'AR Days Outstanding',             floor: null,   target: null,    unit:'d',  hint:'Average days to collect (lower is better)'},
+    {key:'revenue_per_employee',  label:'Revenue / Employee ($)',          floor: null, target: null, unit:'$',  hint:'Weekly revenue ÷ total employees'},
+    {key:'percent_of_target',     label:'% of Revenue Target',             floor: null,   target: null,   unit:'%',  hint:'Actual weekly revenue divided by the weekly target, times 100'},
+    {key:'cash_collection_rate',  label:'Cash Collection Rate %',          floor: null,   target: null,    unit:'%',  hint:'Collected ÷ invoiced this week'},
   ],
   people: [
-    {key:'president_field',       label:'President Field Time (min)',      floor:0,    target:0,     unit:'min',hint:'Minutes pulled into field work (lower is better)'},
-    {key:'team_attendance',       label:'Team Attendance %',               floor:95,   target:97,    unit:'%',  hint:'Showed-up days ÷ scheduled days'},
-    {key:'l10_held',              label:'L10 Held This Week (1=yes, 0=no)',floor:1,    target:1,     unit:'',   hint:'Did you hold L10? Enter 1 for yes, 0 for no'},
-    {key:'open_roles',            label:'Open Critical Roles',             floor:0,    target:0,     unit:'',   hint:'Roles you need to fill ASAP (lower is better)'},
+    {key:'president_field',       label:'President Field Time (min)',      floor: null,    target: null,     unit:'min',hint:'Minutes pulled into field work (lower is better)'},
+    {key:'team_attendance',       label:'Team Attendance %',               floor: null,   target: null,    unit:'%',  hint:'Showed-up days ÷ scheduled days'},
+    {key:'l10_held',              label:'L10 Held This Week (1=yes, 0=no)',floor: null,    target: null,     unit:'',   hint:'Did you hold L10? Enter 1 for yes, 0 for no'},
+    {key:'open_roles',            label:'Open Critical Roles',             floor: null,    target: null,     unit:'',   hint:'Roles you need to fill ASAP (lower is better)'},
   ],
   trees: [
-    {key:'tree_revenue',          label:'🌳 Tree Weekly Revenue ($)',      floor:15000,target:40000, unit:'$',  hint:'Total tree service revenue this week'},
-    {key:'tree_jobs_week',        label:'🌳 Tree Jobs Completed',          floor:3,    target:8,     unit:'',   hint:'Total tree jobs finished this week'},
-    {key:'tree_jobs_crew_day',    label:'🌳 Jobs / Crew / Day',            floor:1,    target:2,     unit:'',   hint:'Average per crew per working day'},
-    {key:'tree_rev_crew_day',     label:'🌳 Revenue / Crew / Day ($)',     floor:3000, target:8000,  unit:'$',  hint:'Avg revenue per crew per day'},
-    {key:'tree_removal_jobs',     label:'🌳 Removal Jobs',                 floor:2,    target:5,     unit:'',   hint:'Tree removals completed this week'},
-    {key:'tree_trim_jobs',        label:'🌳 Trim Jobs',                    floor:1,    target:3,     unit:'',   hint:'Trim/prune jobs this week'},
-    {key:'tree_stump_jobs',       label:'🌳 Stump Grinding',               floor:0,    target:2,     unit:'',   hint:'Stump grinding jobs this week'},
-    {key:'tree_bucket_util',      label:'🌳 Bucket Truck Utilization %',   floor:60,   target:85,    unit:'%',  hint:'Days bucket truck on jobs ÷ total days'},
-    {key:'tree_chipper_util',     label:'🌳 Chipper Utilization %',        floor:50,   target:80,    unit:'%',  hint:'Days chipper on jobs ÷ total days'},
+    {key:'tree_revenue',          label:'🌳 Tree Weekly Revenue ($)',      floor: null,target: null, unit:'$',  hint:'Total tree service revenue this week'},
+    {key:'tree_jobs_week',        label:'🌳 Tree Jobs Completed',          floor: null,    target: null,     unit:'',   hint:'Total tree jobs finished this week'},
+    {key:'tree_jobs_crew_day',    label:'🌳 Jobs / Crew / Day',            floor: null,    target: null,     unit:'',   hint:'Average per crew per working day'},
+    {key:'tree_rev_crew_day',     label:'🌳 Revenue / Crew / Day ($)',     floor: null, target: null,  unit:'$',  hint:'Avg revenue per crew per day'},
+    {key:'tree_removal_jobs',     label:'🌳 Removal Jobs',                 floor: null,    target: null,     unit:'',   hint:'Tree removals completed this week'},
+    {key:'tree_trim_jobs',        label:'🌳 Trim Jobs',                    floor: null,    target: null,     unit:'',   hint:'Trim/prune jobs this week'},
+    {key:'tree_stump_jobs',       label:'🌳 Stump Grinding',               floor: null,    target: null,     unit:'',   hint:'Stump grinding jobs this week'},
+    {key:'tree_bucket_util',      label:'🌳 Bucket Truck Utilization %',   floor: null,   target: null,    unit:'%',  hint:'Days bucket truck on jobs ÷ total days'},
+    {key:'tree_chipper_util',     label:'🌳 Chipper Utilization %',        floor: null,   target: null,    unit:'%',  hint:'Days chipper on jobs ÷ total days'},
   ],
   divisions: [
-    {key:'tree_revenue',         label:'🌳 Trees — Weekly Rev ($)',         floor:10000, target:20000, unit:'$', hint:'Total tree revenue this week'},
-    {key:'stump_revenue',        label:'🪚 Stump Grinding — Weekly Rev ($)',floor:2000, target:5000, unit:'$', hint:'Total stump grinding revenue this week'},
-    {key:'landscape_revenue',    label:'🌺 Landscaping — Weekly Rev ($)',   floor:3000, target:8000, unit:'$', hint:'Total landscaping revenue this week'},
-    {key:'lawn_mowing_revenue',  label:'✂️ Mowing — Weekly Rev ($)',        floor:3000, target:5000, unit:'$', hint:'Total lawn mowing revenue this week'},
-    {key:'lawn_care_revenue',    label:'🌱 Lawn Care — Weekly Rev ($)',     floor:2000, target:4000, unit:'$', hint:'Total lawn care revenue (subcontracted)'},
-    {key:'snow_revenue',         label:'❄️ Snow Removal — Weekly Rev ($)',  floor:0, target:3000, unit:'$', hint:'Total snow removal revenue this week'},
+    {key:'tree_revenue',         label:'🌳 Trees — Weekly Rev ($)',         floor: null, target: null, unit:'$', hint:'Total tree revenue this week'},
+    {key:'stump_revenue',        label:'🪚 Stump Grinding — Weekly Rev ($)',floor: null, target: null, unit:'$', hint:'Total stump grinding revenue this week'},
+    {key:'landscape_revenue',    label:'🌺 Landscaping — Weekly Rev ($)',   floor: null, target: null, unit:'$', hint:'Total landscaping revenue this week'},
+    {key:'lawn_mowing_revenue',  label:'✂️ Mowing — Weekly Rev ($)',        floor: null, target: null, unit:'$', hint:'Total lawn mowing revenue this week'},
+    {key:'lawn_care_revenue',    label:'🌱 Lawn Care — Weekly Rev ($)',     floor: null, target: null, unit:'$', hint:'Total lawn care revenue (subcontracted)'},
+    {key:'snow_revenue',         label:'❄️ Snow Removal — Weekly Rev ($)',  floor: null, target: null, unit:'$', hint:'Total snow removal revenue this week'},
   ],
 
 };
@@ -350,8 +355,8 @@ function renderKPIs() {
   list.innerHTML = '';
 
   kpis.forEach(k => {
-    const lbStr = k.unit === '$' ? `$${k.floor.toLocaleString()}` : `${k.floor}${k.unit}`;
-    const tgStr = k.unit === '$' ? `$${k.target.toLocaleString()}` : `${k.target}${k.unit}`;
+    const lbStr = k.floor == null ? '—' : (k.unit === '$' ? `$${k.floor.toLocaleString()}` : `${k.floor}${k.unit}`);
+    const tgStr = k.target == null ? '—' : (k.unit === '$' ? `$${k.target.toLocaleString()}` : `${k.target}${k.unit}`);
     const row = document.createElement('div');
     row.className = 'kpi-row';
     row.innerHTML = `
@@ -409,7 +414,7 @@ document.getElementById('submit-btn').addEventListener('click', async () => {
 
   try {
     // Step 1: Fetch the existing tb_cmd row
-    const {data: existing, error: fetchErr} = await db
+    const {data: existing, error: fetchErr} = await CCGate.client
       .from('dashboard_data')
       .select('*')
       .eq('id', 'tb_cmd')
@@ -421,7 +426,7 @@ document.getElementById('submit-btn').addEventListener('click', async () => {
     const mergedWeekData = Object.assign({}, existing?.week_data || {}, enteredValues);
 
     // Step 3: Upsert back into Supabase (only existing columns)
-    const {error: saveErr} = await db
+    const {error: saveErr} = await CCGate.client
       .from('dashboard_data')
       .upsert({
         id: 'tb_cmd',

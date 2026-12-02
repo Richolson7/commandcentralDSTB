@@ -1,6 +1,9 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+<script src="cc-lock.js"></script>
+<link rel="stylesheet" href="cc-gate.css">
+
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Command Center — Driven + Trailblazers</title>
@@ -287,6 +290,8 @@ body{background:var(--dk);color:var(--tx);font-family:'Barlow',sans-serif;font-s
 </style>
 </head>
 <body>
+<div id="cc-gate"></div>
+<div id="cc-app">
 <div class="toast-wrap" id="toasts"></div>
 
 <div class="co-switcher">
@@ -328,407 +333,55 @@ body{background:var(--dk);color:var(--tx);font-family:'Barlow',sans-serif;font-s
 <div class="links-bar" id="links-bar"></div>
 
 <div class="tabs" id="main-tabs">
-  <div class="tab active" onclick="showPanel('dashboard',this)">📊 Dashboard</div>
-  <div class="tab" id="tab-path" onclick="showPanel('path',this)">🎯 Path</div>
-  <div class="tab" id="tab-budget" onclick="showPanel('budget',this)">💵 Budget</div>
-  <div class="tab" onclick="showPanel('Sales',this)">📋 Sales</div>
-  <div class="tab" onclick="showPanel('Ops',this)">⚙️ Ops</div>
-  <div class="tab" onclick="showPanel('Finance',this)">💰 Finance</div>
-  <div class="tab" id="tab-fin-desk" onclick="openFinanceDesk(event)">🏦 Finance Desk</div>
-  <div class="tab" onclick="showPanel('pnl',this)">🧾 P&amp;L</div>
-  <div class="tab" onclick="showPanel('proj',this)">🧮 Projections</div>
-  <div class="tab" onclick="showPanel('charts',this)">📈 Charts</div>
-  <div class="tab" onclick="showPanel('tasks',this)">✅ Tasks</div>
-  <div class="tab" onclick="showPanel('history',this)">📅 History</div>
+  <div class="tab active" data-cc-section="dashboard" onclick="showPanel('dashboard',this)">📊 Dashboard</div>
+  <div class="tab" id="tab-path" data-cc-section="path" onclick="showPanel('path',this)">🎯 Path</div>
+  <div class="tab" id="tab-budget" data-cc-section="budget" onclick="showPanel('budget',this)">💵 Budget</div>
+  <div class="tab" data-cc-section="sales" onclick="showPanel('Sales',this)">📋 Sales</div>
+  <div class="tab" data-cc-section="ops" onclick="showPanel('Ops',this)">⚙️ Ops</div>
+  <div class="tab" data-cc-section="finance" onclick="showPanel('Finance',this)">💰 Finance</div>
+  <div class="tab" id="tab-fin-desk" data-cc-section="finance_desk" onclick="openFinanceDesk(event)">🏦 Finance Desk</div>
+  <div class="tab" data-cc-section="pnl" onclick="showPanel('pnl',this)">🧾 P&amp;L</div>
+  <div class="tab" data-cc-section="projections" onclick="showPanel('proj',this)">🧮 Projections</div>
+  <div class="tab" data-cc-section="charts" onclick="showPanel('charts',this)">📈 Charts</div>
+  <div class="tab" data-cc-section="tasks" onclick="showPanel('tasks',this)">✅ Tasks</div>
+  <div class="tab" data-cc-section="history" onclick="showPanel('history',this)">📅 History</div>
 </div>
 
 <div class="content">
-  <div class="panel active" id="panel-dashboard"><div id="dash-content"></div></div>
-  <div class="panel" id="panel-path">
-    <div class="sec-title">🎯 Growth Path</div>
-    <div class="sec-sub">Driven Solutions path. Rich: owner and business development. Josh runs all money and decides payments. Amber: office manager, task tracking and check-run prep. Annie: customer service and orders. Patrick: truck, delivery, VMI counts. Landon: outside sales. Dan: advisor.</div>
-    <p class="path-lead">Rich's stated targets, not a forecast from the books. Few or no additional employees. Bots cover almost everything. Driven delivers packaging in-house, never brokerage.</p>
-    <nav class="path-jumps" aria-label="Path sections">
-      <a href="#path-seats">Who does what (seats)</a>
-      <a href="#path-flows">Flows</a>
-      <a href="#path-rhythm">Weekly rhythm</a>
-      <a href="#path-sprint">30-day sprint</a>
-    </nav>
-
-    <div class="path-block">
-      <div class="goal-layout">
-        <div class="goal-card">
-          <div class="goal-flag">Rich's stated targets · not a forecast</div>
-          <div class="goal-pair">
-            <div class="goal-mark">
-              <div class="goal-year">Calendar 2027</div>
-              <div class="goal-amt">$5,000,000</div>
-              <div class="goal-desc">Cash revenue goal for next year, counted from November 2026.</div>
-              <div class="goal-net">At least 15% net margin → $750,000 net at the 15% floor</div>
-            </div>
-            <div class="goal-mark">
-              <div class="goal-year">About 2029</div>
-              <div class="goal-amt">$10,000,000</div>
-              <div class="goal-desc">Cash revenue goal. Double the $5,000,000 goal in 3 years.</div>
-              <div class="goal-net">15% net floor → $1,500,000 net</div>
-            </div>
-          </div>
-          <div class="goal-scale" role="img" aria-label="Stated cash revenue goals only. 2027 is 5 million dollars. About 2029 is 10 million dollars. No current-year revenue is shown.">
-            <div class="goal-bar-row">
-              <div class="goal-bar-name">2027 · $5,000,000</div>
-              <div class="goal-track"><div class="goal-fill" style="width:50%"></div></div>
-            </div>
-            <div class="goal-bar-row">
-              <div class="goal-bar-name">~2029 · $10,000,000</div>
-              <div class="goal-track"><div class="goal-fill" style="width:100%"></div></div>
-            </div>
-          </div>
-          <div class="goal-take">
-            <div class="goal-year">Owner take-home target</div>
-            <div class="goal-amt">$1,000,000</div>
-            <div class="goal-desc">A year. Rich's stated target. At a 15% net floor, $1,000,000 needs about $6.67 million of cash revenue. The 2027 floor is $750,000 net, so the take-home does not fit inside the $5,000,000 year. It fits on the path between $5 million and $10 million, and it fits in the ~2029 year, where the 15% floor is $1,500,000 net.</div>
-          </div>
-          <p class="goal-note">Bar length compares the two stated cash revenue goals only. $750,000 and $1,500,000 are the 15% floors on those goals. No current-year revenue is shown. No number is stated for 2028, 2030, or 2031.</p>
-        </div>
-      </div>
-    </div>
-
-    <div class="path-block">
-      <div class="identity-grid">
-        <div class="path-card">
-          <div class="sale-kicker">Who we are</div>
-          <div class="slogan">"Create the fun and they will come."</div>
-          <p>Driven Solutions is a packaging company (drivensol.com). It delivers its own packaging to its own customers on its own truck. That is in-house packaging delivery.</p>
-          <p style="margin-top:8px">The $5 million and $10 million goals stay inside this. Same company, same truck, same customers, same people. Growth keeps Driven on this track.</p>
-        </div>
-        <div class="path-card">
-          <div class="sale-kicker">Six core values</div>
-          <p>These are the filter for the path. A tool, a hire, or a shortcut that breaks one of them is off the plan.</p>
-          <div class="values">
-            <span class="value-chip">Integrity</span>
-            <span class="value-chip">Discipline</span>
-            <span class="value-chip">Growth</span>
-            <span class="value-chip">Loyalty</span>
-            <span class="value-chip">Good-Natured</span>
-            <span class="value-chip">Persistence</span>
-          </div>
-        </div>
-      </div>
-    </div>
-
-
-    <!-- WHO DOES WHAT, WHEN (Nov 30, 2026). Team-visible. No pay, commission, hours changes, assessments, or funding figures here. -->
-    <div class="path-block" id="path-seats">
-      <div class="sec-title" style="font-size:1.2rem">Who does what, when</div>
-      <div class="sec-sub">Updated Nov 30, 2026. One page per seat: one number, a daily list, a weekly list, the bots that help, who checks it, who owns it. Anyone new should be able to run the seat from this page alone.</div>
-      <div class="path-rule"><b>The rule.</b> People do the human work: customers, selling, delivery, judgment. Bots do the rest. Every bot job has a named person who checks it. Every ask carries a written due date.</div>
-      <details class="seat-train" open><summary>How to use this page (2-minute training)</summary>
+  <div class="panel active" id="panel-dashboard" data-cc-section="dashboard"><div id="dash-content"></div></div>
+  <div class="panel" id="panel-path" data-cc-section="path">
+    <div class="sec-title">Growth Path</div>
+    <div class="sec-sub">Owner only until Rich opens it. This file does not keep the path, the seats, or the goals.</div>
+    <div id="path-mount"><p class="cc-empty">The Path loads from the private database after sign-in. It is empty until that content is stored.</p></div>
+  </div>
+  <div class="panel" id="panel-budget" data-cc-section="budget">
+    <div class="sec-title">Budget</div>
+    <div class="sec-sub">Cash, caps, and debt figures load from the private database. They are not stored in this page.</div>
+    <div id="budget-mount"><p class="cc-empty">No budget figures are stored in this file.</p></div>
+  </div>
+  <div id="people-mount" data-cc-section="people" hidden></div>
+  <div id="pay-mount" data-cc-section="pay" hidden></div>
+  <div class="panel" id="panel-Sales" data-cc-section="sales">
+    <div class="sec-title">Sales</div>
+    <div class="sec-sub">Click Save after entering W4 (this week's actual). Shift Weeks rolls W2 to W1, W3 to W2, W4 to W3 and clears W4 for the new week.</div>
+    <section id="customer-mix" data-cc-section="customer_mix">
+      <div class="sec-title" style="font-size:1.2rem">Customer mix</div>
+      <div class="sec-sub">Trailing 12 months of invoiced sales, loaded after sign-in from the QuickBooks invoice mirror. No customer list is stored in this file.</div>
+      <details class="seat-train">
+        <summary>How to read customer mix</summary>
         <ol>
-          <li><b>Find your seat</b> below. Your one number is the yellow line. That's what we read at the huddle.</li>
-          <li><b>Daily list:</b> work it top to bottom every day. Tick the boxes as you go (they save on this computer and reset each week).</li>
-          <li><b>Weekly list:</b> each item has a day. If it's not done by that day, it's a Level 10 issue on Monday.</li>
-          <li><b>Bots that help:</b> the bot does the draft or the list; the person named under "Checked by" looks at it before anything goes out. Bots never send money, prices or terms to anyone.</li>
-          <li><b>Stuck?</b> Go to the person in "Checks it" for your seat, the same day. Don't wait for the next meeting.</li>
-          <li><b>Money questions</b> ("do we have the funds?", can we pay this?) go to Josh. Nobody else decides payments.</li>
+          <li>The donut is trailing-12-month sales. If there are more than 26 paying customers, the rest are one Other slice. The table still lists every customer.</li>
+          <li><b>Protect</b> is a large anchor, 10% or more of the book. <b>Grow</b> is mid-size, from 2% up to 10%. <b>Nurture</b> is a small account under 2%. <b>Collect</b> is any account with past-due open AR, whatever its size.</li>
+          <li>A concentration warning appears when the largest customer is over 25%, or the top 5 are over 60%.</li>
         </ol>
       </details>
-      <nav class="path-jumps" aria-label="Seats"><a href="#seat-rich">Rich</a> <a href="#seat-josh">Josh</a> <a href="#seat-landon">Landon</a> <a href="#seat-annie">Annie</a> <a href="#seat-patrick">Patrick</a> <a href="#seat-amber">Amber</a> <a href="#seat-dan">Dan</a> <a href="#seat-setter">Phone</a><a href="#path-flows">Flows</a><a href="#path-rhythm">Weekly rhythm</a><a href="#path-sprint">30-day sprint</a></nav>
-      <div class="seat-grid"><div class="seat-card" id="seat-rich"><div class="seat-top"><div class="seat-name">Rich Olson</div><div class="seat-role">Owner · business development</div></div>
-<div class="seat-num"><span>One number</span>4 new-business meetings held a week</div>
-<div class="seat-who"><span><b>Owner:</b> Rich</span><span><b>Checks it:</b> Rich, on the huddle scoreboard</span></div>
-<div class="seat-lists"><div class="seat-h">Daily</div><ul class="seat-check"><li><label><input type="checkbox" data-k="rich-d-0"> 9:45 AM read the scoreboard text; 10 AM huddle</label></li><li><label><input type="checkbox" data-k="rich-d-1"> 8 dials and 1 meeting or visit on selling days (Tue–Thu)</label></li><li><label><input type="checkbox" data-k="rich-d-2"> Log every touch in the CRM the same day</label></li><li><label><input type="checkbox" data-k="rich-d-3"> Approve or kill bot drafts in one 20-minute block</label></li><li><label><input type="checkbox" data-k="rich-d-4"> Send any quote request from a meeting to Annie the same day</label></li></ul><div class="seat-h">Weekly</div><ul class="seat-check"><li><label><input type="checkbox" data-k="rich-w-0"> Monday: Level 10 — decide every issue or give it a date</label></li><li><label><input type="checkbox" data-k="rich-w-1"> Friday: check Amber&#x27;s weekly checklist and sign off</label></li><li><label><input type="checkbox" data-k="rich-w-2"> Friday: review the top accounts</label></li><li><label><input type="checkbox" data-k="rich-w-3"> Friday: build one system with Frank (one hour)</label></li></ul></div>
-<div class="seat-h">Bots that help</div><div class="path-table-wrap"><table class="path-table"><tr><th>Bot</th><th>What it does</th><th>Checked by</th></tr><tr><td><b>driven-lead</b></td><td>25 new targets a week into the CRM, outreach drafts, bids</td><td>Rich</td></tr><tr><td><b>driven-intel</b></td><td>Weekday 3 PM market brief and talk track</td><td>Rich</td></tr><tr><td><b>driven-mkt</b></td><td>Marketing drafts; nothing posts without OK</td><td>Rich</td></tr><tr><td><b>driven-coach</b></td><td>Call prep, objection role-play, follow-up drafts</td><td>Rich</td></tr><tr><td><b>Frank</b></td><td>Scoreboard text, L10 agenda email, quote watch, scorecard fill, email-to-CRM sync</td><td>Rich</td></tr></table></div></div><div class="seat-card" id="seat-josh"><div class="seat-top"><div class="seat-name">Josh</div><div class="seat-role">Runs all money · both companies</div></div>
-<div class="seat-num"><span>One number</span>Bills past 45-day terms: count goes down every week, to zero</div>
-<div class="seat-who"><span><b>Owner:</b> Josh</span><span><b>Checks it:</b> Dan (numbers, monthly close) · Rich (new debt, new spend, cancellations)</span></div>
-<div class="seat-lists"><div class="seat-h">Daily</div><ul class="seat-check"><li><label><input type="checkbox" data-k="josh-d-0"> Check bank balances; log them in the cash sheet</label></li><li><label><input type="checkbox" data-k="josh-d-1"> Work exceptions: unmatched charges, card alerts, bounced payments</label></li><li><label><input type="checkbox" data-k="josh-d-2"> Work collection exceptions Annie flags</label></li><li><label><input type="checkbox" data-k="josh-d-3"> Answer every &quot;do we have the funds?&quot; question</label></li></ul><div class="seat-h">Weekly</div><ul class="seat-check"><li><label><input type="checkbox" data-k="josh-w-0"> Tue + Thu by noon: cash report (cash, receivables, bills, next 14 days)</label></li><li><label><input type="checkbox" data-k="josh-w-1"> Wed noon: receive the check-run packet from Amber</label></li><li><label><input type="checkbox" data-k="josh-w-2"> Thu: decide what to pay, when and how; run payments</label></li><li><label><input type="checkbox" data-k="josh-w-3"> Bank and card reconciliation, exceptions listed</label></li><li><label><input type="checkbox" data-k="josh-w-4"> Payroll every two weeks, timesheets approved first</label></li><li><label><input type="checkbox" data-k="josh-w-5"> Weekly 30 minutes with Dan; month closed by the 15th</label></li></ul></div>
-<div class="seat-h">Bots that help</div><div class="path-table-wrap"><table class="path-table"><tr><th>Bot</th><th>What it does</th><th>Checked by</th></tr><tr><td><b>driven-fin</b></td><td>Monday cash and bills snapshot, 45-day list (read-only, never pays)</td><td>Josh</td></tr><tr><td><b>Uninvoiced-shipment flags</b></td><td>Flags shipped orders with no invoice</td><td>Josh</td></tr><tr><td><b>Bill pay / bank matching</b></td><td>Coming: ACH bill pay, bank and card matching, order to invoice</td><td>Josh</td></tr></table></div></div><div class="seat-card" id="seat-landon"><div class="seat-top"><div class="seat-name">Landon</div><div class="seat-role">Outside sales</div></div>
-<div class="seat-num"><span>One number</span>Quotes sent and deals closed each week</div>
-<div class="seat-who"><span><b>Owner:</b> Landon</span><span><b>Checks it:</b> Rich, at the huddle and Level 10</span></div>
-<div class="seat-lists"><div class="seat-h">Daily</div><ul class="seat-check"><li><label><input type="checkbox" data-k="landon-d-0"> 15 dials and 5 emails, logged in the CRM</label></li><li><label><input type="checkbox" data-k="landon-d-1"> Work landon-lead&#x27;s targets and drafts first</label></li><li><label><input type="checkbox" data-k="landon-d-2"> Meeting → quote request to Annie the same day</label></li><li><label><input type="checkbox" data-k="landon-d-3"> Every quote out has a next-step date</label></li></ul><div class="seat-h">Weekly</div><ul class="seat-check"><li><label><input type="checkbox" data-k="landon-w-0"> 3 meetings held, 2 new quotes</label></li><li><label><input type="checkbox" data-k="landon-w-1"> Monday Level 10: calls, meetings, quotes, closes</label></li><li><label><input type="checkbox" data-k="landon-w-2"> One role-play with driven-coach</label></li></ul></div>
-<div class="seat-h">Bots that help</div><div class="path-table-wrap"><table class="path-table"><tr><th>Bot</th><th>What it does</th><th>Checked by</th></tr><tr><td><b>landon-lead</b></td><td>Bids, scored target lists, first-touch drafts in his voice</td><td>Rich</td></tr><tr><td><b>driven-coach</b></td><td>Role-play and call scoring</td><td>Rich</td></tr><tr><td><b>Quote watch (Frank)</b></td><td>Flags stale quotes</td><td>Landon</td></tr></table></div></div><div class="seat-card" id="seat-annie"><div class="seat-top"><div class="seat-name">Annie</div><div class="seat-role">Customer service · orders · reorders · runs Level 10</div></div>
-<div class="seat-num"><span>One number</span>10 existing-customer calls a day</div>
-<div class="seat-who"><span><b>Owner:</b> Annie</span><span><b>Checks it:</b> Rich (calls, reorders) · Josh (invoices out, past-due follow-up)</span></div>
-<div class="seat-lists"><div class="seat-h">Daily</div><ul class="seat-check"><li><label><input type="checkbox" data-k="annie-d-0"> Review all pending orders</label></li><li><label><input type="checkbox" data-k="annie-d-1"> 10 existing-customer calls, each logged in the CRM</label></li><li><label><input type="checkbox" data-k="annie-d-2"> Customer POs and vendor POs entered the same day</label></li><li><label><input type="checkbox" data-k="annie-d-3"> Invoice sent the day an order ships; call past-due customers on Josh&#x27;s list</label></li></ul><div class="seat-h">Weekly</div><ul class="seat-check"><li><label><input type="checkbox" data-k="annie-w-0"> Monday: run Level 10 and the scorecard</label></li><li><label><input type="checkbox" data-k="annie-w-1"> 5 reorder quotes out</label></li><li><label><input type="checkbox" data-k="annie-w-2"> Set up and rate the vendors driven-supply finds</label></li><li><label><input type="checkbox" data-k="annie-w-3"> Friday: every active account touched in the last 2 weeks</label></li></ul></div>
-<div class="seat-h">Bots that help</div><div class="path-table-wrap"><table class="path-table"><tr><th>Bot</th><th>What it does</th><th>Checked by</th></tr><tr><td><b>driven-care</b></td><td>Customer-care scan, thank-you drafts, gifts</td><td>Rich</td></tr><tr><td><b>driven-supply</b></td><td>2–3 vendors per product, RFQ drafts, Supplier Map</td><td>Rich</td></tr><tr><td><b>driven-ops</b></td><td>Coming: inbox logging for orders@ and logistics@, reply drafts</td><td>Annie</td></tr><tr><td><b>CRM rules (12)</b></td><td>New PO, ship-date and delivery-day tasks</td><td>Annie</td></tr></table></div></div><div class="seat-card" id="seat-patrick"><div class="seat-top"><div class="seat-name">Patrick Kastens</div><div class="seat-role">Truck · delivery · VMI counts · accurate orders</div></div>
-<div class="seat-num"><span>One number</span>On-time deliveries + VMI counts done, every week</div>
-<div class="seat-who"><span><b>Owner:</b> Patrick</span><span><b>Checks it:</b> Rich</span></div>
-<div class="seat-lists"><div class="seat-h">Daily</div><ul class="seat-check"><li><label><input type="checkbox" data-k="patrick-d-0"> Confirm tomorrow&#x27;s route by 3 PM</label></li><li><label><input type="checkbox" data-k="patrick-d-1"> Deliver on time; proof of delivery to Annie the same day</label></li><li><label><input type="checkbox" data-k="patrick-d-2"> Check each order is right before it leaves (count, item, ship-to)</label></li><li><label><input type="checkbox" data-k="patrick-d-3"> In gaps between stops: warm, scripted reorder calls to existing customers from the list — not cold calls</label></li><li><label><input type="checkbox" data-k="patrick-d-4"> Log calls in the CRM</label></li></ul><div class="seat-h">Weekly</div><ul class="seat-check"><li><label><input type="checkbox" data-k="patrick-w-0"> VMI counts: SV Labs weekly, Kemp every two weeks; enter counts in the portal the same day</label></li><li><label><input type="checkbox" data-k="patrick-w-1"> Truck inspection and maintenance list</label></li><li><label><input type="checkbox" data-k="patrick-w-2"> Every ask to Patrick comes with a written due date</label></li></ul></div>
-<div class="seat-h">Bots that help</div><div class="path-table-wrap"><table class="path-table"><tr><th>Bot</th><th>What it does</th><th>Checked by</th></tr><tr><td><b>Reorder call list (Frank)</b></td><td>Existing customers due for a reorder, with the script</td><td>Rich</td></tr><tr><td><b>VMI portal + shipment sync</b></td><td>Customer stock levels and shipments</td><td>Annie</td></tr><tr><td><b>CRM delivery-day tasks</b></td><td>Delivery reminders on the order</td><td>Patrick</td></tr></table></div></div><div class="seat-card" id="seat-amber"><div class="seat-top"><div class="seat-name">Amber</div><div class="seat-role">Office manager · task tracking · check-run prep</div></div>
-<div class="seat-num"><span>One number</span>Every Level 10 to-do has an owner, date and status by Friday noon</div>
-<div class="seat-who"><span><b>Owner:</b> Amber</span><span><b>Checks it:</b> Rich, every Friday</span></div>
-<div class="seat-lists"><div class="seat-h">Daily</div><ul class="seat-check"><li><label><input type="checkbox" data-k="amber-d-0"> Cover the office: mail, phones that come to her, supplies, paperwork</label></li><li><label><input type="checkbox" data-k="amber-d-1"> File vendor paperwork (W-9s, setup forms, statements) the day it arrives</label></li><li><label><input type="checkbox" data-k="amber-d-2"> Money items go into that week&#x27;s check-run packet</label></li><li><label><input type="checkbox" data-k="amber-d-3"> Update the to-do list from emails and meetings</label></li></ul><div class="seat-h">Weekly</div><ul class="seat-check"><li><label><input type="checkbox" data-k="amber-w-0"> Monday: bring the to-do list to Level 10</label></li><li><label><input type="checkbox" data-k="amber-w-1"> Tue + Thu: follow up with every owner of an overdue to-do</label></li><li><label><input type="checkbox" data-k="amber-w-2"> Wed noon: check-run packet to Josh (bills due, POs matched, statements). She prepares; Josh decides</label></li><li><label><input type="checkbox" data-k="amber-w-3"> Mail and deposit trip, one trip for both companies</label></li><li><label><input type="checkbox" data-k="amber-w-4"> Fri noon: weekly checklist to Rich for sign-off</label></li></ul></div>
-<div class="seat-h">Bots that help</div><div class="path-table-wrap"><table class="path-table"><tr><th>Bot</th><th>What it does</th><th>Checked by</th></tr><tr><td><b>L10 agenda email (Frank)</b></td><td>Monday 8 AM list of open to-dos</td><td>Amber, then Rich</td></tr><tr><td><b>Overdue to-do reminders</b></td><td>Planned: Tue/Thu reminder to each owner</td><td>Amber</td></tr></table></div></div><div class="seat-card" id="seat-dan"><div class="seat-top"><div class="seat-name">Dan Young</div><div class="seat-role">Advisor</div></div>
-<div class="seat-num"><span>One number</span>Monthly close reviewed by the 15th</div>
-<div class="seat-who"><span><b>Owner:</b> Dan</span><span><b>Checks it:</b> Rich, monthly</span></div>
-<div class="seat-lists"><div class="seat-h">Weekly</div><ul class="seat-check"><li><label><input type="checkbox" data-k="dan-w-0"> 30 minutes with Josh: Josh brings the numbers, Dan advises</label></li><li><label><input type="checkbox" data-k="dan-w-1"> Refinancing milestones dated in writing</label></li><li><label><input type="checkbox" data-k="dan-w-2"> Monthly close review; quarterly review</label></li></ul></div>
-<div class="seat-h">Bots that help</div><div class="path-table-wrap"><table class="path-table"><tr><th>Bot</th><th>What it does</th><th>Checked by</th></tr><tr><td><b>driven-fin</b></td><td>Reviews the automated reports; does not build them</td><td>Dan</td></tr></table></div></div><div class="seat-card" id="seat-setter"><div class="seat-top"><div class="seat-name">Phone setter</div><div class="seat-role">Open seat · outbound calls to book meetings</div></div>
-<div class="seat-num"><span>One number</span>Meetings set each week</div>
-<div class="seat-who"><span><b>Owner:</b> Open</span><span><b>Checks it:</b> Rich</span></div>
-<div class="seat-lists"><div class="seat-h">Daily</div><ul class="seat-check"><li><label><input type="checkbox" data-k="setter-d-0"> Dial from the target list with the script</label></li><li><label><input type="checkbox" data-k="setter-d-1"> Book meetings on Rich&#x27;s and Landon&#x27;s calendars</label></li><li><label><input type="checkbox" data-k="setter-d-2"> Log every call in the CRM</label></li></ul><div class="seat-h">Weekly</div><ul class="seat-check"><li><label><input type="checkbox" data-k="setter-w-0"> Report dials and meetings set at the huddle</label></li></ul></div>
-<div class="seat-h">Bots that help</div><div class="path-table-wrap"><table class="path-table"><tr><th>Bot</th><th>What it does</th><th>Checked by</th></tr><tr><td><b>driven-lead + landon-lead lists</b></td><td>Feed the dial list</td><td>Rich</td></tr></table></div></div></div>
-    </div>
-
-    <div class="path-block" id="path-flows">
-      <div class="sec-title" style="font-size:1.2rem">Who does what: every flow</div>
-      <div class="sec-sub">Lead to quote to order to delivery to invoice to collections to reorder, plus the back office. One name owns each flow.</div>
-      <div class="path-table-wrap"><table class="path-table"><tr><th>Flow</th><th>What the bot does</th><th>How it is checked</th><th>Who checks</th><th>Who owns it</th></tr><tr><td>Lead and prospect</td><td>driven-lead, landon-lead build targets and drafts; driven-mkt content</td><td>Targets loaded weekly; dials logged</td><td>Rich</td><td>Rich and Landon (their own)</td></tr><tr><td>Meeting set</td><td>Target lists for the open setter seat</td><td>Meetings set on the scoreboard</td><td>Rich</td><td>Rich, Landon (setter seat open)</td></tr><tr><td>Quote</td><td>driven-supply vendor pricing; driven-coach follow-up drafts; quote watch</td><td>Quote out within 24 hours; stale quote list</td><td>Rich</td><td>Annie builds · seller owns</td></tr><tr><td>Order (customer PO → Driven PO)</td><td>CRM rules: new PO and ship-date tasks</td><td>Open orders reviewed daily</td><td>Rich</td><td>Annie</td></tr><tr><td>Delivery and order accuracy</td><td>Delivery-day tasks; route confirm</td><td>On time, right order, proof of delivery same day</td><td>Rich</td><td>Patrick</td></tr><tr><td>Invoice</td><td>Uninvoiced-shipment flags; QuickBooks sync</td><td>Flag list at zero every Friday</td><td>Josh</td><td>Annie</td></tr><tr><td>Collections</td><td>Reminders coming</td><td>Past-due list on the Tue/Thu cash report</td><td>Josh</td><td>Annie calls · Josh owns exceptions</td></tr><tr><td>Reorder and VMI</td><td>VMI portal and shipment sync; driven-care signals; reorder call list</td><td>Counts entered; every account touched in 2 weeks</td><td>Rich</td><td>Patrick (counts, warm calls) · Annie (reorders)</td></tr><tr><td>Purchasing and vendors</td><td>driven-supply RFQs and Supplier Map</td><td>RFQ answered in 24 hours; new vendor rated</td><td>Rich</td><td>Annie</td></tr><tr><td>Check run and bills</td><td>driven-fin snapshot; bill pay coming</td><td>Packet in Wed noon; bills past 45 days going down</td><td>Dan</td><td>Josh decides · Amber prepares</td></tr><tr><td>Cash</td><td>driven-fin snapshot</td><td>Cash report Tue + Thu by noon</td><td>Dan and Rich</td><td>Josh</td></tr><tr><td>Bank and card reconciliation</td><td>Matching coming</td><td>Reconciliation current every week</td><td>Dan</td><td>Josh</td></tr><tr><td>Payroll</td><td>Holiday rule set; timesheets</td><td>Timesheets approved before payroll</td><td>Rich</td><td>Josh</td></tr><tr><td>Marketing</td><td>driven-mkt drafts</td><td>Nothing posts without OK</td><td>Rich</td><td>Rich</td></tr><tr><td>Customer care</td><td>driven-care</td><td>Digest read weekly</td><td>Rich</td><td>Annie</td></tr><tr><td>Level 10, scorecard, huddle</td><td>Frank: agenda email, scorecard fill, scoreboard text</td><td>Scorecard full by Monday 9 AM</td><td>Rich</td><td>Annie runs it · Amber tracks to-dos</td></tr><tr><td>Systems and bots</td><td>Frank</td><td>One system shipped a week, with training</td><td>Rich</td><td>Rich with Frank</td></tr></table></div>
-    </div>
-
-    <div class="path-block" id="path-rhythm">
-      <div class="sec-title" style="font-size:1.2rem">Weekly rhythm: when</div>
-      <div class="path-table-wrap"><table class="path-table"><tr><th>When</th><th>What happens</th><th>Who</th></tr><tr><td>Every weekday</td><td>9:45 AM scoreboard text · 10:00 AM huddle (numbers, not stories)</td><td>Everyone</td></tr><tr><td>Monday</td><td>Level 10 (the Monday huddle stays at 10 AM) · scorecard full by 9 AM · to-do list read done / not done</td><td>Annie runs · Amber brings to-dos · Rich decides</td></tr><tr><td>Tuesday</td><td>Cash report by noon · overdue to-do follow-ups</td><td>Josh · Amber</td></tr><tr><td>Wednesday</td><td>Check-run packet to Josh by noon</td><td>Amber</td></tr><tr><td>Thursday</td><td>Cash report by noon · Josh decides and runs payments · second to-do follow-up</td><td>Josh · Amber</td></tr><tr><td>Friday</td><td>Amber&#x27;s checklist to Rich by noon; Rich signs off · top-account review · one system with Frank</td><td>Amber · Rich</td></tr><tr><td>Monthly</td><td>Close by the 15th, reviewed by Dan</td><td>Josh · Dan</td></tr></table></div>
-    </div>
-
-    <div class="path-block" id="path-sprint">
-      <div class="sec-title" style="font-size:1.2rem">30-day "fill the hopper" sprint · Dec 1–31</div>
-      <div class="sec-sub">Team totals for new business. Read daily at the huddle from the scoreboard; reviewed weekly at Level 10. Rich checks sellers. Amber logs sprint to-dos. Two days of zeros for anyone = Monday Level 10 issue. Targets are starting goals and get adjusted once we have real close rates.</div>
-      <div class="path-table-wrap"><table class="path-table"><tr><th>Week</th><th>Dials</th><th>Meetings held</th><th>New quotes</th><th>New accounts</th><th>Must be true by Friday</th></tr><tr><td>Week 1 · Dec 1–4</td><td>120</td><td>4</td><td>3</td><td>—</td><td>100 targets loaded; scripts out; every call logged the same day</td></tr><tr><td>Week 2 · Dec 7–11</td><td>180</td><td>8</td><td>5</td><td>1</td><td>Meetings held; quotes out within 24 hours of each meeting</td></tr><tr><td>Week 3 · Dec 14–18</td><td>190</td><td>8</td><td>5</td><td>1</td><td>Every quote out has a dated next step; stale quotes called</td></tr><tr><td>Week 4 · Dec 21–31</td><td>100</td><td>4</td><td>3</td><td>1</td><td>January meetings booked (goal 12)</td></tr><tr><td>30-day total</td><td>~590</td><td>24</td><td>16</td><td>2–4</td><td>Close rate measured for the first time</td></tr></table></div>
-      <div class="path-note">Weekly targets per person: Rich 40 dials, 4 meetings, 2 new quotes · Landon 75 dials, 3 meetings, 2 new quotes · Annie 50 existing-customer calls, 5 reorder quotes · Patrick warm reorder calls in delivery gaps (no cold calls) · Phone setter (open seat) does the cold dialing once filled.</div>
-    </div>
-
+      <div id="cc-mix-mount"><p class="cc-empty">Customer mix loads after sign-in.</p></div>
+    </section>
+    <div id="kpi-Sales"></div>
   </div>
-  <!--
-    BUDGET CAPS
-    October actual and Monthly cap are the static numbers in the two tables below.
-    Edit them here when a cap is reset (first Friday of the month) or when Driven
-    fuel/truck, loans, and the rest of insurance get filled in.
-    This week actual and Status are typed on the page. They save with that company's
-    weekly dashboard numbers (keys bgt_week_* and bgt_status_*). Shift Weeks does not clear them.
-    Payroll is not on this page. Do not add pay, salary, commission, or payroll totals here.
-  -->
-  <div class="panel" id="panel-budget">
-    <div class="sec-title">💵 Budget</div>
-    <div class="sec-sub">Driven and Trailblazers, both on this tab. October actual against the cap we hold now.</div>
-    <nav class="path-jumps" aria-label="Budget sections">
-      <a href="#budget-where">Where we are</a>
-      <a href="#budget-how">How this works</a>
-      <a href="#budget-caps">Caps</a>
-      <a href="#budget-cadence">Cadence</a>
-    </nav>
-
-    <div class="path-block" id="budget-where">
-      <div class="sec-title" style="font-size:1.2rem">Where we really are</div>
-      <div class="path-card">
-        <p>Driven cash was -$109.2K the week of 11/9. Driven AR days are 44.9.</p>
-        <p style="margin-top:8px">Trailblazers is paying about $4,900 a week (about $21,500 a month) in cash-advance payments. IOU Financial, Merit, Legend.</p>
-        <div class="path-rule" style="margin-top:12px">Stop new advances. Get the payoff letters. Pay them off.</div>
-        <p style="margin-top:12px">Google Ads and Yelp were cancelled 11/19.</p>
-      </div>
-    </div>
-
-    <div class="path-block" id="budget-how">
-      <div class="sec-title" style="font-size:1.2rem">How this works</div>
-      <div class="path-card budget-help">
-        <p>October actual is what already went out. Monthly cap is the ceiling. Over it, that line gets cut. At it, nothing new gets added.</p>
-        <p>This week actual starts blank. Type what hit this week. The box turns green when that number is at or under the monthly cap, and red when it is over. A green week can still blow the month. Add the weeks. Status starts from October versus the cap. Edit it. Friday tags: on budget, over cap, new vendor, cancelled vendor billing again, personal-looking.</p>
-        <p>The week box and the status box save the same way the other weekly entries on this site save, on that company's row. Both tables stay up when you switch the company at the top. Shift Weeks does not clear these boxes. Blank the week box when the new week starts, then type the new week.</p>
-        <p>The cadence table is who checks what, and when. First due is the first time it happens. Payroll tracked separately. Do not type pay into a status box. To change an October number or a cap, edit this page. Search BUDGET CAPS.</p>
-      </div>
-    </div>
-
-    <div class="path-block" id="budget-caps">
-      <div class="sec-title" style="font-size:1.2rem">Monthly budget caps</div>
-      <div class="sec-sub">Driven fuel/truck, loans, and the rest of insurance are still being filled in. They are not in the Driven table yet.</div>
-      <p class="path-note">Payroll tracked separately.</p>
-
-      <div class="sale-kicker">Driven</div>
-      <div class="path-table-wrap">
-        <table class="path-table budget-table">
-          <thead>
-            <tr><th>Category</th><th>October actual</th><th>Monthly cap</th><th>This week actual</th><th>Status</th></tr>
-          </thead>
-          <tbody>
-            <tr>
-              <td>Insurance</td>
-              <td class="num">$449.00</td>
-              <td class="num">$449.00</td>
-              <td><input type="number" step="0.01" class="actual-inp budget-week" data-co="driven" data-budget-field="bgt_week_insurance" data-cap="449" aria-label="Driven insurance this week actual" autocomplete="off" oninput="onBudgetInput(this)" onchange="onBudgetCommit(this)"></td>
-              <td><input type="text" class="actual-inp budget-status" data-co="driven" data-budget-field="bgt_status_insurance" data-default-status="At cap" value="At cap" title="on budget, over cap, new vendor, cancelled vendor billing again, personal-looking" aria-label="Driven insurance status" autocomplete="off" oninput="onBudgetInput(this)" onchange="onBudgetCommit(this)"></td>
-            </tr>
-            <tr>
-              <td>Software</td>
-              <td class="num">$1,231.00</td>
-              <td class="num">$1,272.00</td>
-              <td><input type="number" step="0.01" class="actual-inp budget-week" data-co="driven" data-budget-field="bgt_week_software" data-cap="1272" aria-label="Driven software this week actual" autocomplete="off" oninput="onBudgetInput(this)" onchange="onBudgetCommit(this)"></td>
-              <td><input type="text" class="actual-inp budget-status" data-co="driven" data-budget-field="bgt_status_software" data-default-status="Under cap" value="Under cap" title="on budget, over cap, new vendor, cancelled vendor billing again, personal-looking" aria-label="Driven software status" autocomplete="off" oninput="onBudgetInput(this)" onchange="onBudgetCommit(this)"></td>
-            </tr>
-            <tr>
-              <td>AI tools</td>
-              <td class="num over">$1,435.00</td>
-              <td class="num">$1,415.00</td>
-              <td><input type="number" step="0.01" class="actual-inp budget-week" data-co="driven" data-budget-field="bgt_week_ai" data-cap="1415" aria-label="Driven AI tools this week actual" autocomplete="off" oninput="onBudgetInput(this)" onchange="onBudgetCommit(this)"></td>
-              <td><input type="text" class="actual-inp budget-status" data-co="driven" data-budget-field="bgt_status_ai" data-default-status="Over cap" value="Over cap" title="on budget, over cap, new vendor, cancelled vendor billing again, personal-looking" aria-label="Driven AI tools status" autocomplete="off" oninput="onBudgetInput(this)" onchange="onBudgetCommit(this)"></td>
-            </tr>
-            <tr>
-              <td>Marketing / ads<span class="budget-note">Google Ads and Yelp cancelled 11/19.</span></td>
-              <td class="num over">$2,256.84</td>
-              <td class="num">$157.00</td>
-              <td><input type="number" step="0.01" class="actual-inp budget-week" data-co="driven" data-budget-field="bgt_week_marketing" data-cap="157" aria-label="Driven marketing this week actual" autocomplete="off" oninput="onBudgetInput(this)" onchange="onBudgetCommit(this)"></td>
-              <td><input type="text" class="actual-inp budget-status" data-co="driven" data-budget-field="bgt_status_marketing" data-default-status="Over cap" value="Over cap" title="on budget, over cap, new vendor, cancelled vendor billing again, personal-looking" aria-label="Driven marketing status" autocomplete="off" oninput="onBudgetInput(this)" onchange="onBudgetCommit(this)"></td>
-            </tr>
-            <tr>
-              <td>Subscriptions to cancel</td>
-              <td class="num over">$551.00</td>
-              <td class="num">$0.00</td>
-              <td><input type="number" step="0.01" class="actual-inp budget-week" data-co="driven" data-budget-field="bgt_week_cancel" data-cap="0" aria-label="Driven subscriptions to cancel this week actual" autocomplete="off" oninput="onBudgetInput(this)" onchange="onBudgetCommit(this)"></td>
-              <td><input type="text" class="actual-inp budget-status" data-co="driven" data-budget-field="bgt_status_cancel" data-default-status="Over cap" value="Over cap" title="on budget, over cap, new vendor, cancelled vendor billing again, personal-looking" aria-label="Driven subscriptions to cancel status" autocomplete="off" oninput="onBudgetInput(this)" onchange="onBudgetCommit(this)"></td>
-            </tr>
-            <tr>
-              <td>Customer entertainment</td>
-              <td class="num over">$1,042.00</td>
-              <td class="num">$600.00<span class="budget-note">proposed</span></td>
-              <td><input type="number" step="0.01" class="actual-inp budget-week" data-co="driven" data-budget-field="bgt_week_entertain" data-cap="600" aria-label="Driven customer entertainment this week actual" autocomplete="off" oninput="onBudgetInput(this)" onchange="onBudgetCommit(this)"></td>
-              <td><input type="text" class="actual-inp budget-status" data-co="driven" data-budget-field="bgt_status_entertain" data-default-status="Over cap" value="Over cap" title="on budget, over cap, new vendor, cancelled vendor billing again, personal-looking" aria-label="Driven customer entertainment status" autocomplete="off" oninput="onBudgetInput(this)" onchange="onBudgetCommit(this)"></td>
-            </tr>
-            <tr>
-              <td>Personal charges moved off the business card</td>
-              <td class="num over">$903.00</td>
-              <td class="num">$0.00</td>
-              <td><input type="number" step="0.01" class="actual-inp budget-week" data-co="driven" data-budget-field="bgt_week_personal" data-cap="0" aria-label="Driven personal charges this week actual" autocomplete="off" oninput="onBudgetInput(this)" onchange="onBudgetCommit(this)"></td>
-              <td><input type="text" class="actual-inp budget-status" data-co="driven" data-budget-field="bgt_status_personal" data-default-status="Over cap" value="Over cap" title="on budget, over cap, new vendor, cancelled vendor billing again, personal-looking" aria-label="Driven personal charges status" autocomplete="off" oninput="onBudgetInput(this)" onchange="onBudgetCommit(this)"></td>
-            </tr>
-            <tr class="budget-total">
-              <td>Total</td>
-              <td class="num over">$7,867.84</td>
-              <td class="num">$3,893.00<span class="budget-note">cut of $3,974.84/month</span></td>
-              <td class="num" id="bgt-week-sum-driven"></td>
-              <td><span class="status-chip st-r">Over cap</span></td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
-      <p class="path-note">These known lines cut $3,974.84 a month, from $7,867.84 down to $3,893.00. Fuel/truck, loans, and the rest of insurance are still being filled in.</p>
-
-      <div class="sale-kicker" style="margin-top:18px">Trailblazers</div>
-      <div class="sec-sub">October. Payroll is not in these lines.</div>
-      <div class="path-table-wrap">
-        <table class="path-table budget-table">
-          <thead>
-            <tr><th>Category</th><th>October actual</th><th>Monthly cap</th><th>This week actual</th><th>Status</th></tr>
-          </thead>
-          <tbody>
-            <tr>
-              <td>Insurance</td>
-              <td class="num">$3,667.61</td>
-              <td class="num">$3,667.61</td>
-              <td><input type="number" step="0.01" class="actual-inp budget-week" data-co="tb" data-budget-field="bgt_week_insurance" data-cap="3667.61" aria-label="Trailblazers insurance this week actual" autocomplete="off" oninput="onBudgetInput(this)" onchange="onBudgetCommit(this)"></td>
-              <td><input type="text" class="actual-inp budget-status" data-co="tb" data-budget-field="bgt_status_insurance" data-default-status="At cap" value="At cap" title="on budget, over cap, new vendor, cancelled vendor billing again, personal-looking" aria-label="Trailblazers insurance status" autocomplete="off" oninput="onBudgetInput(this)" onchange="onBudgetCommit(this)"></td>
-            </tr>
-            <tr>
-              <td>Fuel / truck</td>
-              <td class="num">$3,897.34</td>
-              <td class="num">$3,897.34</td>
-              <td><input type="number" step="0.01" class="actual-inp budget-week" data-co="tb" data-budget-field="bgt_week_fuel" data-cap="3897.34" aria-label="Trailblazers fuel this week actual" autocomplete="off" oninput="onBudgetInput(this)" onchange="onBudgetCommit(this)"></td>
-              <td><input type="text" class="actual-inp budget-status" data-co="tb" data-budget-field="bgt_status_fuel" data-default-status="At cap" value="At cap" title="on budget, over cap, new vendor, cancelled vendor billing again, personal-looking" aria-label="Trailblazers fuel status" autocomplete="off" oninput="onBudgetInput(this)" onchange="onBudgetCommit(this)"></td>
-            </tr>
-            <tr>
-              <td>Equipment &amp; leases</td>
-              <td class="num">$6,722.25</td>
-              <td class="num">$6,722.25</td>
-              <td><input type="number" step="0.01" class="actual-inp budget-week" data-co="tb" data-budget-field="bgt_week_equip" data-cap="6722.25" aria-label="Trailblazers equipment this week actual" autocomplete="off" oninput="onBudgetInput(this)" onchange="onBudgetCommit(this)"></td>
-              <td><input type="text" class="actual-inp budget-status" data-co="tb" data-budget-field="bgt_status_equip" data-default-status="At cap" value="At cap" title="on budget, over cap, new vendor, cancelled vendor billing again, personal-looking" aria-label="Trailblazers equipment status" autocomplete="off" oninput="onBudgetInput(this)" onchange="onBudgetCommit(this)"></td>
-            </tr>
-            <tr>
-              <td>Software</td>
-              <td class="num">$559.00</td>
-              <td class="num">$559.00</td>
-              <td><input type="number" step="0.01" class="actual-inp budget-week" data-co="tb" data-budget-field="bgt_week_software" data-cap="559" aria-label="Trailblazers software this week actual" autocomplete="off" oninput="onBudgetInput(this)" onchange="onBudgetCommit(this)"></td>
-              <td><input type="text" class="actual-inp budget-status" data-co="tb" data-budget-field="bgt_status_software" data-default-status="At cap" value="At cap" title="on budget, over cap, new vendor, cancelled vendor billing again, personal-looking" aria-label="Trailblazers software status" autocomplete="off" oninput="onBudgetInput(this)" onchange="onBudgetCommit(this)"></td>
-            </tr>
-            <tr>
-              <td>Marketing / ads</td>
-              <td class="num">$2,055.30</td>
-              <td class="num">$2,055.30</td>
-              <td><input type="number" step="0.01" class="actual-inp budget-week" data-co="tb" data-budget-field="bgt_week_marketing" data-cap="2055.30" aria-label="Trailblazers marketing this week actual" autocomplete="off" oninput="onBudgetInput(this)" onchange="onBudgetCommit(this)"></td>
-              <td><input type="text" class="actual-inp budget-status" data-co="tb" data-budget-field="bgt_status_marketing" data-default-status="At cap" value="At cap" title="on budget, over cap, new vendor, cancelled vendor billing again, personal-looking" aria-label="Trailblazers marketing status" autocomplete="off" oninput="onBudgetInput(this)" onchange="onBudgetCommit(this)"></td>
-            </tr>
-            <tr>
-              <td>Cash advances &amp; LOC interest<span class="budget-note">Cap is higher because Merit and Legend started late Oct. Full weekly payments hit now. Payoff is the priority.</span></td>
-              <td class="num">$11,060.47</td>
-              <td class="num">$21,489.15</td>
-              <td><input type="number" step="0.01" class="actual-inp budget-week" data-co="tb" data-budget-field="bgt_week_advance" data-cap="21489.15" aria-label="Trailblazers cash advances this week actual" autocomplete="off" oninput="onBudgetInput(this)" onchange="onBudgetCommit(this)"></td>
-              <td><input type="text" class="actual-inp budget-status" data-co="tb" data-budget-field="bgt_status_advance" data-default-status="Under cap" value="Under cap" title="on budget, over cap, new vendor, cancelled vendor billing again, personal-looking" aria-label="Trailblazers cash advances status" autocomplete="off" oninput="onBudgetInput(this)" onchange="onBudgetCommit(this)"></td>
-            </tr>
-            <tr>
-              <td>Subscriptions to cancel</td>
-              <td class="num over">$100.59</td>
-              <td class="num">$0.00</td>
-              <td><input type="number" step="0.01" class="actual-inp budget-week" data-co="tb" data-budget-field="bgt_week_cancel" data-cap="0" aria-label="Trailblazers subscriptions to cancel this week actual" autocomplete="off" oninput="onBudgetInput(this)" onchange="onBudgetCommit(this)"></td>
-              <td><input type="text" class="actual-inp budget-status" data-co="tb" data-budget-field="bgt_status_cancel" data-default-status="Over cap" value="Over cap" title="on budget, over cap, new vendor, cancelled vendor billing again, personal-looking" aria-label="Trailblazers subscriptions to cancel status" autocomplete="off" oninput="onBudgetInput(this)" onchange="onBudgetCommit(this)"></td>
-            </tr>
-            <tr>
-              <td>Personal charges moved off the business card</td>
-              <td class="num over">$4,327.62</td>
-              <td class="num">$0.00<span class="budget-note">under review</span></td>
-              <td><input type="number" step="0.01" class="actual-inp budget-week" data-co="tb" data-budget-field="bgt_week_personal" data-cap="0" aria-label="Trailblazers personal charges this week actual" autocomplete="off" oninput="onBudgetInput(this)" onchange="onBudgetCommit(this)"></td>
-              <td><input type="text" class="actual-inp budget-status" data-co="tb" data-budget-field="bgt_status_personal" data-default-status="Over cap" value="Over cap" title="on budget, over cap, new vendor, cancelled vendor billing again, personal-looking" aria-label="Trailblazers personal charges status" autocomplete="off" oninput="onBudgetInput(this)" onchange="onBudgetCommit(this)"></td>
-            </tr>
-            <tr>
-              <td>Other</td>
-              <td class="num over">$142.13</td>
-              <td class="num">$127.13</td>
-              <td><input type="number" step="0.01" class="actual-inp budget-week" data-co="tb" data-budget-field="bgt_week_other" data-cap="127.13" aria-label="Trailblazers other this week actual" autocomplete="off" oninput="onBudgetInput(this)" onchange="onBudgetCommit(this)"></td>
-              <td><input type="text" class="actual-inp budget-status" data-co="tb" data-budget-field="bgt_status_other" data-default-status="Over cap" value="Over cap" title="on budget, over cap, new vendor, cancelled vendor billing again, personal-looking" aria-label="Trailblazers other status" autocomplete="off" oninput="onBudgetInput(this)" onchange="onBudgetCommit(this)"></td>
-            </tr>
-            <tr class="budget-total">
-              <td>Total</td>
-              <td class="num">$32,532.31</td>
-              <td class="num">$38,517.78</td>
-              <td class="num" id="bgt-week-sum-tb"></td>
-              <td><span class="status-chip st-g">Under cap</span></td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
-      <p class="path-note">October total is $32,532.31 against a cap of $38,517.78. The cap is higher because Merit and Legend started late October and the full weekly payments are in the number now. That is not room to spend. Pay the advances off.</p>
-    </div>
-
-    <div class="path-block" id="budget-cadence">
-      <div class="sec-title" style="font-size:1.2rem">Cadence — who checks what, when</div>
-      <div class="sec-sub">Times are Central. Thanksgiving week moves the first Friday checks to Wednesday.</div>
-      <div class="path-table-wrap">
-        <table class="path-table">
-          <thead>
-            <tr><th>Cadence</th><th>What</th><th>Owner</th><th>When (Central)</th><th>First due</th></tr>
-          </thead>
-          <tbody>
-            <tr>
-              <td>Weekly</td>
-              <td>Every bank/card charge checked against the caps (tag: on budget, over cap, new vendor, cancelled vendor billing again, personal-looking)</td>
-              <td>Amber + Josh</td>
-              <td>Fri 2:00 PM</td>
-              <td>Wed Nov 25 (Thanksgiving week)</td>
-            </tr>
-            <tr>
-              <td>Weekly</td>
-              <td>One-page exceptions report to Rich (new vendors, over-cap lines, cancelled vendors billing again, any new cash advance)</td>
-              <td>Amber</td>
-              <td>Fri 4:00 PM</td>
-              <td>Wed Nov 25</td>
-            </tr>
-            <tr>
-              <td>Weekly</td>
-              <td>Cash, AR and the cut list reviewed at Level 10</td>
-              <td>Rich + team</td>
-              <td>Mon at L10</td>
-              <td>Mon Nov 30</td>
-            </tr>
-            <tr>
-              <td>Monthly</td>
-              <td>Budget review: actual vs cap for every line, reset caps</td>
-              <td>Rich + Amber</td>
-              <td>First Fri of month</td>
-              <td>Fri Dec 4</td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
-    </div>
-  </div>
-  <div class="panel" id="panel-Sales"><div class="sec-title">📋 Sales</div><div class="sec-sub">Click Save after entering W4 (this week's actual). Shift Weeks rolls W2→W1, W3→W2, W4→W3 and clears W4 for the new week.</div><div id="kpi-Sales"></div></div>
-  <div class="panel" id="panel-Ops"><div class="sec-title">⚙️ Ops</div><div class="sec-sub"></div><div id="kpi-Ops"></div></div>
-  <div class="panel" id="panel-Finance"><div class="sec-title">💰 Finance</div><div class="sec-sub"></div><div id="kpi-Finance"></div></div>
-  <div class="panel" id="panel-findesk">
+  <div class="panel" id="panel-Ops" data-cc-section="ops"><div class="sec-title">⚙️ Ops</div><div class="sec-sub"></div><div id="kpi-Ops"></div></div>
+  <div class="panel" id="panel-Finance" data-cc-section="finance"><div class="sec-title">💰 Finance</div><div class="sec-sub"></div><div id="kpi-Finance"></div></div>
+  <div class="panel" id="panel-findesk" data-cc-section="finance_desk">
     <div class="sec-title">FINANCE DESK</div>
     <div class="sec-sub">Driven Solutions. Tuesday and Friday snapshots are the clock for the weekly, monthly, and quarterly agendas. Amber’s sheet and the QuickBooks book stay on separate lines. This desk does not pay a bill or send email.</div>
     <div id="fin-status" class="sec-sub">Loading the latest snapshot…</div>
@@ -761,28 +414,28 @@ body{background:var(--dk);color:var(--tx);font-family:'Barlow',sans-serif;font-s
     <div id="fin-view-monthly" class="fin-view"></div>
     <div id="fin-view-quarterly" class="fin-view"></div>
   </div>
-  <div class="panel" id="panel-pnl">
+  <div class="panel" id="panel-pnl" data-cc-section="pnl">
     <div class="sec-title">🧾 P&amp;L — QuickBooks</div>
     <div class="sec-sub" id="pnl-sub"></div>
     <div id="pnl-content"></div>
   </div>
-  <div class="panel" id="panel-proj">
+  <div class="panel" id="panel-proj" data-cc-section="projections">
     <div class="sec-title">🧮 Projections</div>
     <div id="proj-tb">
       <div class="sec-sub">Trailblazers Landscaping P&amp;L builder: monthly budget from the 25% margin target. Field crew stays in cost of goods. Overhead labor, other fixed costs, current actuals, and a 12-month forecast are on the page. Nothing on it saves. <a href="tbpl.html" target="_blank" rel="noopener" style="color:var(--g)">Open full page ↗</a></div>
-      <iframe src="tbpl.html" title="Trailblazers P&L Builder" loading="lazy" style="width:100%;height:82vh;min-height:700px;border:1px solid var(--br);border-radius:4px;background:#111"></iframe>
+      <iframe data-src="tbpl.html" title="Trailblazers P&L Builder" loading="lazy" style="width:100%;height:82vh;min-height:700px;border:1px solid var(--br);border-radius:4px;background:#111"></iframe>
     </div>
     <div id="proj-driven" style="display:none">
       <div class="sec-sub">Driven Solutions P&amp;L builder: monthly budget from the margin target, a current-actuals column, and a 12-month forecast. Nothing on it saves. <a href="drivenppl.html" target="_blank" rel="noopener" style="color:var(--g)">Open full page ↗</a></div>
-      <iframe src="drivenppl.html" title="Driven P&L Builder" loading="lazy" style="width:100%;height:82vh;min-height:700px;border:1px solid var(--br);border-radius:4px;background:#111"></iframe>
+      <iframe data-src="drivenppl.html" title="Driven P&L Builder" loading="lazy" style="width:100%;height:82vh;min-height:700px;border:1px solid var(--br);border-radius:4px;background:#111"></iframe>
     </div>
   </div>
-  <div class="panel" id="panel-charts">
+  <div class="panel" id="panel-charts" data-cc-section="charts">
     <div class="sec-title">📈 Trend Charts</div>
     <div class="sec-sub">4-week trend on the metrics that matter most.</div>
     <div class="chart-grid" id="chart-grid"></div>
   </div>
-  <div class="panel" id="panel-tasks">
+  <div class="panel" id="panel-tasks" data-cc-section="tasks">
     <div class="sec-title">✅ Tasks</div>
     <div class="sec-sub">Same to-do list as the L10 Meeting hub for this company — add here or there, it shows in both.</div>
     <div class="add-task-row" style="display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap">
@@ -793,7 +446,7 @@ body{background:var(--dk);color:var(--tx);font-family:'Barlow',sans-serif;font-s
     </div>
     <div id="task-list"></div>
   </div>
-  <div class="panel" id="panel-history">
+  <div class="panel" id="panel-history" data-cc-section="history">
     <div class="sec-title">📅 Weekly History</div>
     <div class="sec-sub">Save a snapshot every Friday to build a permanent record (separate from the W1–W4 rolling window).</div>
     <div style="display:flex;gap:8px;margin-bottom:12px">
@@ -805,7 +458,12 @@ body{background:var(--dk);color:var(--tx);font-family:'Barlow',sans-serif;font-s
   </div>
 </div>
 
+</div>
 <script src="driven-finance.js"></script>
+<script src="cc-access.js"></script>
+<script src="cc-mix.js"></script>
+<script>window.CC_GATE_MANUAL = true;</script>
+<script src="cc-gate.js"></script>
 <script>
 // ══════════════════════════════════════════════════════════
 // SUPABASE
@@ -859,58 +517,58 @@ const COMPANIES = {
 const KPIS = {
   tb: {
     Sales: [
-      { key: 'revenue_weekly', label: 'Overall Revenue ($)', target: 40000, floor: 15000 },
-      { key: 'close_rate', label: 'Close Rate %', target: 60, floor: 30 },
-      { key: 'pipeline_value', label: 'Pipeline ($)', target: 150000, floor: 50000 },
-      { key: 'margin_pct', label: 'Margin %', target: 45, floor: 30 },
-      { key: 'marketing_posts', label: 'Marketing Posts', target: 5, floor: 2 },
-      { key: 'google_reviews', label: 'Google Reviews', target: 3, floor: 1 },
-      { key: 'lead_sources', label: 'Lead Sources', target: 5, floor: 3 }
+      { key: 'revenue_weekly', label: 'Overall Revenue ($)', target: null, floor: null },
+      { key: 'close_rate', label: 'Close Rate %', target: null, floor: null },
+      { key: 'pipeline_value', label: 'Pipeline ($)', target: null, floor: null },
+      { key: 'margin_pct', label: 'Margin %', target: null, floor: null },
+      { key: 'marketing_posts', label: 'Marketing Posts', target: null, floor: null },
+      { key: 'google_reviews', label: 'Google Reviews', target: null, floor: null },
+      { key: 'lead_sources', label: 'Lead Sources', target: null, floor: null }
     ],
     Ops: [
-      { key: 'jobs_completed', label: 'Jobs Completed', target: 8, floor: 3 },
-      { key: 'on_time_completion', label: 'On Time Completion %', target: 95, floor: 85 },
-      { key: 'safety_incidents', label: 'Safety Incidents', target: 0, floor: 2, reverse: true },
-      { key: 'customer_satisfaction', label: 'Customer Satisfaction %', target: 95, floor: 85 }
+      { key: 'jobs_completed', label: 'Jobs Completed', target: null, floor: null },
+      { key: 'on_time_completion', label: 'On Time Completion %', target: null, floor: null },
+      { key: 'safety_incidents', label: 'Safety Incidents', target: null, floor: null, reverse: true },
+      { key: 'customer_satisfaction', label: 'Customer Satisfaction %', target: null, floor: null }
     ],
     Finance: [
-      { key: 'revenue_weekly', label: 'Weekly Revenue ($)', target: 40000, floor: 15000 },
-      { key: 'gross_margin', label: 'Gross Margin %', target: 45, floor: 30 },
-      { key: 'net_profit', label: 'Net Profit ($)', target: 10000, floor: 3000 },
-      { key: 'cash_on_hand', label: 'Cash On Hand ($)', target: 100000, floor: 30000 },
-      { key: 'ar_days', label: 'A/R Days Outstanding', target: 28, floor: 35, reverse: true },
-      { key: 'labor_pct_sales', label: 'Labor % of Sales', target: 30, floor: 50, reverse: true }
+      { key: 'revenue_weekly', label: 'Weekly Revenue ($)', target: null, floor: null },
+      { key: 'gross_margin', label: 'Gross Margin %', target: null, floor: null },
+      { key: 'net_profit', label: 'Net Profit ($)', target: null, floor: null },
+      { key: 'cash_on_hand', label: 'Cash On Hand ($)', target: null, floor: null },
+      { key: 'ar_days', label: 'A/R Days Outstanding', target: null, floor: null, reverse: true },
+      { key: 'labor_pct_sales', label: 'Labor % of Sales', target: null, floor: null, reverse: true }
     ]
   },
   driven: {
     Sales: [
-      { key: 'revenue_weekly', label: 'Revenue ($)', target: 115000, floor: 50000 },
-      { key: 'sales_by_week', label: 'Sales by Week ($)', target: 115000, floor: 50000 },
-      { key: 'rigid_sales', label: 'Rigid Sales ($)', target: 50000, floor: 20000 },
-      { key: 'flexible_sales', label: 'Flexible Sales ($)', target: 500000, floor: 200000 },
-      { key: 'pallets_sales', label: 'Pallets Sales ($)', target: 800000, floor: 300000 },
-      { key: 'commission_freight', label: 'Commission/Freight ($)', target: 50000, floor: 20000 },
-      { key: 'pipeline', label: 'Pipeline ($)', target: 1000000, floor: 300000 },
-      { key: 'quote_close_rate', label: 'Close Rate %', target: 30, floor: 15 },
-      { key: 'open_quotes', label: 'Open Quotes >48hrs', target: 5, floor: 0, reverse: true },
-      { key: 'new_opportunities', label: 'New Opportunities', target: 5, floor: 2 },
-      { key: 'wins', label: 'Wins', target: 3, floor: 1 },
-      { key: 'losses', label: 'Losses', target: 1, floor: 0, reverse: true },
-      { key: 'quote_time', label: 'Avg Quote Time (hrs)', target: 4, floor: 24, reverse: true }
+      { key: 'revenue_weekly', label: 'Revenue ($)', target: null, floor: null },
+      { key: 'sales_by_week', label: 'Sales by Week ($)', target: null, floor: null },
+      { key: 'rigid_sales', label: 'Rigid Sales ($)', target: null, floor: null },
+      { key: 'flexible_sales', label: 'Flexible Sales ($)', target: null, floor: null },
+      { key: 'pallets_sales', label: 'Pallets Sales ($)', target: null, floor: null },
+      { key: 'commission_freight', label: 'Commission/Freight ($)', target: null, floor: null },
+      { key: 'pipeline', label: 'Pipeline ($)', target: null, floor: null },
+      { key: 'quote_close_rate', label: 'Close Rate %', target: null, floor: null },
+      { key: 'open_quotes', label: 'Open Quotes >48hrs', target: null, floor: null, reverse: true },
+      { key: 'new_opportunities', label: 'New Opportunities', target: null, floor: null },
+      { key: 'wins', label: 'Wins', target: null, floor: null },
+      { key: 'losses', label: 'Losses', target: null, floor: null, reverse: true },
+      { key: 'quote_time', label: 'Avg Quote Time (hrs)', target: null, floor: null, reverse: true }
     ],
     Ops: [
-      { key: 'quote_time', label: 'Quote Time (hrs)', target: 4, floor: 24, reverse: true },
-      { key: 'fulfillment_time', label: 'Order Fulfillment (days)', target: 2, floor: 5, reverse: true },
-      { key: 'vendor_performance', label: 'Vendor Performance %', target: 95, floor: 75 },
-      { key: 'on_time_delivery', label: 'On Time Delivery %', target: 95, floor: 85 }
+      { key: 'quote_time', label: 'Quote Time (hrs)', target: null, floor: null, reverse: true },
+      { key: 'fulfillment_time', label: 'Order Fulfillment (days)', target: null, floor: null, reverse: true },
+      { key: 'vendor_performance', label: 'Vendor Performance %', target: null, floor: null },
+      { key: 'on_time_delivery', label: 'On Time Delivery %', target: null, floor: null }
     ],
     Finance: [
-      { key: 'revenue_weekly', label: 'Revenue ($)', target: 115000, floor: 50000 },
-      { key: 'gross_margin', label: 'Gross Margin %', target: 30, floor: 15 },
-      { key: 'net_profit', label: 'Net Profit ($)', target: 15000, floor: 5000 },
-      { key: 'cash_on_hand', label: 'Cash On Hand ($)', target: 150000, floor: 50000 },
-      { key: 'ar_days', label: 'A/R Days Outstanding', target: 28, floor: 35, reverse: true },
-      { key: 'labor_pct_sales', label: 'Labor % of Sales', target: 10, floor: 20, reverse: true }
+      { key: 'revenue_weekly', label: 'Revenue ($)', target: null, floor: null },
+      { key: 'gross_margin', label: 'Gross Margin %', target: null, floor: null },
+      { key: 'net_profit', label: 'Net Profit ($)', target: null, floor: null },
+      { key: 'cash_on_hand', label: 'Cash On Hand ($)', target: null, floor: null },
+      { key: 'ar_days', label: 'A/R Days Outstanding', target: null, floor: null, reverse: true },
+      { key: 'labor_pct_sales', label: 'Labor % of Sales', target: null, floor: null, reverse: true }
     ]
   }
 };
@@ -926,6 +584,8 @@ const CHART_KEYS = {
 // ══════════════════════════════════════════════════════════
 let co = 'driven';
 let currentTab = 'dashboard';
+let ccAccess = null;
+let ccSections = [];
 const state = { driven: { data:{}, history:[], tasks:[], pnl:null }, tb: { data:{}, history:[], tasks:[], pnl:null } };
 let chartInstances = {};
 
@@ -933,6 +593,7 @@ let chartInstances = {};
 // SUPABASE LOAD / SAVE / REALTIME
 // ══════════════════════════════════════════════════════════
 async function loadData() {
+  if (!ccAccess || ccAccess.state !== 'ready') return;
   const cfg = COMPANIES[co];
   try {
     const {data,error} = await db.from('dashboard_data').select('*').eq('id',cfg.dbRow).single();
@@ -973,20 +634,25 @@ async function saveAllData() {
   }
 }
 
-['driven','tb'].forEach(c => {
-  db.channel(c+'-cmd-rt').on('postgres_changes',{event:'UPDATE',schema:'public',table:'dashboard_data',filter:'id=eq.'+COMPANIES[c].dbRow}, payload => {
-    if (c !== co) return;
-    state[c].data = payload.new.week_data || {};
-    state[c].history = payload.new.history || [];
-    state[c].tasks = payload.new.tasks || [];
-    state[c].pnl = payload.new.pnl || null;
-    state[c]._loaded = true;
-    renderAll();
-    hydrateBudget();
-    document.getElementById('last-sync').textContent = 'just now';
-    toast('Updated by team','ok');
-  }).subscribe();
-});
+let realtimeStarted = false;
+function startRealtime(){
+  if (realtimeStarted || !ccAccess || ccAccess.state !== 'ready') return;
+  realtimeStarted = true;
+  ['driven','tb'].forEach(c => {
+    db.channel(c+'-cmd-rt').on('postgres_changes',{event:'UPDATE',schema:'public',table:'dashboard_data',filter:'id=eq.'+COMPANIES[c].dbRow}, payload => {
+      if (c !== co) return;
+      state[c].data = payload.new.week_data || {};
+      state[c].history = payload.new.history || [];
+      state[c].tasks = payload.new.tasks || [];
+      state[c].pnl = payload.new.pnl || null;
+      state[c]._loaded = true;
+      renderAll();
+      hydrateBudget();
+      document.getElementById('last-sync').textContent = 'just now';
+      toast('Updated by team','ok');
+    }).subscribe();
+  });
+}
 
 function setSync(status){
   const dot = document.getElementById('sync-dot'); const lbl = document.getElementById('sync-lbl');
@@ -1042,17 +708,25 @@ function openFinanceDesk(ev){
 // ══════════════════════════════════════════════════════════
 // TABS
 // ══════════════════════════════════════════════════════════
+function sectionKeyFor(id){
+  return { findesk:'finance_desk', proj:'projections', Sales:'sales', Ops:'ops', Finance:'finance' }[id] || id;
+}
+function sectionAllowed(id){
+  if (!ccAccess || ccAccess.state !== 'ready') return false;
+  return CCAccess.canSeeSection(ccAccess, sectionKeyFor(id), ccSections);
+}
 function syncPathTab(){
   const tab = document.getElementById('tab-path');
   if (!tab) return;
-  tab.hidden = co !== 'driven';
-  if (co !== 'driven' && currentTab === 'path') {
+  tab.hidden = co !== 'driven' || !sectionAllowed('path');
+  if (tab.hidden && currentTab === 'path') {
     const dash = document.querySelector('#main-tabs .tab');
     showPanel('dashboard', dash);
   }
 }
 
 function showPanel(id, el){
+  if (!sectionAllowed(id)) return;
   if (id === 'path' && co !== 'driven') return;
   currentTab = id;
   document.querySelectorAll('#main-tabs .tab').forEach(t=>t.classList.remove('active'));
@@ -1113,9 +787,11 @@ function setW(key, w, val){ state[co].data[`${key}_${w}`] = parseFloat(val) || 0
 
 function getStatus(value, kpi){
   const v = parseFloat(value) || 0;
+  if (!kpi || kpi.target == null || kpi.floor == null) return 'n';
   if (kpi.reverse){ const lo = Math.min(kpi.target,kpi.floor), hi = Math.max(kpi.target,kpi.floor); if (v<=lo) return 'g'; if (v<=hi) return 'a'; return 'r'; }
   return v>=kpi.target ? 'g' : v>=kpi.floor ? 'a' : 'r';
 }
+function kpiText(n){ return n == null ? '—' : Number(n).toLocaleString(); }
 function fmtVal(v){ return v ? (Math.abs(v)>=1000 ? v.toLocaleString() : v) : '—'; }
 
 // ══════════════════════════════════════════════════════════
@@ -1154,7 +830,7 @@ function renderPnl(){
   const arColor = ar > 35 ? 'var(--red)' : ar > 28 ? 'var(--amb)' : 'var(--g)';
   const arCard = `<div class="summary-grid" style="grid-template-columns:repeat(2,1fr);max-width:520px">
     <div class="sum-card"><div class="sum-num">${fmMoney(p.ar_balance)}</div><div class="sum-lbl">A/R balance</div></div>
-    <div class="sum-card"><div class="sum-num" style="color:${arColor}">${ar}</div><div class="sum-lbl">A/R days (floor 35 · target 28)</div></div></div>`;
+    <div class="sum-card"><div class="sum-num" style="color:${arColor}">${ar}</div><div class="sum-lbl">A/R days</div></div></div>`;
   el.innerHTML = warn + `<div class="chart-grid">${block('This week', p.week)}${block('Trailing 90 days', p.d90)}</div>` + arCard;
 }
 
@@ -1193,7 +869,7 @@ function renderDashboard(){
     const kpi = allKpis.find(k=>k.key===st.key);
     const v = getW(st.key,'w4');
     let cls='sum-num na', disp='—';
-    if (v){ disp = st.fmt(v); if (kpi){ const stt=getStatus(v,kpi); cls='sum-num'+(stt==='g'?'':stt==='a'?' warn':' breach'); } }
+    if (v){ disp = st.fmt(v); if (kpi && kpi.target != null){ const stt=getStatus(v,kpi); cls='sum-num'+(stt==='g'?'':stt==='a'?' warn':stt==='r'?' breach':''); } }
     html += `<div class="sum-card"><div class="${cls}">${disp}</div><div class="sum-lbl">${st.label}</div></div>`;
   });
   html += '</div>';
@@ -1211,7 +887,7 @@ function renderDashboard(){
     ambers.forEach(k=>{ html += `<div style="display:flex;justify-content:space-between;padding:4px 0;border-bottom:1px solid rgba(255,255,255,.04);font-size:12px"><span style="color:var(--tx)">${k.label}</span><span style="color:var(--td)">${fmtVal(getW(k.key,'w4'))} / target ${k.target}</span></div>`; });
     html += '</div>';
   }
-  if (!reds.length && !ambers.length && Object.keys(s.data).length){
+  if (!reds.length && !ambers.length && Object.keys(s.data).length && allKpis.some(k => k.target != null)){
     html += '<div style="background:rgba(10,26,8,.5);border:1px solid var(--gd);border-radius:4px;padding:12px 14px;font-size:13px;color:var(--g)">✅ All tracked KPIs are on target or above floor this week.</div>';
   }
   document.getElementById('dash-content').innerHTML = html;
@@ -1221,7 +897,7 @@ function sparkline(key, kpi){
   const trend = ['w1','w2','w3','w4'].map(w=>getW(key,w));
   const status = getStatus(trend[3], kpi);
   const color = status==='g' ? '#5CB800' : status==='a' ? '#FFB800' : trend[3] ? '#FF4444' : '#4A5E58';
-  const max = Math.max(kpi.target, ...trend.filter(v=>v>0)) * 1.15 || 1;
+  const max = Math.max(kpi.target == null ? 0 : kpi.target, ...trend.filter(v=>v>0)) * 1.15 || 1;
   const w=100,h=32,pts=trend.map((v,i)=> v>0 ? `${(i/3)*w},${h-(v/max)*h}` : null).filter(Boolean).join(' ');
   return `<svg class="mini-chart" viewBox="0 0 ${w} ${h}"><polyline points="${pts}" fill="none" stroke="${color}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
 }
@@ -1235,8 +911,8 @@ function renderKPITable(tab){
     const chip = status==='g'?'<span class="status-chip st-g">On Target</span>':status==='a'?'<span class="status-chip st-a">Watch</span>':status==='r'?'<span class="status-chip st-r">Below Floor</span>':'<span class="status-chip st-n">No Data</span>';
     return `<tr>
       <td class="kpi-name">${k.label}</td>
-      <td class="kpi-floor">${k.floor.toLocaleString()}</td>
-      <td class="kpi-target">${k.target.toLocaleString()}</td>
+      <td class="kpi-floor">${kpiText(k.floor)}</td>
+      <td class="kpi-target">${kpiText(k.target)}</td>
       <td><input type="number" class="actual-inp ${w1?getStatus(w1,k):''}" value="${w1||''}" onchange="setW('${k.key}','w1',this.value);debouncedSave();renderAll()"></td>
       <td><input type="number" class="actual-inp ${w2?getStatus(w2,k):''}" value="${w2||''}" onchange="setW('${k.key}','w2',this.value);debouncedSave();renderAll()"></td>
       <td><input type="number" class="actual-inp ${w3?getStatus(w3,k):''}" value="${w3||''}" onchange="setW('${k.key}','w3',this.value);debouncedSave();renderAll()"></td>
@@ -1527,36 +1203,194 @@ async function loadInactiveBudgetCache(){
 // INIT
 // ══════════════════════════════════════════════════════════
 function openPathFromHash(){
-  if (location.hash === '#budget') {
+  if (location.hash === '#budget' && sectionAllowed('budget')) {
     showPanel('budget', document.getElementById('tab-budget'));
     return;
   }
   const h = location.hash;
-  if (h === '#path' || h.startsWith('#path-') || h.startsWith('#seat-')) {
+  if ((h === '#path' || h.startsWith('#path-') || h.startsWith('#seat-')) && sectionAllowed('path')) {
     showPanel('path', document.getElementById('tab-path'));
     const el = document.getElementById(decodeURIComponent(h.slice(1)));
     if (el) requestAnimationFrame(() => el.scrollIntoView());
   }
 }
-renderLinks();
 
-// Path seat checklists: ticks save on this computer and reset each week (Monday start).
-(function(){
+function bindSeatChecks(){
   function weekKey(){const d=new Date();const day=(d.getDay()+6)%7;d.setDate(d.getDate()-day);return d.toISOString().slice(0,10);}
   const wk='seatchk_'+weekKey();
   let saved={};try{saved=JSON.parse(localStorage.getItem(wk)||'{}');}catch(e){}
   document.querySelectorAll('.seat-check input[data-k]').forEach(function(cb){
+    if (cb.dataset.bound) return;
+    cb.dataset.bound = '1';
     cb.checked=!!saved[cb.dataset.k];
     cb.addEventListener('change',function(){saved[cb.dataset.k]=cb.checked;try{localStorage.setItem(wk,JSON.stringify(saved));}catch(e){}});
   });
-})();
-syncPathTab();
-syncFinanceNav();
-openPathFromHash();
-window.addEventListener('hashchange', openPathFromHash);
-document.querySelectorAll('.budget-status').forEach(paintBudgetStatus);
-loadData();
-if (location.hash === '#driven-finance') openFinanceDesk();
+}
+
+function applySectionVisibility(){
+  document.querySelectorAll('[data-cc-section]').forEach(function(el){
+    if (el.classList.contains('panel')) return;
+    const ok = CCAccess.canSeeSection(ccAccess, el.getAttribute('data-cc-section'), ccSections);
+    el.hidden = !ok;
+  });
+  syncPathTab();
+}
+
+function applyKpiTargets(payload){
+  if (!payload) return;
+  ['driven','tb'].forEach(function(company){
+    const bag = payload[company] || {};
+    Object.keys(KPIS[company] || {}).forEach(function(tab){
+      KPIS[company][tab].forEach(function(kpi){
+        const row = bag[kpi.key];
+        if (!row) return;
+        if (row.target != null) kpi.target = Number(row.target);
+        if (row.floor != null) kpi.floor = Number(row.floor);
+      });
+    });
+  });
+}
+
+function resetKpiTargets(){
+  ['driven','tb'].forEach(function(company){
+    Object.keys(KPIS[company] || {}).forEach(function(tab){
+      KPIS[company][tab].forEach(function(kpi){ kpi.target = null; kpi.floor = null; });
+    });
+  });
+}
+
+function mountPrivate(id, payload){
+  const host = document.getElementById(id);
+  if (!host) return;
+  const html = payload && (payload.html || '');
+  host.innerHTML = html ? CCAccess.sanitizeHtml(html) : '<p class="cc-empty">Nothing is stored for this section yet.</p>';
+  if (id === 'path-mount') bindSeatChecks();
+}
+
+function renderBudget(payload){
+  const host = document.getElementById('budget-mount');
+  if (!host) return;
+  if (payload && payload.html) {
+    host.innerHTML = CCAccess.sanitizeHtml(payload.html);
+    hydrateBudget();
+    document.querySelectorAll('.budget-status').forEach(paintBudgetStatus);
+    return;
+  }
+  host.innerHTML = '<p class="cc-empty">No budget figures are stored in this file. They load from the private database after the migration is approved and the content is stored.</p>';
+}
+
+function contentRow(rows, key){
+  return rows.find(function(row){ return row.section_key === key; }) || null;
+}
+
+async function loadPrivateContent(){
+  const content = await db.from('cc_content').select('section_key, company, kind, payload');
+  const rows = content.error ? [] : (content.data || []);
+  if (sectionAllowed('path')) mountPrivate('path-mount', (contentRow(rows, 'path') || {}).payload);
+  if (sectionAllowed('budget')) renderBudget((contentRow(rows, 'budget') || {}).payload);
+  if (sectionAllowed('people')) {
+    const row = contentRow(rows, 'people');
+    if (row) mountPrivate('people-mount', row.payload);
+  }
+  if (sectionAllowed('pay')) {
+    const row = contentRow(rows, 'pay');
+    if (row) mountPrivate('pay-mount', row.payload);
+  }
+  if (sectionAllowed('kpi_targets')) applyKpiTargets((contentRow(rows, 'kpi_targets') || {}).payload);
+  const host = document.getElementById('cc-mix-mount');
+  if (!sectionAllowed('customer_mix')) {
+    if (host) host.innerHTML = '';
+    return;
+  }
+  const mix = await db.rpc('cc_customer_mix');
+  if (!host) return;
+  if (mix.error) {
+    host.innerHTML = '<p class="cc-empty">Customer mix is waiting on the database migration. No customer list is stored on this page.</p>';
+    return;
+  }
+  CCMix.render(host, CCAccess.buildCustomerMix(mix.data || []));
+}
+
+function renderVisibilityEditor(){
+  let box = document.getElementById('cc-visibility');
+  if (!ccAccess || ccAccess.role !== 'owner') {
+    if (box) box.remove();
+    return;
+  }
+  if (!box) {
+    box = document.createElement('details');
+    box.id = 'cc-visibility';
+    box.className = 'cc-vis seat-train';
+    const bar = document.querySelector('.sync-bar');
+    if (bar) bar.insertAdjacentElement('afterend', box);
+  }
+  const rows = ccSections.slice().sort(function(a, b){ return a.section_key.localeCompare(b.section_key); });
+  box.innerHTML = '<summary>Who can see a section</summary><p class="sec-sub">Owner-only sections stay hidden from the other two people. Path, people, and pay start as owner-only. Change a row when you want to open or close a section.</p>' +
+    rows.map(function(r){
+      return '<label class="sec-sub" style="display:flex;gap:8px;align-items:center;margin:4px 0">' + r.section_key +
+        '<select data-cc-vis="' + r.section_key + '"><option value="allowlist"' + (r.visibility === 'allowlist' ? ' selected' : '') + '>List</option><option value="owner"' + (r.visibility === 'owner' ? ' selected' : '') + '>Owner only</option></select></label>';
+    }).join('');
+  box.querySelectorAll('select').forEach(function(sel){
+    sel.addEventListener('change', async function(){
+      const key = sel.getAttribute('data-cc-vis');
+      const {error} = await db.from('cc_section_visibility').update({ visibility: sel.value }).eq('section_key', key);
+      if (error) { toast('Could not save visibility', 'err'); return; }
+      const row = ccSections.find(function(r){ return r.section_key === key; });
+      if (row) row.visibility = sel.value;
+      applySectionVisibility();
+      await loadPrivateContent();
+      renderAll();
+      toast('Visibility saved', 'ok');
+    });
+  });
+}
+
+function armProjectFrames(){
+  if (!sectionAllowed('projections')) return;
+  document.querySelectorAll('iframe[data-src]').forEach(function(frame){
+    if (!frame.getAttribute('src')) frame.src = frame.getAttribute('data-src');
+  });
+}
+
+document.addEventListener('cc-locked', function(){
+  ccAccess = null;
+  ['driven','tb'].forEach(function(c){
+    state[c].data = {};
+    state[c].history = [];
+    state[c].tasks = [];
+    state[c].pnl = null;
+    state[c]._loaded = false;
+  });
+  resetKpiTargets();
+  const dash = document.getElementById('dash-content');
+  if (dash) dash.innerHTML = '';
+  const stats = document.getElementById('h-stats');
+  if (stats) stats.innerHTML = '';
+  if (window.finDeskPause) window.finDeskPause();
+});
+
+let commandCenterStarted = false;
+function startCommandCenter(detail){
+  ccAccess = detail.access;
+  ccSections = detail.sections || [];
+  applySectionVisibility();
+  renderVisibilityEditor();
+  if (commandCenterStarted) {
+    loadPrivateContent().then(function(){ renderAll(); });
+    return;
+  }
+  commandCenterStarted = true;
+  startRealtime();
+  renderLinks();
+  syncFinanceNav();
+  openPathFromHash();
+  window.addEventListener('hashchange', openPathFromHash);
+  armProjectFrames();
+  loadPrivateContent().then(function(){ loadData(); });
+  if (location.hash === '#driven-finance' && sectionAllowed('finance_desk')) openFinanceDesk();
+}
+
+CCGate.attach(db, { onReady: startCommandCenter });
 </script>
 </body>
 </html>

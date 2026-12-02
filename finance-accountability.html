@@ -1,6 +1,8 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+<script src="cc-lock.js"></script>
+<link rel="stylesheet" href="cc-gate.css">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Finance Accountability — Command Center</title>
@@ -71,17 +73,15 @@
     <div id="log" style="margin-top:10px;overflow-x:auto"></div></div>
 </main>
 <script>
-const SB_URL="https://igaylyhkssahczubiztb.supabase.co";
-const SB_KEY="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImlnYXlseWhrc3NhaGN6dWJpenRiIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzcyOTk3MzQsImV4cCI6MjA5Mjg3NTczNH0.iiRC320be1-kLa8tQoTupqWTu_8yTaEaJGVpdI4dnAo";
 const LABEL={GREEN:"ON TRACK",AMBER:"WATCH",DUE:"DUE TODAY",RED:"RED",PENDING:"THIS WEEK"};
 const COLOR={GREEN:"#2E7D32",AMBER:"#B8860B",DUE:"#B8860B",RED:"#B7472A",PENDING:"#9ca3af"};
 const $=id=>document.getElementById(id);
+let finClient=null;
 async function rpc(name,body){
-  const r=await fetch(`${SB_URL}/rest/v1/rpc/${name}`,{method:"POST",
-    headers:{apikey:SB_KEY,Authorization:`Bearer ${SB_KEY}`,"Content-Type":"application/json"},body:JSON.stringify(body||{})});
-  const j=await r.json().catch(()=>({}));
-  if(!r.ok) throw new Error(j.message||("Request failed ("+r.status+")"));
-  return j;
+  if(!finClient) throw new Error("Sign in first.");
+  const res=await finClient.rpc(name, body||{});
+  if(res.error) throw new Error(res.error.message||"Request failed");
+  return res.data;
 }
 function render(s){
   const b=$("banner"); b.className="banner "+s.status;
@@ -92,24 +92,31 @@ function render(s){
   $("links").innerHTML=items.map(([k,t])=>L[k]?`<a href="${L[k]}" target="_blank" rel="noopener">${t}</a>`:`<span>${t} — link not set</span>`).join("");
   $("strip").innerHTML=(s.history||[]).slice().reverse().map(h=>`<div class="sq" title="${h.headline}"><div style="background:${COLOR[h.status]||'#ccc'}"></div>${h.week_of.slice(5)}</div>`).join("");
 }
-async function refresh(){ try{ render(await rpc("fin_public_status")); }catch(e){ $("bigtxt").textContent="Can't load"; $("sub").textContent=e.message; } }
+async function refresh(){ try{ render(await rpc("cc_fin_public_status")); }catch(e){ $("bigtxt").textContent="Can't load"; $("sub").textContent=e.message; } }
 const num=id=>{const v=$(id).value; return v===""?null:Number(v);}
 const txt=id=>{const v=$(id).value.trim(); return v===""?null:v;}
 function say(m,ok){ $("msg").className=ok?"ok":"bad"; $("msg").textContent=m; }
 function pass(){ const p=$("pass").value; if(!p){say("Enter the passcode.",false);return null;} sessionStorage.setItem("finpass",p); return p; }
 $("btnMeet").onclick=async()=>{ const p=pass(); if(!p)return;
-  try{ render(await rpc("fin_submit",{p_pass:p,p_meeting_held:$("held").value==="true",p_final:false})); say("Meeting logged.",true);}catch(e){say(e.message,false);} };
+  try{ render(await rpc("cc_fin_submit",{p_pass:p,p_meeting_held:$("held").value==="true",p_final:false})); say("Meeting logged.",true);}catch(e){say(e.message,false);} };
 $("btnReport").onclick=async()=>{ const p=pass(); if(!p)return;
-  try{ render(await rpc("fin_submit",{p_pass:p,p_meeting_held:$("held").value==="true",p_tasks_due:num("due"),p_tasks_done:num("done"),
+  try{ render(await rpc("cc_fin_submit",{p_pass:p,p_meeting_held:$("held").value==="true",p_tasks_due:num("due"),p_tasks_done:num("done"),
       p_amber_errors:num("err"),p_cash_driven:num("cd"),p_cash_tb:num("ct"),p_blockers:txt("block"),p_decisions:txt("dec"),p_slipped:txt("slip"),p_final:true})); say("Report submitted.",true);}catch(e){say(e.message,false);} };
 $("btnRich").onclick=async()=>{ const p=pass(); if(!p)return;
-  try{ render(await rpc("fin_rich_check",{p_pass:p})); say("Friday check logged.",true);}catch(e){say(e.message,false);} };
+  try{ render(await rpc("cc_fin_rich_check",{p_pass:p})); say("Friday check logged.",true);}catch(e){say(e.message,false);} };
 $("btnLog").onclick=async()=>{ const p=pass(); if(!p)return;
-  try{ const rows=await rpc("fin_get_log",{p_pass:p}); const f=v=>v==null?"":v; const d=v=>v?String(v).replace("T"," ").slice(0,16):"";
+  try{ const rows=await rpc("cc_fin_get_log",{p_pass:p}); const f=v=>v==null?"":v; const d=v=>v?String(v).replace("T"," ").slice(0,16):"";
     $("log").innerHTML="<table><tr><th>Week</th><th>Meeting held</th><th>Logged</th><th>Report in</th><th>Tasks</th><th>Errors</th><th>Cash D / TB</th><th>Rich check</th><th>Blockers</th><th>Decision needed</th></tr>"+
     rows.map(r=>`<tr><td>${r.week_of}</td><td>${r.meeting_held===null?"":(r.meeting_held?"Y":"N")}</td><td>${d(r.meeting_logged_at)}</td><td>${d(r.report_submitted_at)}</td><td>${f(r.tasks_done)}/${f(r.tasks_due)}</td><td>${f(r.amber_errors)}</td><td>${f(r.cash_driven)} / ${f(r.cash_tb)}</td><td>${r.rich_check_done?"Y":""}</td><td>${f(r.blockers)}</td><td>${f(r.decisions_needed)}</td></tr>`).join("")+"</table>"; say("",true);}catch(e){say(e.message,false);} };
 const saved=sessionStorage.getItem("finpass"); if(saved) $("pass").value=saved;
-refresh(); setInterval(refresh,60000);
+document.addEventListener("cc-ready", function(ev){
+  finClient=ev.detail.client;
+  refresh();
+  setInterval(refresh,60000);
+});
 </script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="cc-access.js"></script>
+<script src="cc-gate.js"></script>
 </body>
 </html>

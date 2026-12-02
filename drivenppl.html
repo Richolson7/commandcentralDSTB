@@ -1,6 +1,9 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+<script src="cc-lock.js"></script>
+<link rel="stylesheet" href="cc-gate.css">
+
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Driven Solutions — P&L Builder</title>
@@ -181,7 +184,7 @@ table.fc{border-collapse:collapse;min-width:980px;width:100%;background:#fff;}
       <div class="rev-col-label">Monthly revenue</div>
       <input class="rev-inp" id="revenue" inputmode="decimal" aria-label="Monthly revenue" placeholder="Type monthly revenue" value="">
       <input type="range" id="rev-slider" min="0" max="500000" step="1000" value="0" aria-label="Monthly revenue slider">
-      <div class="rev-marks"><span id="rev-min">$0</span><span id="rev-mid">$250K</span><span id="rev-max">$500K</span></div>
+      <div class="rev-marks"><span id="rev-min">$0</span><span id="rev-mid">—</span><span id="rev-max">—</span></div>
     </div>
     <div>
       <div class="rev-col-label">Monthly revenue growth</div>
@@ -213,11 +216,10 @@ const COMPANY = {
   id: 'driven',
   kicker: 'Driven Solutions',
   actualLabel: 'Current actual gross margin, Jan–Nov 2026',
-  actualDefault: 21.4,
-  revenueDefault: 147000,
-  // About 9.93% a month compounds $147K toward a $417K month by Nov 2027.
-  growthDefault: 9.93,
-  growthHint: 'Default growth moves the Dec 2026 start toward about a $5M run rate ($417K a month) by Nov 2027.',
+  actualDefault: null,
+  revenueDefault: 0,
+  growthDefault: 0,
+  growthHint: 'Starting revenue and growth load from the private database after sign-in. Nothing is saved on this page.',
   revSlider: { min: 0, max: 500000, step: 1000 }
 };
 
@@ -727,7 +729,19 @@ function init(){
   update();
 }
 
-init();
+document.addEventListener('cc-ready', async function (ev) {
+  try {
+    const res = await ev.detail.client.from('cc_content').select('payload').eq('section_key', 'projections').eq('company', 'driven').limit(1);
+    const payload = res.data && res.data[0] && res.data[0].payload;
+    if (payload) {
+      if (payload.actual_margin != null) COMPANY.actualDefault = Number(payload.actual_margin);
+      if (payload.revenue != null) COMPANY.revenueDefault = Number(payload.revenue);
+      if (payload.growth != null) COMPANY.growthDefault = Number(payload.growth);
+      if (payload.growth_hint) COMPANY.growthHint = String(payload.growth_hint);
+    }
+  } catch (err) {}
+  init();
+});
 
 window.__plCheck = function(){
   const b = monthBudget(state.revenue);
@@ -749,5 +763,8 @@ window.__plCheck = function(){
   };
 };
 </script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="cc-access.js"></script>
+<script src="cc-gate.js"></script>
 </body>
 </html>

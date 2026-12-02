@@ -1,11 +1,16 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+<script src="cc-lock.js"></script>
+<link rel="stylesheet" href="cc-gate.css">
+
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Driven Solutions — Weekly KPI Entry</title>
 <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Barlow:wght@400;500;600;700&family=Barlow+Condensed:wght@600;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="cc-access.js"></script>
+<script src="cc-gate.js"></script>
 <style>
 :root{
   --dk:#060808;--s:#0C1010;--s2:#121818;--s3:#1A2020;
@@ -198,59 +203,59 @@ const db = createClient(
 // ══════════════════════════════════════════════════════════
 const KPIS = {
   revenue: [
-    {key:'weekly_revenue',        label:'Weekly Revenue ($)',              floor:46000,target:57700, unit:'$',  hint:'Total revenue booked this week'},
-    {key:'close_rate',            label:'Close Rate % (30d)',              floor:50,   target:65,    unit:'%',  hint:'Won quotes ÷ total quotes sent'},
-    {key:'recurring_pct',         label:'Recurring Revenue %',             floor:25,   target:40,    unit:'%',  hint:'Revenue from retainer/repeat accounts'},
+    {key:'weekly_revenue',        label:'Weekly Revenue ($)',              floor: null,target: null, unit:'$',  hint:'Total revenue booked this week'},
+    {key:'close_rate',            label:'Close Rate % (30d)',              floor: null,   target: null,    unit:'%',  hint:'Won quotes ÷ total quotes sent'},
+    {key:'recurring_pct',         label:'Recurring Revenue %',             floor: null,   target: null,    unit:'%',  hint:'Revenue from retainer/repeat accounts'},
   ],
   sales: [
-    {key:'new_quotes_week',       label:'New Quotes Sent / Week',          floor:20,   target:40,    unit:'',   hint:'Total new quotes sent this week'},
-    {key:'touch2_pct',            label:'Touch 2 Compliance %',            floor:80,   target:100,   unit:'%',  hint:'5-touch system: 2nd touch completed'},
-    {key:'new_accounts',          label:'New Accounts Closed',             floor:1,    target:3,     unit:'',   hint:'Brand new accounts won this week'},
-    {key:'custom_pkg_pct',        label:'Custom Packaging Mix %',          floor:30,   target:40,    unit:'%',  hint:'% of quotes containing custom pkg'},
-    {key:'freight_attach',        label:'Freight Attach Rate %',           floor:20,   target:40,    unit:'%',  hint:'% of closed deals with freight added'},
+    {key:'new_quotes_week',       label:'New Quotes Sent / Week',          floor: null,   target: null,    unit:'',   hint:'Total new quotes sent this week'},
+    {key:'touch2_pct',            label:'Touch 2 Compliance %',            floor: null,   target: null,   unit:'%',  hint:'5-touch system: 2nd touch completed'},
+    {key:'new_accounts',          label:'New Accounts Closed',             floor: null,    target: null,     unit:'',   hint:'Brand new accounts won this week'},
+    {key:'custom_pkg_pct',        label:'Custom Packaging Mix %',          floor: null,   target: null,    unit:'%',  hint:'% of quotes containing custom pkg'},
+    {key:'freight_attach',        label:'Freight Attach Rate %',           floor: null,   target: null,    unit:'%',  hint:'% of closed deals with freight added'},
   ],
   ops: [
-    {key:'otif_rate',             label:'OTIF Rate %',                     floor:88,   target:95,    unit:'%',  hint:'On-Time In-Full delivery rate'},
-    {key:'ar_days',               label:'AR Days Outstanding',             floor:35,   target:25,    unit:'d',  hint:'Lower is better'},
-    {key:'same_day_invoice',      label:'Same-Day Invoicing %',            floor:95,   target:100,   unit:'%',  hint:'Orders invoiced same day shipped'},
-    {key:'complaints',            label:'Customer Complaints',             floor:0,    target:0,     unit:'',   hint:'Any complaints logged this week'},
+    {key:'otif_rate',             label:'OTIF Rate %',                     floor: null,   target: null,    unit:'%',  hint:'On-Time In-Full delivery rate'},
+    {key:'ar_days',               label:'AR Days Outstanding',             floor: null,   target: null,    unit:'d',  hint:'Lower is better'},
+    {key:'same_day_invoice',      label:'Same-Day Invoicing %',            floor: null,   target: null,   unit:'%',  hint:'Orders invoiced same day shipped'},
+    {key:'complaints',            label:'Customer Complaints',             floor: null,    target: null,     unit:'',   hint:'Any complaints logged this week'},
   ],
   marketing: [
-    {key:'google_reviews',        label:'Google Reviews Added / Month',    floor:0,    target:5,     unit:'',   hint:'New reviews in current month'},
-    {key:'linkedin_posts',        label:'LinkedIn Posts / Week',           floor:3,    target:5,     unit:'',   hint:'Company + personal posts combined'},
-    {key:'mql_count',             label:'MQLs Generated / Month',          floor:10,   target:30,    unit:'',   hint:'Marketing-qualified leads this month'},
-    {key:'cpl',                   label:'Cost Per Lead ($)',               floor:100,  target:50,    unit:'$',  hint:'Lower is better'},
+    {key:'google_reviews',        label:'Google Reviews Added / Month',    floor: null,    target: null,     unit:'',   hint:'New reviews in current month'},
+    {key:'linkedin_posts',        label:'LinkedIn Posts / Week',           floor: null,    target: null,     unit:'',   hint:'Company + personal posts combined'},
+    {key:'mql_count',             label:'MQLs Generated / Month',          floor: null,   target: null,    unit:'',   hint:'Marketing-qualified leads this month'},
+    {key:'cpl',                   label:'Cost Per Lead ($)',               floor: null,  target: null,    unit:'$',  hint:'Lower is better'},
   ],
   finance: [
-    {key:'weekly_revenue',        label:'Weekly Revenue ($)',              floor:20000,target:40000, unit:'$',  hint:'Total company revenue this week'},
-    {key:'gross_margin',          label:'Gross Margin %',                  floor:28,   target:32,    unit:'%',  hint:'(Revenue - COGS) ÷ Revenue × 100'},
-    {key:'net_profit',            label:'Net Profit ($)',                  floor:5000, target:12000, unit:'$',  hint:'Bottom-line profit this week'},
-    {key:'cash_on_hand',          label:'Cash on Hand ($)',                floor:40000,target:120000,unit:'$',  hint:'Total across all accounts'},
-    {key:'cash_runway',           label:'Cash Runway (weeks)',             floor:4,    target:8,     unit:'wk', hint:'Cash ÷ weekly burn rate'},
-    {key:'ar_days',               label:'AR Days Outstanding',             floor:35,   target:28,    unit:'d',  hint:'Lower is better'},
-    {key:'percent_of_target',     label:'% of Revenue Target',             floor:50,   target:100,   unit:'%',  hint:'Actual weekly rev ÷ $40K target × 100'},
+    {key:'weekly_revenue',        label:'Weekly Revenue ($)',              floor: null,target: null, unit:'$',  hint:'Total company revenue this week'},
+    {key:'gross_margin',          label:'Gross Margin %',                  floor: null,   target: null,    unit:'%',  hint:'(Revenue - COGS) ÷ Revenue × 100'},
+    {key:'net_profit',            label:'Net Profit ($)',                  floor: null, target: null, unit:'$',  hint:'Bottom-line profit this week'},
+    {key:'cash_on_hand',          label:'Cash on Hand ($)',                floor: null,target: null,unit:'$',  hint:'Total across all accounts'},
+    {key:'cash_runway',           label:'Cash Runway (weeks)',             floor: null,    target: null,     unit:'wk', hint:'Cash ÷ weekly burn rate'},
+    {key:'ar_days',               label:'AR Days Outstanding',             floor: null,   target: null,    unit:'d',  hint:'Lower is better'},
+    {key:'percent_of_target',     label:'% of Revenue Target',             floor: null,   target: null,   unit:'%',  hint:'Actual weekly revenue divided by the weekly target, times 100'},
   ],
   people: [
-    {key:'open_roles',            label:'Open Critical Roles',             floor:0,    target:0,     unit:'',   hint:'Roles needing to be filled (BDR = top priority)'},
+    {key:'open_roles',            label:'Open Critical Roles',             floor: null,    target: null,     unit:'',   hint:'Roles needing to be filled (BDR = top priority)'},
   ],
   divisions: [
-    {key:'custom_pkg_rev',        label:'📦 Custom Packaging — Annual Rev ($)',  floor:500000, target:1200000, unit:'$', hint:'Annualized custom packaging revenue'},
-    {key:'freight_rev',           label:'🚚 Freight Brokerage — Annual Rev ($)', floor:100000, target:400000,  unit:'$', hint:'Annualized freight revenue'},
-    {key:'pallet_rev',            label:'🪵 Pallets — Annual Rev ($)',           floor:80000,  target:400000,  unit:'$', hint:'Annualized pallet revenue'},
-    {key:'freight_margin',        label:'🚚 Freight — Load Margin %',           floor:12,     target:16,      unit:'%', hint:'Avg margin per freight load'},
-    {key:'vmi_accounts',          label:'📦 VMI Program Accounts',              floor:0,      target:5,       unit:'',  hint:'Active Vendor Managed Inventory accounts'},
+    {key:'custom_pkg_rev',        label:'📦 Custom Packaging — Annual Rev ($)',  floor: null, target: null, unit:'$', hint:'Annualized custom packaging revenue'},
+    {key:'freight_rev',           label:'🚚 Freight Brokerage — Annual Rev ($)', floor: null, target: null,  unit:'$', hint:'Annualized freight revenue'},
+    {key:'pallet_rev',            label:'🪵 Pallets — Annual Rev ($)',           floor: null,  target: null,  unit:'$', hint:'Annualized pallet revenue'},
+    {key:'freight_margin',        label:'🚚 Freight — Load Margin %',           floor: null,     target: null,      unit:'%', hint:'Avg margin per freight load'},
+    {key:'vmi_accounts',          label:'📦 VMI Program Accounts',              floor: null,      target: null,       unit:'',  hint:'Active Vendor Managed Inventory accounts'},
   ],
   all: [
     // President sees everything — top-level snapshot
-    {key:'weekly_revenue',        label:'Weekly Revenue ($) — TOTAL',      floor:46000,target:57700, unit:'$',  hint:'Total revenue this week'},
-    {key:'close_rate',            label:'Close Rate %',                    floor:50,   target:65,    unit:'%',  hint:'Total company close rate'},
-    {key:'gross_margin',          label:'Gross Margin %',                  floor:28,   target:32,    unit:'%',  hint:'(Revenue - COGS) ÷ Revenue × 100'},
-    {key:'net_profit',            label:'Net Profit ($)',                  floor:5000, target:12000, unit:'$',  hint:'Bottom-line profit'},
-    {key:'cash_on_hand',          label:'Cash on Hand ($)',                floor:40000,target:120000,unit:'$',  hint:'Across all accounts'},
-    {key:'cash_runway',           label:'Cash Runway (weeks)',             floor:4,    target:8,     unit:'wk', hint:'Cash ÷ weekly burn'},
-    {key:'ar_days',               label:'AR Days Outstanding',             floor:35,   target:25,    unit:'d',  hint:'Lower is better'},
-    {key:'recurring_pct',         label:'Recurring Revenue %',             floor:25,   target:40,    unit:'%',  hint:'Retainer/repeat revenue'},
-    {key:'open_roles',            label:'Open Critical Roles',             floor:0,    target:0,     unit:'',   hint:'BDR is top priority'},
+    {key:'weekly_revenue',        label:'Weekly Revenue ($) — TOTAL',      floor: null,target: null, unit:'$',  hint:'Total revenue this week'},
+    {key:'close_rate',            label:'Close Rate %',                    floor: null,   target: null,    unit:'%',  hint:'Total company close rate'},
+    {key:'gross_margin',          label:'Gross Margin %',                  floor: null,   target: null,    unit:'%',  hint:'(Revenue - COGS) ÷ Revenue × 100'},
+    {key:'net_profit',            label:'Net Profit ($)',                  floor: null, target: null, unit:'$',  hint:'Bottom-line profit'},
+    {key:'cash_on_hand',          label:'Cash on Hand ($)',                floor: null,target: null,unit:'$',  hint:'Across all accounts'},
+    {key:'cash_runway',           label:'Cash Runway (weeks)',             floor: null,    target: null,     unit:'wk', hint:'Cash ÷ weekly burn'},
+    {key:'ar_days',               label:'AR Days Outstanding',             floor: null,   target: null,    unit:'d',  hint:'Lower is better'},
+    {key:'recurring_pct',         label:'Recurring Revenue %',             floor: null,   target: null,    unit:'%',  hint:'Retainer/repeat revenue'},
+    {key:'open_roles',            label:'Open Critical Roles',             floor: null,    target: null,     unit:'',   hint:'BDR is top priority'},
   ],
 };
 
@@ -296,8 +301,8 @@ function renderKPIs() {
   list.innerHTML = '';
 
   kpis.forEach(k => {
-    const lbStr = k.unit === '$' ? `$${k.floor.toLocaleString()}` : `${k.floor}${k.unit}`;
-    const tgStr = k.unit === '$' ? `$${k.target.toLocaleString()}` : `${k.target}${k.unit}`;
+    const lbStr = k.floor == null ? '—' : (k.unit === '$' ? `$${k.floor.toLocaleString()}` : `${k.floor}${k.unit}`);
+    const tgStr = k.target == null ? '—' : (k.unit === '$' ? `$${k.target.toLocaleString()}` : `${k.target}${k.unit}`);
     const row = document.createElement('div');
     row.className = 'kpi-row';
     row.innerHTML = `
@@ -355,7 +360,7 @@ document.getElementById('submit-btn').addEventListener('click', async () => {
 
   try {
     // Step 1: Fetch the existing driven_cmd row
-    const {data: existing, error: fetchErr} = await db
+    const {data: existing, error: fetchErr} = await CCGate.client
       .from('dashboard_data')
       .select('*')
       .eq('id', 'driven_cmd')
@@ -367,7 +372,7 @@ document.getElementById('submit-btn').addEventListener('click', async () => {
     const mergedWeekData = Object.assign({}, existing?.week_data || {}, enteredValues);
 
     // Step 3: Upsert back into Supabase
-    const {error: saveErr} = await db
+    const {error: saveErr} = await CCGate.client
       .from('dashboard_data')
       .upsert({
         id: 'driven_cmd',
