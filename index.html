@@ -1080,8 +1080,21 @@ function paintBudgetStatus(inp){
   else if (t.includes('under') || t.includes('at cap') || t.includes('on budget')) inp.classList.add('g');
   else inp.classList.add('a');
 }
+function bindBudgetInputs(){
+  document.querySelectorAll('#budget-mount .budget-week, #budget-mount .budget-status').forEach(inp => {
+    if (inp.dataset.bound === '1') return;
+    inp.dataset.bound = '1';
+    inp.addEventListener('input', () => onBudgetInput(inp));
+    inp.addEventListener('change', () => onBudgetCommit(inp));
+  });
+}
 function paintBudgetWeekTotals(){
-  [['driven', 3893], ['tb', 38517.78]].forEach(([c, cap]) => {
+  ['driven','tb'].forEach(c => {
+    let cap = 0;
+    document.querySelectorAll('.budget-week[data-co="'+c+'"]').forEach(inp => {
+      const n = parseFloat(inp.dataset.cap);
+      if (!Number.isNaN(n)) cap += n;
+    });
     let sum = 0;
     let any = false;
     document.querySelectorAll('.budget-week[data-co="'+c+'"]').forEach(inp => {
@@ -1272,6 +1285,7 @@ function renderBudget(payload){
   if (!host) return;
   if (payload && payload.html) {
     host.innerHTML = CCAccess.sanitizeHtml(payload.html);
+    bindBudgetInputs();
     hydrateBudget();
     document.querySelectorAll('.budget-status').forEach(paintBudgetStatus);
     return;
