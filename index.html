@@ -278,6 +278,17 @@ body{background:var(--dk);color:var(--tx);font-family:'Barlow',sans-serif;font-s
 .fin-form textarea,.fin-form input,.fin-form select{width:100%}
 .fin-form textarea{min-height:120px;background:var(--s2);border:1px solid var(--br);border-radius:3px;color:var(--tx);font-family:'Barlow',sans-serif;font-size:13px;padding:8px 10px}
 .fin-form textarea:focus{outline:none;border-color:var(--g)}
+.margin-summary{grid-template-columns:repeat(6,minmax(0,1fr))}
+.chart-wrap.tall{height:240px}
+.margin-hot td{background:rgba(57,255,20,.08)}
+.margin-mix{font-size:11px;color:var(--td);line-height:1.45;white-space:normal;min-width:140px}
+.margin-notes p + p{margin-top:8px}
+#panel-margins .path-card{margin:8px 0 14px}
+@media(max-width:1100px){.margin-summary{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:700px){
+  .margin-summary{grid-template-columns:repeat(2,minmax(0,1fr))}
+  #panel-margins .chart-grid{grid-template-columns:1fr}
+}
 
 @media print {
   #panel-proj{display:none!important}
@@ -340,6 +351,7 @@ body{background:var(--dk);color:var(--tx);font-family:'Barlow',sans-serif;font-s
   <div class="tab" data-cc-section="ops" onclick="showPanel('Ops',this)">⚙️ Ops</div>
   <div class="tab" data-cc-section="finance" onclick="showPanel('Finance',this)">💰 Finance</div>
   <div class="tab" id="tab-fin-desk" data-cc-section="finance_desk" onclick="openFinanceDesk(event)">🏦 Finance Desk</div>
+  <div class="tab" id="tab-margins" data-cc-section="margins" onclick="openMargins(event)">📐 Margins</div>
   <div class="tab" data-cc-section="pnl" onclick="showPanel('pnl',this)">🧾 P&amp;L</div>
   <div class="tab" data-cc-section="projections" onclick="showPanel('proj',this)">🧮 Projections</div>
   <div class="tab" data-cc-section="charts" onclick="showPanel('charts',this)">📈 Charts</div>
@@ -414,6 +426,12 @@ body{background:var(--dk);color:var(--tx);font-family:'Barlow',sans-serif;font-s
     <div id="fin-view-monthly" class="fin-view"></div>
     <div id="fin-view-quarterly" class="fin-view"></div>
   </div>
+  <div class="panel" id="panel-margins" data-cc-section="margins">
+    <div class="sec-title">MARGINS &amp; CONCENTRATION</div>
+    <div class="sec-sub">Driven Solutions. Product margin and customer concentration for the latest full month and the trailing 12 months. This view does not write anything.</div>
+    <div id="margins-status" class="sec-sub">Open this tab to load the latest month.</div>
+    <div id="margins-mount"></div>
+  </div>
   <div class="panel" id="panel-pnl" data-cc-section="pnl">
     <div class="sec-title">🧾 P&amp;L — QuickBooks</div>
     <div class="sec-sub" id="pnl-sub"></div>
@@ -460,6 +478,7 @@ body{background:var(--dk);color:var(--tx);font-family:'Barlow',sans-serif;font-s
 
 </div>
 <script src="driven-finance.js"></script>
+<script src="margins.js"></script>
 <script src="cc-access.js"></script>
 <script src="cc-mix.js"></script>
 <script>window.CC_GATE_MANUAL = true;</script>
@@ -686,13 +705,17 @@ function renderLinks(){
   const cfg = COMPANIES[co];
   let html = cfg.links.map(l=>`<a class="link-chip" href="${l.url}" target="_blank" rel="noopener">${l.label} ↗</a>`).join('');
   if (co==='driven') html += `<a class="link-chip" href="#driven-finance" onclick="openFinanceDesk(event)">Finance Desk</a>`;
+  if (co==='driven' && sectionAllowed('margins')) html += `<a class="link-chip" href="#margins" onclick="openMargins(event)">Margins</a>`;
   document.getElementById('links-bar').innerHTML = html;
 }
 
 function syncFinanceNav(){
+  const show = co==='driven';
   const tab = document.getElementById('tab-fin-desk');
-  if (tab) tab.style.display = (co==='driven') ? '' : 'none';
-  if (co!=='driven' && currentTab==='findesk'){
+  const margins = document.getElementById('tab-margins');
+  if (tab) tab.style.display = show ? '' : 'none';
+  if (margins) margins.style.display = show ? '' : 'none';
+  if (!show && (currentTab==='findesk' || currentTab==='margins')){
     const dash = document.querySelector('#main-tabs .tab');
     showPanel('dashboard', dash);
   }
@@ -700,16 +723,25 @@ function syncFinanceNav(){
 
 function openFinanceDesk(ev){
   if (ev) ev.preventDefault();
+  if (!sectionAllowed('finance_desk')) return;
   if (co!=='driven') switchCompany('driven');
   const tab = document.getElementById('tab-fin-desk');
   showPanel('findesk', tab);
+}
+
+function openMargins(ev){
+  if (ev) ev.preventDefault();
+  if (!sectionAllowed('margins')) return;
+  if (co!=='driven') switchCompany('driven');
+  const tab = document.getElementById('tab-margins');
+  showPanel('margins', tab);
 }
 
 // ══════════════════════════════════════════════════════════
 // TABS
 // ══════════════════════════════════════════════════════════
 function sectionKeyFor(id){
-  return { findesk:'finance_desk', proj:'projections', Sales:'sales', Ops:'ops', Finance:'finance' }[id] || id;
+  return { findesk:'finance_desk', margins:'margins', proj:'projections', Sales:'sales', Ops:'ops', Finance:'finance' }[id] || id;
 }
 function sectionAllowed(id){
   if (!ccAccess || ccAccess.state !== 'ready') return false;
@@ -735,17 +767,25 @@ function showPanel(id, el){
   const panel = document.getElementById('panel-'+id);
   if (panel) panel.classList.add('active');
   if (id === 'findesk') {
+    if (window.marginsPause) window.marginsPause();
     if (location.hash !== '#driven-finance') location.hash = 'driven-finance';
     if (window.finDeskLoad) window.finDeskLoad();
     return;
   }
+  if (id === 'margins') {
+    if (window.finDeskPause) window.finDeskPause();
+    if (location.hash !== '#margins') location.hash = 'margins';
+    if (window.marginsLoad) window.marginsLoad();
+    return;
+  }
   if (window.finDeskPause) window.finDeskPause();
+  if (window.marginsPause) window.marginsPause();
   if (id === 'path') {
     const h = location.hash;
     if (h !== '#path' && !h.startsWith('#path-') && !h.startsWith('#seat-')) history.replaceState(null, '', '#path');
   } else if (id === 'budget') {
     if (location.hash !== '#budget') history.replaceState(null, '', '#budget');
-  } else if (location.hash.startsWith('#path') || location.hash.startsWith('#seat-') || location.hash === '#driven-finance' || location.hash === '#budget') {
+  } else if (location.hash.startsWith('#path') || location.hash.startsWith('#seat-') || location.hash === '#driven-finance' || location.hash === '#budget' || location.hash === '#margins') {
     history.replaceState(null, '', location.pathname + location.search);
   }
 }
@@ -1352,6 +1392,7 @@ function renderVisibilityEditor(){
       const row = ccSections.find(function(r){ return r.section_key === key; });
       if (row) row.visibility = sel.value;
       applySectionVisibility();
+      renderLinks();
       await loadPrivateContent();
       renderAll();
       toast('Visibility saved', 'ok');
@@ -1381,6 +1422,11 @@ document.addEventListener('cc-locked', function(){
   const stats = document.getElementById('h-stats');
   if (stats) stats.innerHTML = '';
   if (window.finDeskPause) window.finDeskPause();
+  if (window.CCMargins) window.CCMargins.destroy();
+  const marginsHost = document.getElementById('margins-mount');
+  if (marginsHost) marginsHost.innerHTML = '';
+  const marginsStatus = document.getElementById('margins-status');
+  if (marginsStatus) marginsStatus.textContent = '';
 });
 
 let commandCenterStarted = false;
@@ -1401,7 +1447,8 @@ function startCommandCenter(detail){
   window.addEventListener('hashchange', openPathFromHash);
   armProjectFrames();
   loadPrivateContent().then(function(){ loadData(); });
-  if (location.hash === '#driven-finance' && sectionAllowed('finance_desk')) openFinanceDesk();
+  if (location.hash === '#margins' && sectionAllowed('margins')) openMargins();
+  else if (location.hash === '#driven-finance' && sectionAllowed('finance_desk')) openFinanceDesk();
 }
 
 CCGate.attach(db, { onReady: startCommandCenter });
