@@ -9,7 +9,13 @@ const require = createRequire(process.env.PLAYWRIGHT_CORE || '/tmp/pw/node_modul
 const { chromium } = require('playwright-core');
 
 const root = fileURLToPath(new URL('..', import.meta.url));
-const types = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css' };
+const types = {
+  '.html': 'text/html',
+  '.js': 'text/javascript',
+  '.css': 'text/css',
+  '.png': 'image/png',
+  '.webmanifest': 'application/manifest+json'
+};
 
 const forbidden = [
   '109.2',

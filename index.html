@@ -1,12 +1,21 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#060808">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-title" content="Command Center">
+<title>Command Center — Driven + Trailblazers</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png" sizes="180x180">
+<link rel="icon" href="icons/favicon-32.png" type="image/png" sizes="32x32">
+<link rel="icon" href="icons/icon-192.png" type="image/png" sizes="192x192">
 <script src="cc-lock.js"></script>
 <link rel="stylesheet" href="cc-gate.css">
 
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Command Center — Driven + Trailblazers</title>
 <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Barlow:wght@400;500;600;700&family=Barlow+Condensed:wght@600;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
@@ -278,16 +287,34 @@ body{background:var(--dk);color:var(--tx);font-family:'Barlow',sans-serif;font-s
 .fin-form textarea,.fin-form input,.fin-form select{width:100%}
 .fin-form textarea{min-height:120px;background:var(--s2);border:1px solid var(--br);border-radius:3px;color:var(--tx);font-family:'Barlow',sans-serif;font-size:13px;padding:8px 10px}
 .fin-form textarea:focus{outline:none;border-color:var(--g)}
+.h-actions{display:flex;flex-direction:column;gap:5px;align-items:flex-end}
+.h-action-row{display:flex;gap:6px;margin-top:4px;flex-wrap:wrap;justify-content:flex-end}
+.sync-stamp{font-size:10px;color:var(--td);align-self:center;font-family:'DM Mono',monospace}
+.proj-frame{width:100%;height:82vh;min-height:700px;border:1px solid var(--br);border-radius:4px;background:#111}
+.add-task-row{display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap}
+.add-task-row .actual-inp{width:auto}
+#new-task-text{flex:1;min-width:160px}
+#new-task-owner{max-width:130px}
+#new-task-due{max-width:150px}
+.history-actions{display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap}
+.task-row{display:grid;grid-template-columns:auto 1fr 130px 110px 32px;gap:10px;align-items:center;padding:9px 12px;border-bottom:1px solid rgba(255,255,255,.05);background:var(--s2)}
+.task-row.done{opacity:.45}
+.task-text{font-size:13px;color:var(--tx)}
+.task-row.done .task-text{text-decoration:line-through}
+.task-meta{font-size:11px;color:var(--td)}
+.task-due{font-family:'DM Mono',monospace}
+.task-del{background:none;border:none;color:var(--tm);cursor:pointer;font-size:14px;padding:0}
 
 @media print {
   #panel-proj{display:none!important}
-  .co-switcher,.sync-bar,.links-bar,.tabs,.tbtn,.btn-g,.actual-inp{display:none!important}
+  .co-switcher,.sync-bar,.links-bar,.tabs,.section-jump-wrap,.kpi-phone,.fin-phone-only,.tbtn,.btn-g,.actual-inp{display:none!important}
   body{background:#fff;color:#000}
   .panel{display:block!important}
   .kpi-table td,.kpi-table th{color:#000;border-color:#ccc}
   .sum-card,.chart-card{border-color:#ccc;background:#fff}
 }
 </style>
+<link rel="stylesheet" href="cc-phone.css">
 </head>
 <body>
 <div id="cc-gate"></div>
@@ -312,13 +339,13 @@ body{background:var(--dk);color:var(--tx);font-family:'Barlow',sans-serif;font-s
       <div class="h-title" id="co-title">DRIVEN SOLUTIONS</div>
       <div class="h-sub" id="co-sub">Command Center</div>
     </div>
-    <div style="display:flex;flex-direction:column;gap:5px;align-items:flex-end">
+    <div class="h-actions">
       <span class="badge driven-badge" id="co-badge">Live</span>
-      <div style="display:flex;gap:6px;margin-top:4px;flex-wrap:wrap">
+      <div class="h-action-row">
         <button class="tbtn green" onclick="shiftWeeks()">➜ Shift Weeks</button>
         <button class="tbtn" onclick="saveToHistory()">📋 Save to History</button>
         <button class="tbtn" onclick="window.print()">🖨️ Print</button>
-        <span style="font-size:10px;color:var(--td);align-self:center;font-family:'DM Mono',monospace">Last sync: <span id="last-sync">—</span></span>
+        <span class="sync-stamp">Last sync: <span id="last-sync">—</span></span>
       </div>
     </div>
   </div>
@@ -332,19 +359,23 @@ body{background:var(--dk);color:var(--tx);font-family:'Barlow',sans-serif;font-s
 
 <div class="links-bar" id="links-bar"></div>
 
+<label class="section-jump-wrap">
+  <span>Section</span>
+  <select id="section-jump" class="section-jump" aria-label="Section"></select>
+</label>
 <div class="tabs" id="main-tabs">
-  <div class="tab active" data-cc-section="dashboard" onclick="showPanel('dashboard',this)">📊 Dashboard</div>
-  <div class="tab" id="tab-path" data-cc-section="path" onclick="showPanel('path',this)">🎯 Path</div>
-  <div class="tab" id="tab-budget" data-cc-section="budget" onclick="showPanel('budget',this)">💵 Budget</div>
-  <div class="tab" data-cc-section="sales" onclick="showPanel('Sales',this)">📋 Sales</div>
-  <div class="tab" data-cc-section="ops" onclick="showPanel('Ops',this)">⚙️ Ops</div>
-  <div class="tab" data-cc-section="finance" onclick="showPanel('Finance',this)">💰 Finance</div>
-  <div class="tab" id="tab-fin-desk" data-cc-section="finance_desk" onclick="openFinanceDesk(event)">🏦 Finance Desk</div>
-  <div class="tab" data-cc-section="pnl" onclick="showPanel('pnl',this)">🧾 P&amp;L</div>
-  <div class="tab" data-cc-section="projections" onclick="showPanel('proj',this)">🧮 Projections</div>
-  <div class="tab" data-cc-section="charts" onclick="showPanel('charts',this)">📈 Charts</div>
-  <div class="tab" data-cc-section="tasks" onclick="showPanel('tasks',this)">✅ Tasks</div>
-  <div class="tab" data-cc-section="history" onclick="showPanel('history',this)">📅 History</div>
+  <div class="tab active" data-panel="dashboard" data-cc-section="dashboard" onclick="showPanel('dashboard',this)">📊 Dashboard</div>
+  <div class="tab" id="tab-path" data-panel="path" data-cc-section="path" onclick="showPanel('path',this)">🎯 Path</div>
+  <div class="tab" id="tab-budget" data-panel="budget" data-cc-section="budget" onclick="showPanel('budget',this)">💵 Budget</div>
+  <div class="tab" data-panel="Sales" data-cc-section="sales" onclick="showPanel('Sales',this)">📋 Sales</div>
+  <div class="tab" data-panel="Ops" data-cc-section="ops" onclick="showPanel('Ops',this)">⚙️ Ops</div>
+  <div class="tab" data-panel="Finance" data-cc-section="finance" onclick="showPanel('Finance',this)">💰 Finance</div>
+  <div class="tab" id="tab-fin-desk" data-panel="findesk" data-cc-section="finance_desk" onclick="openFinanceDesk(event)">🏦 Finance Desk</div>
+  <div class="tab" data-panel="pnl" data-cc-section="pnl" onclick="showPanel('pnl',this)">🧾 P&amp;L</div>
+  <div class="tab" data-panel="proj" data-cc-section="projections" onclick="showPanel('proj',this)">🧮 Projections</div>
+  <div class="tab" data-panel="charts" data-cc-section="charts" onclick="showPanel('charts',this)">📈 Charts</div>
+  <div class="tab" data-panel="tasks" data-cc-section="tasks" onclick="showPanel('tasks',this)">✅ Tasks</div>
+  <div class="tab" data-panel="history" data-cc-section="history" onclick="showPanel('history',this)">📅 History</div>
 </div>
 
 <div class="content">
@@ -383,8 +414,9 @@ body{background:var(--dk);color:var(--tx);font-family:'Barlow',sans-serif;font-s
   <div class="panel" id="panel-Finance" data-cc-section="finance"><div class="sec-title">💰 Finance</div><div class="sec-sub"></div><div id="kpi-Finance"></div></div>
   <div class="panel" id="panel-findesk" data-cc-section="finance_desk">
     <div class="sec-title">FINANCE DESK</div>
-    <div class="sec-sub">Driven Solutions. Tuesday and Friday snapshots are the clock for the weekly, monthly, and quarterly agendas. Amber’s sheet and the QuickBooks book stay on separate lines. This desk does not pay a bill or send email.</div>
+    <div class="sec-sub fin-intro">Driven Solutions. Tuesday and Friday snapshots are the clock for the weekly, monthly, and quarterly agendas. Amber’s sheet and the QuickBooks book stay on separate lines. This desk does not pay a bill or send email.</div>
     <div id="fin-status" class="sec-sub">Loading the latest snapshot…</div>
+    <div id="fin-phone-glance" class="fin-phone-only"></div>
     <div class="fin-sub" id="fin-subtabs">
       <button type="button" class="fin-tab active" data-fin-view="overview">Overview</button>
       <button type="button" class="fin-tab" data-fin-view="cash">Cash</button>
@@ -423,11 +455,11 @@ body{background:var(--dk);color:var(--tx);font-family:'Barlow',sans-serif;font-s
     <div class="sec-title">🧮 Projections</div>
     <div id="proj-tb">
       <div class="sec-sub">Trailblazers Landscaping P&amp;L builder: monthly budget from the 25% margin target. Field crew stays in cost of goods. Overhead labor, other fixed costs, current actuals, and a 12-month forecast are on the page. Nothing on it saves. <a href="tbpl.html" target="_blank" rel="noopener" style="color:var(--g)">Open full page ↗</a></div>
-      <iframe data-src="tbpl.html" title="Trailblazers P&L Builder" loading="lazy" style="width:100%;height:82vh;min-height:700px;border:1px solid var(--br);border-radius:4px;background:#111"></iframe>
+      <iframe class="proj-frame" data-src="tbpl.html" title="Trailblazers P&L Builder" loading="lazy"></iframe>
     </div>
     <div id="proj-driven" style="display:none">
       <div class="sec-sub">Driven Solutions P&amp;L builder: monthly budget from the margin target, a current-actuals column, and a 12-month forecast. Nothing on it saves. <a href="drivenppl.html" target="_blank" rel="noopener" style="color:var(--g)">Open full page ↗</a></div>
-      <iframe data-src="drivenppl.html" title="Driven P&L Builder" loading="lazy" style="width:100%;height:82vh;min-height:700px;border:1px solid var(--br);border-radius:4px;background:#111"></iframe>
+      <iframe class="proj-frame" data-src="drivenppl.html" title="Driven P&L Builder" loading="lazy"></iframe>
     </div>
   </div>
   <div class="panel" id="panel-charts" data-cc-section="charts">
@@ -438,10 +470,10 @@ body{background:var(--dk);color:var(--tx);font-family:'Barlow',sans-serif;font-s
   <div class="panel" id="panel-tasks" data-cc-section="tasks">
     <div class="sec-title">✅ Tasks</div>
     <div class="sec-sub">Same to-do list as the L10 Meeting hub for this company — add here or there, it shows in both.</div>
-    <div class="add-task-row" style="display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap">
-      <input class="actual-inp" id="new-task-text" placeholder="New task..." style="flex:1;min-width:160px;width:auto">
-      <input class="actual-inp" id="new-task-owner" placeholder="Owner" style="max-width:130px;width:auto">
-      <input class="actual-inp" id="new-task-due" type="date" style="max-width:150px;width:auto">
+    <div class="add-task-row">
+      <input class="actual-inp" id="new-task-text" placeholder="New task...">
+      <input class="actual-inp" id="new-task-owner" placeholder="Owner">
+      <input class="actual-inp" id="new-task-due" type="date">
       <button class="tbtn green" onclick="addTask()">+ Add</button>
     </div>
     <div id="task-list"></div>
@@ -449,7 +481,7 @@ body{background:var(--dk);color:var(--tx);font-family:'Barlow',sans-serif;font-s
   <div class="panel" id="panel-history" data-cc-section="history">
     <div class="sec-title">📅 Weekly History</div>
     <div class="sec-sub">Save a snapshot every Friday to build a permanent record (separate from the W1–W4 rolling window).</div>
-    <div style="display:flex;gap:8px;margin-bottom:12px">
+    <div class="history-actions">
       <button class="tbtn green" onclick="saveToHistory()">Save This Week</button>
       <button class="tbtn" onclick="exportHistoryCSV()">Export CSV</button>
       <button class="tbtn red" onclick="clearHistory()">Clear</button>
@@ -471,7 +503,17 @@ body{background:var(--dk);color:var(--tx);font-family:'Barlow',sans-serif;font-s
 const {createClient} = supabase;
 const db = createClient(
   'https://igaylyhkssahczubiztb.supabase.co',
-  'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImlnYXlseWhrc3NhaGN6dWJpenRiIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzcyOTk3MzQsImV4cCI6MjA5Mjg3NTczNH0.iiRC320be1-kLa8tQoTupqWTu_8yTaEaJGVpdI4dnAo'
+  'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImlnYXlseWhrc3NhaGN6dWJpenRiIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzcyOTk3MzQsImV4cCI6MjA5Mjg3NTczNH0.iiRC320be1-kLa8tQoTupqWTu_8yTaEaJGVpdI4dnAo',
+  {
+    auth: { persistSession: true, autoRefreshToken: true },
+    global: {
+      fetch: function (input, init) {
+        const next = Object.assign({}, init || {});
+        next.cache = 'no-store';
+        return fetch(input, next);
+      }
+    }
+  }
 );
 window.commandCenter = { db, getCompany: () => co };
 
@@ -696,6 +738,7 @@ function syncFinanceNav(){
     const dash = document.querySelector('#main-tabs .tab');
     showPanel('dashboard', dash);
   }
+  syncSectionJump();
 }
 
 function openFinanceDesk(ev){
@@ -725,6 +768,24 @@ function syncPathTab(){
   }
 }
 
+function tabVisible(tab){
+  return tab && !tab.hidden && tab.style.display !== 'none';
+}
+function syncSectionJump(){
+  const sel = document.getElementById('section-jump');
+  if (!sel) return;
+  const tabs = Array.from(document.querySelectorAll('#main-tabs .tab')).filter(tabVisible);
+  sel.innerHTML = tabs.map(function(tab){
+    const label = tab.textContent.replace(/\s+/g, ' ').trim();
+    return '<option value="' + tab.dataset.panel + '">' + label + '</option>';
+  }).join('');
+  const active = tabs.find(function(tab){ return tab.classList.contains('active'); });
+  if (active) sel.value = active.dataset.panel;
+}
+function markSection(){
+  if (document.body) document.body.dataset.section = currentTab || 'dashboard';
+  syncSectionJump();
+}
 function showPanel(id, el){
   if (!sectionAllowed(id)) return;
   if (id === 'path' && co !== 'driven') return;
@@ -734,6 +795,7 @@ function showPanel(id, el){
   document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
   const panel = document.getElementById('panel-'+id);
   if (panel) panel.classList.add('active');
+  markSection();
   if (id === 'findesk') {
     if (location.hash !== '#driven-finance') location.hash = 'driven-finance';
     if (window.finDeskLoad) window.finDeskLoad();
@@ -773,12 +835,12 @@ function renderTasks(){
   if (!el) return;
   if (!tasks.length){ el.innerHTML = '<div style="color:var(--td);font-size:12px;padding:8px 0">No tasks yet.</div>'; return; }
   el.innerHTML = tasks.map(t=>`
-    <div style="display:grid;grid-template-columns:auto 1fr 130px 110px 32px;gap:10px;align-items:center;padding:9px 12px;border-bottom:1px solid rgba(255,255,255,.05);background:var(--s2)${t.done?';opacity:.45':''}">
-      <input type="checkbox" ${t.done?'checked':''} onchange="toggleTask(${t.id})">
-      <div style="font-size:13px;color:var(--tx)${t.done?';text-decoration:line-through':''}">${t.text}</div>
-      <div style="font-size:11px;color:var(--td)">${t.owner||'—'}</div>
-      <div style="font-size:11px;color:var(--td);font-family:'DM Mono',monospace">${t.due||'—'}</div>
-      <button style="background:none;border:none;color:var(--tm);cursor:pointer;font-size:14px" onclick="deleteTask(${t.id})">✕</button>
+    <div class="task-row${t.done?' done':''}">
+      <span class="task-check"><input type="checkbox" ${t.done?'checked':''} onchange="toggleTask(${t.id})" aria-label="Done"></span>
+      <div class="task-text">${t.text}</div>
+      <div class="task-meta">${t.owner||'—'}</div>
+      <div class="task-meta task-due">${t.due||'—'}</div>
+      <button type="button" class="task-del" onclick="deleteTask(${t.id})" aria-label="Delete task">✕</button>
     </div>`).join('');
 }
 
@@ -905,25 +967,41 @@ function sparkline(key, kpi){
 function renderKPITable(tab){
   const kpis = KPIS[co][tab];
   const el = document.getElementById('kpi-'+tab);
-  let rows = kpis.map(k=>{
+  let rows = '';
+  let phone = '';
+  kpis.forEach(k=>{
     const w1=getW(k.key,'w1'), w2=getW(k.key,'w2'), w3=getW(k.key,'w3'), w4=getW(k.key,'w4');
     const status = w4 ? getStatus(w4,k) : 'n';
     const chip = status==='g'?'<span class="status-chip st-g">On Target</span>':status==='a'?'<span class="status-chip st-a">Watch</span>':status==='r'?'<span class="status-chip st-r">Below Floor</span>':'<span class="status-chip st-n">No Data</span>';
-    return `<tr>
+    const box = (week, val) => `<input type="number" inputmode="decimal" class="actual-inp ${val?getStatus(val,k):''}" value="${val||''}" aria-label="${k.label} ${week}" onchange="setW('${k.key}','${week}',this.value);debouncedSave();renderAll()">`;
+    rows += `<tr>
       <td class="kpi-name">${k.label}</td>
       <td class="kpi-floor">${kpiText(k.floor)}</td>
       <td class="kpi-target">${kpiText(k.target)}</td>
-      <td><input type="number" class="actual-inp ${w1?getStatus(w1,k):''}" value="${w1||''}" onchange="setW('${k.key}','w1',this.value);debouncedSave();renderAll()"></td>
-      <td><input type="number" class="actual-inp ${w2?getStatus(w2,k):''}" value="${w2||''}" onchange="setW('${k.key}','w2',this.value);debouncedSave();renderAll()"></td>
-      <td><input type="number" class="actual-inp ${w3?getStatus(w3,k):''}" value="${w3||''}" onchange="setW('${k.key}','w3',this.value);debouncedSave();renderAll()"></td>
-      <td><input type="number" class="actual-inp ${w4?getStatus(w4,k):''}" value="${w4||''}" onchange="setW('${k.key}','w4',this.value);debouncedSave();renderAll()"></td>
+      <td>${box('w1', w1)}</td>
+      <td>${box('w2', w2)}</td>
+      <td>${box('w3', w3)}</td>
+      <td>${box('w4', w4)}</td>
       <td>${sparkline(k.key,k)}</td>
       <td>${chip}</td>
     </tr>`;
-  }).join('');
+    phone += `<article class="kpi-card">
+      <div class="kpi-card-top"><div class="kpi-name">${k.label}</div>${chip}</div>
+      <div class="kpi-now">${w4 ? fmtVal(w4) : '—'}</div>
+      <div class="kpi-meta">Floor ${kpiText(k.floor)} · Target ${kpiText(k.target)}</div>
+      ${sparkline(k.key, k)}
+      <div class="kpi-weeks">
+        <label class="kpi-week"><span>W1</span>${box('w1', w1)}</label>
+        <label class="kpi-week"><span>W2</span>${box('w2', w2)}</label>
+        <label class="kpi-week"><span>W3</span>${box('w3', w3)}</label>
+        <label class="kpi-week"><span>W4 now</span>${box('w4', w4)}</label>
+      </div>
+    </article>`;
+  });
   el.innerHTML = `<div class="kpi-section"><div class="kpi-sec-hdr"><div class="kpi-sec-name">${tab}</div></div>
-    <table class="kpi-table"><thead><tr><th>Metric</th><th>Floor</th><th>Target</th><th>W1</th><th>W2</th><th>W3</th><th>W4 (Current)</th><th>Trend</th><th>Status</th></tr></thead>
-    <tbody>${rows}</tbody></table></div>`;
+    <div class="kpi-phone">${phone}</div>
+    <div class="kpi-desk"><table class="kpi-table"><thead><tr><th>Metric</th><th>Floor</th><th>Target</th><th>W1</th><th>W2</th><th>W3</th><th>W4 (Current)</th><th>Trend</th><th>Status</th></tr></thead>
+    <tbody>${rows}</tbody></table></div></div>`;
 }
 
 function renderCharts(){
@@ -1013,6 +1091,7 @@ function renderHistory(){
   });
   html += '</tbody></table>';
   el.innerHTML = html;
+  labelWideTables(el);
 }
 
 function exportHistoryCSV(){
@@ -1247,6 +1326,7 @@ function applySectionVisibility(){
     el.hidden = !ok;
   });
   syncPathTab();
+  syncSectionJump();
 }
 
 function applyKpiTargets(payload){
@@ -1272,11 +1352,25 @@ function resetKpiTargets(){
   });
 }
 
+function labelWideTables(root){
+  if (!root) return;
+  root.querySelectorAll('table').forEach(function(table){
+    table.classList.add('stack-on-phone');
+    const heads = Array.from(table.querySelectorAll('thead th')).map(function(th){ return th.textContent.trim(); });
+    if (!heads.length) return;
+    table.querySelectorAll('tbody tr').forEach(function(tr){
+      Array.from(tr.children).forEach(function(cell, i){
+        if (cell.tagName === 'TD' && heads[i] && !cell.getAttribute('data-label')) cell.setAttribute('data-label', heads[i]);
+      });
+    });
+  });
+}
 function mountPrivate(id, payload){
   const host = document.getElementById(id);
   if (!host) return;
   const html = payload && (payload.html || '');
   host.innerHTML = html ? CCAccess.sanitizeHtml(html) : '<p class="cc-empty">Nothing is stored for this section yet.</p>';
+  labelWideTables(host);
   if (id === 'path-mount') bindSeatChecks();
 }
 
@@ -1285,6 +1379,7 @@ function renderBudget(payload){
   if (!host) return;
   if (payload && payload.html) {
     host.innerHTML = CCAccess.sanitizeHtml(payload.html);
+    labelWideTables(host);
     bindBudgetInputs();
     hydrateBudget();
     document.querySelectorAll('.budget-status').forEach(paintBudgetStatus);
@@ -1323,6 +1418,7 @@ async function loadPrivateContent(){
     return;
   }
   CCMix.render(host, CCAccess.buildCustomerMix(mix.data || []));
+  labelWideTables(host);
 }
 
 function renderVisibilityEditor(){
@@ -1405,6 +1501,15 @@ function startCommandCenter(detail){
 }
 
 CCGate.attach(db, { onReady: startCommandCenter });
+const sectionJump = document.getElementById('section-jump');
+if (sectionJump) sectionJump.addEventListener('change', function(){
+  const id = sectionJump.value;
+  const tab = document.querySelector('#main-tabs .tab[data-panel="' + id + '"]');
+  if (!tab) return;
+  if (id === 'findesk') openFinanceDesk();
+  else showPanel(id, tab);
+});
+markSection();
 </script>
 </body>
 </html>
