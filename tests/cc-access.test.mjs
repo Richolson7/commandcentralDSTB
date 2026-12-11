@@ -19,6 +19,11 @@ assert.equal(CCAccess.decideAccess(ownerSession, null).state, 'rejected');
 assert.equal(CCAccess.decideAccess(ownerSession, ownerRow).state, 'ready');
 assert.equal(CCAccess.decideAccess(ownerSession, ownerRow).role, 'owner');
 assert.equal(CCAccess.decideAccess(danSession, danRow).role, 'member');
+assert.deepEqual(CCAccess.ALLOWLIST, [
+  'rich@drivensol.com',
+  'drdanyoung79@gmail.com',
+  'josh@drivensol.com'
+]);
 
 const sections = [
   { section_key: 'path', visibility: 'owner' },
