@@ -9,7 +9,13 @@ const require = createRequire(process.env.PLAYWRIGHT_CORE || '/tmp/pw/node_modul
 const { chromium } = require('playwright-core');
 
 const root = fileURLToPath(new URL('..', import.meta.url));
-const types = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css' };
+const types = {
+  '.html': 'text/html',
+  '.js': 'text/javascript',
+  '.css': 'text/css',
+  '.png': 'image/png',
+  '.webmanifest': 'application/manifest+json'
+};
 
 const forbidden = [
   '109.2',
@@ -83,7 +89,12 @@ assert.match(anonymous.gateText, /Sign in/);
 assert.equal(anonymous.appWidth, 0);
 assert.equal(anonymous.appHeight, 0);
 assert.equal(anonymous.mix, null);
-assert.equal(calls.some(url => /dashboard_data|cc_customer_mix|cc_content|cc_allowlist|fin_portal_read/.test(url)), false);
+await page.waitForTimeout(1500);
+const visible = await page.evaluate(() => document.body.innerText);
+assert.match(visible, /Sign in/);
+assert.doesNotMatch(visible, /Finance Desk|Weekly Revenue|Cash on Hand|Customer mix/);
+const dataCalls = calls.filter(url => /\/rest\/v1\/|realtime\/v1|dashboard_data|cc_customer_mix|cc_content|cc_allowlist|fin_portal/.test(url));
+assert.deepEqual(dataCalls, [], 'company data was requested before sign-in');
 
 const rejected = await page.evaluate(() => {
   const decision = CCAccess.decideAccess({ user: { email: 'outsider@example.com' } }, null);

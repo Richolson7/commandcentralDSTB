@@ -118,6 +118,25 @@ table.fc{border-collapse:collapse;min-width:980px;width:100%;background:#fff;}
   .pct-inp,.rev-inp,.grow-inp{font-size:16px;}
   .pl-row.net .mini{color:rgba(255,255,255,.65);}
 }
+@media (max-width:480px){
+  body{overflow-x:clip;}
+  .tbtn{min-height:44px;font-size:13px;padding:10px 12px;}
+  .pct-inp,.rev-inp,.grow-inp,.num-inp{font-size:16px;min-height:44px;}
+  input[type=range]{height:44px;}
+  input[type=range]::-webkit-slider-thumb{width:28px;height:28px;}
+  .fc-wrap{overflow:visible;}
+  table.fc{min-width:0;display:block;}
+  table.fc thead{display:none;}
+  table.fc tbody,table.fc tr,table.fc td{display:block;white-space:normal;}
+  table.fc tr{margin:0 0 10px;border:1px solid #eee;border-radius:6px;overflow:hidden;}
+  table.fc td{display:flex;justify-content:space-between;gap:12px;text-align:right;padding:10px 12px;min-width:0;max-width:none;position:static;}
+  table.fc td:first-child{display:block;background:#1a1a1a;color:#fff;text-align:left;font-size:13px;}
+  table.fc td[data-m]::before{content:attr(data-m);font-size:11px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;color:#777;}
+  table.fc td:first-child::before{content:none;}
+  table.fc tr.gross td:first-child{background:var(--gp);color:var(--g9);}
+  table.fc tr.net td,table.fc tr.net td:first-child{background:var(--g9);color:#fff;}
+  table.fc tr.gross td{background:var(--gp);color:var(--g9);}
+}
 @media print{
   body{background:#fff;}
   .topbar{position:static;}
@@ -413,7 +432,7 @@ function buildForecast(){
     ['var', 'Net vs target', '']
   ];
   const body = '<tbody>' + keys.map(([k, label, cls]) => {
-    const cells = MONTHS.map((_, i) => '<td id="fc-' + k + '-' + i + '"></td>').join('') + '<td id="fc-' + k + '-t"></td>';
+    const cells = MONTHS.map((m, i) => '<td data-m="' + m + '" id="fc-' + k + '-' + i + '"></td>').join('') + '<td data-m="Total" id="fc-' + k + '-t"></td>';
     return '<tr class="' + cls + '" id="fc-row-' + k + '"><td id="fc-name-' + k + '">' + label + '</td>' + cells + '</tr>';
   }).join('') + '</tbody>';
   $('fc-table').innerHTML = head + body;
