@@ -42,20 +42,21 @@ assert.equal(score.checkedOn, '2026-12-14');
 assert.equal(CCMarketing.aiScore([], 'chatgpt'), null);
 assert.equal(CCMarketing.QUESTIONS.filter(function (q) { return q.baseline; }).length, 3);
 assert.equal(CCMarketing.FIXES.length, 10);
-assert.equal(CCMarketing.PLAN.filter(function (item) { return item.status === 'done'; }).length, 2);
+assert.equal(CCMarketing.PLAN.filter(function (item) { return item.status === 'done'; }).length, 1);
+assert.equal(CCMarketing.PLAN.filter(function (item) { return item.item_key === 'blog-approved'; })[0].status, 'open');
 assert.equal(CCMarketing.CHANNELS.length, 9);
 assert.deepEqual(CCMarketing.CHANNELS.map(function (row) { return row.call; }), [
   'KEEP',
   'KEEP',
   'KEEP, fix first',
   'KEEP, 1 a week',
-  'CUT to 3 a week',
+  '5 a week',
   'TEST',
   'PAUSE',
   'MONTHLY',
   'PAUSE'
 ]);
-assert.deepEqual(CCMarketing.POST_FIELDS.map(function (field) { return field.planned; }), [3, 2, 3, 1, 1]);
+assert.deepEqual(CCMarketing.POST_FIELDS.map(function (field) { return field.planned; }), [3, 2, 5, 1, 1]);
 
 const badDay = CCMarketing.cleanWeek({ week_of: '2026-12-13', walks_linkedin: 1 });
 assert.match(badDay.error, /Monday/);
@@ -86,15 +87,20 @@ const weekHtml = CCMarketing.viewHtml(state);
 assert.match(weekHtml, /570057647/);
 assert.match(weekHtml, /G-SMBRYWWZH9/);
 assert.match(weekHtml, /10 in Nov 2 to Dec 1/);
-assert.match(weekHtml, /Planned 3/);
+assert.match(weekHtml, /Planned 5/);
+assert.match(weekHtml, /Monday through Friday, next to LinkedIn/);
 assert.match(weekHtml, /does not count toward the 26/);
 state.view = 'channels';
 const channelHtml = CCMarketing.viewHtml(state);
-assert.match(channelHtml, /CUT to 3 a week/);
+assert.match(channelHtml, /5 a week/);
+assert.equal(channelHtml.includes('CUT to 3 a week'), false);
 assert.match(channelHtml, /Held until after \$2M/);
 state.view = 'plan';
 const planHtml = CCMarketing.viewHtml(state);
-assert.match(planHtml, /December blog approved to publish as-is/);
+assert.match(planHtml, /waits on Rich saying publish the blog/);
+assert.match(planHtml, /Not approved and not published/);
+assert.equal(planHtml.includes('Batch approved'), false);
+assert.match(planHtml, /Draft and approve next week's batch for Monday through Friday/);
 assert.match(planHtml, /Dec 7 to Mar 7/);
 assert.match(planHtml, /value="done" selected/);
 

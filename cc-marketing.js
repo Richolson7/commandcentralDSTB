@@ -50,18 +50,18 @@
   var POST_FIELDS = [
     { key: 'posts_linkedin_company', label: 'LinkedIn company', planned: 3, hint: 'Tue, Wed, Fri' },
     { key: 'posts_linkedin_profile', label: "Rich's profile", planned: 2, hint: 'Mon and Thu' },
-    { key: 'posts_fb_ig', label: 'Facebook and Instagram', planned: 3, hint: 'Same days as company LinkedIn. No link in the caption.' },
+    { key: 'posts_fb_ig', label: 'Facebook and Instagram', planned: 5, hint: 'Monday through Friday, next to LinkedIn. No link in the caption.' },
     { key: 'posts_gbp', label: 'Google Business Profile', planned: 1, hint: 'Monday' },
     { key: 'posts_video', label: 'Phone video', planned: 1, hint: 'One a week' }
   ];
 
   var RHYTHM = [
-    { key: 'rhythm_monday', label: 'Monday', detail: 'Batch approved and the numbers reviewed, right after L10. GBP post ships. Profile post 1 ships.' },
-    { key: 'rhythm_tuesday', label: 'Tuesday', detail: 'Company LinkedIn post. Same post on FB and IG, no link. Monthly blog the first Tuesday.' },
-    { key: 'rhythm_wednesday', label: 'Wednesday', detail: 'Company LinkedIn post. Same on FB and IG. Weekly phone video shot.' },
-    { key: 'rhythm_thursday', label: 'Thursday', detail: 'Profile post 2 plus the weekly video, cut for LinkedIn, Reels and FB.' },
-    { key: 'rhythm_friday', label: 'Friday', detail: 'Company LinkedIn post. Same on FB and IG. Friday read: comments, replies and form fills. Next week drafted.' },
-    { key: 'rhythm_ai_fix', label: 'Every week', detail: "One AI-search fix, drafted into Monday's batch. Nothing on the site changes without an OK on that draft." },
+    { key: 'rhythm_monday', label: 'Monday', detail: 'Numbers reviewed right after L10. GBP post ships. Profile post 1 ships. Facebook and Instagram post, no link in the caption. This week\'s batch was approved on Friday.' },
+    { key: 'rhythm_tuesday', label: 'Tuesday', detail: 'Company LinkedIn post. Facebook and Instagram post, no link in the caption. Monthly blog the first Tuesday.' },
+    { key: 'rhythm_wednesday', label: 'Wednesday', detail: 'Company LinkedIn post. Facebook and Instagram post, no link in the caption. Weekly phone video shot.' },
+    { key: 'rhythm_thursday', label: 'Thursday', detail: 'Profile post 2 plus the weekly video, cut for LinkedIn, Reels and Facebook. Facebook and Instagram post, no link in the caption.' },
+    { key: 'rhythm_friday', label: 'Friday', detail: 'Company LinkedIn post. Facebook and Instagram post, no link in the caption. Friday read: comments, replies and form fills. Draft and approve next week\'s batch for Monday through Friday.' },
+    { key: 'rhythm_ai_fix', label: 'Every week', detail: 'One AI-search fix, drafted into Friday\'s batch for the next Monday through Friday. Nothing on the site changes without an OK on that draft.' },
     { key: 'rhythm_brief', label: 'First Friday', detail: 'Monthly Driven Brief. Monthly AI visibility check goes in the numbers.' }
   ];
 
@@ -101,7 +101,7 @@
     { n: '2', name: 'Targeted email nurture', call: 'KEEP', change: 'New-lead sequence, then dormant prospects and the monthly Driven Brief.' },
     { n: '3', name: 'drivensol.com, SEO and Google Business Profile', call: 'KEEP, fix first', change: 'GA4 and Search Console first. Line walk page and a CTA above the fold.' },
     { n: '4', name: 'Video', call: 'KEEP, 1 a week', change: 'One phone video a week.' },
-    { n: '5', name: 'Facebook and Instagram', call: 'CUT to 3 a week', change: 'Down from daily. No links in captions. 2 free link posts a month.' },
+    { n: '5', name: 'Facebook and Instagram', call: '5 a week', change: 'Monday through Friday, next to LinkedIn. No links in captions. 2 free link posts a month.' },
     { n: '6', name: 'Facebook Marketplace', call: 'TEST', change: 'Custom pallet listing. Review messages after 30 days.' },
     { n: '7', name: 'Truck capacity post', call: 'PAUSE', change: 'Until hauling rules and insurance are checked.' },
     { n: '8', name: 'Blog', call: 'MONTHLY', change: 'One post a month, with an FAQ.' },
@@ -114,7 +114,7 @@
     { id: 3, sort_order: 3, title: 'Finish Google Business Profile. Open Bing Places and Apple Business Connect with the same facts. Free.', effort: '2 to 3 hours over a week or two', needs_ok: 'Yes', status: 'open', status_on: null },
     { id: 4, sort_order: 4, title: 'FAQ blocks on Home, VMI, Custom Pallets, Stretch Wrap and Services. 5 to 6 real questions each, a direct answer in the first sentence. Facts from the Brain only. No made-up numbers.', effort: 'About 1 hour a page to draft', needs_ok: 'Yes, per page', status: 'open', status_on: null },
     { id: 5, sort_order: 5, title: 'Schema: add LocalBusiness with the address and service area, FAQPage on the FAQ pages, and fix the sameAs links. Whether GoDaddy lets us add custom schema is still unconfirmed.', effort: '1 to 2 hours', needs_ok: 'Yes', status: 'open', status_on: null },
-    { id: 6, sort_order: 6, title: 'Publish the December blog (already OK\'d Dec 1, not live) and the customer portal post. Add /blog to the sitemap. Each has an FAQ at the bottom.', effort: '30 minutes each', needs_ok: 'Yes. The portal post is a new draft.', status: 'open', status_on: null },
+    { id: 6, sort_order: 6, title: 'Publish the December blog and the customer portal post. Add /blog to the sitemap. Each has an FAQ at the bottom. The December blog is not approved and not published. It waits on Rich saying publish the blog.', effort: '30 minutes each', needs_ok: 'Yes. The December blog waits on Rich saying publish the blog. The portal post is a new draft.', status: 'open', status_on: null },
     { id: 7, sort_order: 7, title: 'Get real Google reviews: Day 30 and Day 90 asks per Section 8. Reviews feed GBP and AI answers. Real customers only. No incentives that cost money.', effort: '10 minutes per ask', needs_ok: 'Yes, wording and each send', status: 'open', status_on: null },
     { id: 8, sort_order: 8, title: 'Free directory listings with the exact same name, address and phone: Thomasnet free tier, BBB, Yelp for Business, River Falls and Twin Cities chambers, MacRAE\'s, industry lists. Free tiers only.', effort: 'About 30 minutes each', needs_ok: 'Yes, per account. Anything that costs money stops there.', status: 'open', status_on: null },
     { id: 9, sort_order: 9, title: 'LinkedIn company page: rewrite About and specialties with the words buyers use (packaging, stretch film, pallets, VMI, in-house delivery, WI and MN). Refresh llms.txt to match.', effort: '1 hour', needs_ok: 'Yes', status: 'open', status_on: null },
@@ -122,7 +122,7 @@
   ];
 
   var PLAN = [
-    { item_key: 'blog-approved', group_key: 'ready', sort_order: 1, when_label: 'Ready now', title: 'December blog approved to publish as-is', needs_ok: 'Rich OK\'d Dec 1', meta: 'Rich OK\'d Dec 1; not live yet', status: 'done', status_on: '2026-12-01' },
+    { item_key: 'blog-approved', group_key: 'ready', sort_order: 1, when_label: 'Ready now', title: 'December blog waits on Rich saying publish the blog', needs_ok: 'Needs Rich to say publish the blog', meta: 'The Dec 1 approval expired. Not approved and not published.', status: 'open', status_on: null },
     { item_key: 'live-video-scheduled', group_key: 'ready', sort_order: 2, when_label: 'Ready now', title: 'Live video announcement and reminder scheduled', needs_ok: '', meta: 'Mon Dec 7 and Thu Dec 10', status: 'done', status_on: null },
     { item_key: 'ga4-gsc-bing', group_key: 'ready', sort_order: 3, when_label: 'Ready now', title: 'Turn on GA4, Search Console and Bing Webmaster for drivensol.com', needs_ok: 'Needs Rich\'s OK', meta: 'Needs Rich\'s OK', status: 'open', status_on: null },
     { item_key: 'confirm-facts', group_key: 'ready', sort_order: 4, when_label: 'Ready now', title: 'Rich confirms street address, delivery area, legal name and social links (Section 10)', needs_ok: 'Rich to confirm', meta: 'Rich to confirm', status: 'open', status_on: null },
@@ -131,7 +131,7 @@
     { item_key: 'target-list', group_key: 'ready', sort_order: 7, when_label: 'Week 1', title: 'Target list started by driven-lead', needs_ok: '', meta: 'Week 1', status: 'open', status_on: null },
     { item_key: 'nurture-draft', group_key: 'ready', sort_order: 8, when_label: 'Week 2', title: 'New-lead nurture sequence drafted', needs_ok: '', meta: 'Week 2', status: 'open', status_on: null },
     { item_key: 'week-1', group_key: 'milestone', sort_order: 9, when_label: 'Week 1, Dec 7 to 13', title: 'Dec 7 L10: Rich OKs this plan and we count line walks for the first time. Set up GA4 and Search Console. Publish the December blog. Live video Thu Dec 10, 11:30 AM Central. driven-lead starts the target list. Draft the line walk offer page and CTA.', needs_ok: 'GA4 and Search Console setup, December blog publish, plan', meta: '', status: 'open', status_on: null },
-    { item_key: 'week-2', group_key: 'milestone', sort_order: 10, when_label: 'Week 2, Dec 14 to 20', title: 'FB and IG drop to 3 a week. First 25 target accounts named. Line walk page copy to Rich. Cut clips from the live. Draft the new-lead nurture sequence (4 emails). AI search: GA4, Search Console and Bing Webmaster, and Rich confirms the address and listing facts (Section 10).', needs_ok: 'Line walk page copy, nurture emails, analytics, listing facts', meta: '', status: 'open', status_on: null },
+    { item_key: 'week-2', group_key: 'milestone', sort_order: 10, when_label: 'Week 2, Dec 14 to 20', title: 'FB and IG post Monday through Friday, 5 a week. First 25 target accounts named. Line walk page copy to Rich. Cut clips from the live. Draft the new-lead nurture sequence (4 emails). AI search: GA4, Search Console and Bing Webmaster, and Rich confirms the address and listing facts (Section 10).', needs_ok: 'Line walk page copy, nurture emails, analytics, listing facts', meta: '', status: 'open', status_on: null },
     { item_key: 'weeks-3-4', group_key: 'milestone', sort_order: 11, when_label: 'Weeks 3 and 4, Dec 21 to Jan 3', title: 'Light holiday weeks. Draft January\'s batch, blog and carousel. Baseline numbers ready for the Jan 4 L10. AI search: December blog live, FAQ blocks drafted.', needs_ok: 'January batch, FAQ drafts', meta: '', status: 'open', status_on: null },
     { item_key: 'weeks-5-8', group_key: 'milestone', sort_order: 12, when_label: 'Weeks 5 to 8, Jan 4 to 31', title: 'Target list reaches about 100 (WI and MN). Rich\'s daily comments start. Line walk page and CTA live. New-lead nurture sequence live. First Driven Brief. January blog. Jan 4 L10: set the real weekly line walk target. AI search: GBP, Bing Places and Apple listing, FAQs live, schema.', needs_ok: 'Page go-live, first email sends, listings, FAQs, schema', meta: '', status: 'open', status_on: null },
     { item_key: 'weeks-9-12', group_key: 'milestone', sort_order: 13, when_label: 'Weeks 9 to 12, Feb 1 to 28', title: 'Feb theme: reliability and vendor consolidation. Dormant-prospect sequence starts, checked against driven-lead. GBP complete. First real case study only if Rich approves a real one. Feb 1 L10 review. AI search: LinkedIn About pass, free directory listings, review asks, first monthly AI check.', needs_ok: 'Dormant-prospect emails, directories, review asks', meta: '', status: 'open', status_on: null },
@@ -734,7 +734,7 @@
       '<label class="mkt-field"><span>Week of Monday</span><input type="date" name="week.week_of" value="' + esc(draft.week_of) + '"></label>' +
       rhythm +
       '<div class="mkt-savebar"><button type="button" class="btn-g" data-mkt-action="save-week">Save this week\'s rhythm</button></div></div>' +
-      '<p class="sec-sub">90-day plan, Dec 7 to Mar 7. Two items are already done in the plan: the December blog is approved, and the live video announcement is scheduled.</p>' +
+      '<p class="sec-sub">90-day plan, Dec 7 to Mar 7. The live video announcement is scheduled. The December blog is not approved and not published. It waits on Rich saying publish the blog.</p>' +
       group('ready', 'Checklist') + group('milestone', 'Dec 7 to Mar 7') + '</section>';
   }
 
