@@ -3,6 +3,7 @@
 <head>
 <script src="cc-lock.js"></script>
 <link rel="stylesheet" href="cc-gate.css">
+<link rel="stylesheet" href="cc-marketing.css">
 
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -348,6 +349,7 @@ body{background:var(--dk);color:var(--tx);font-family:'Barlow',sans-serif;font-s
   <div class="tab" id="tab-path" data-cc-section="path" onclick="showPanel('path',this)">🎯 Path</div>
   <div class="tab" id="tab-budget" data-cc-section="budget" onclick="showPanel('budget',this)">💵 Budget</div>
   <div class="tab" data-cc-section="sales" onclick="showPanel('Sales',this)">📋 Sales</div>
+  <div class="tab" id="tab-marketing" data-cc-section="marketing" onclick="openMarketing(event)">📣 Marketing</div>
   <div class="tab" data-cc-section="ops" onclick="showPanel('Ops',this)">⚙️ Ops</div>
   <div class="tab" data-cc-section="finance" onclick="showPanel('Finance',this)">💰 Finance</div>
   <div class="tab" id="tab-fin-desk" data-cc-section="finance_desk" onclick="openFinanceDesk(event)">🏦 Finance Desk</div>
@@ -390,6 +392,11 @@ body{background:var(--dk);color:var(--tx);font-family:'Barlow',sans-serif;font-s
       <div id="cc-mix-mount"><p class="cc-empty">Customer mix loads after sign-in.</p></div>
     </section>
     <div id="kpi-Sales"></div>
+  </div>
+  <div class="panel" id="panel-marketing" data-cc-section="marketing">
+    <div class="sec-title">📣 Marketing</div>
+    <div class="sec-sub">Q1 2027 rock, the weekly scorecard, and rank tracking. Numbers load from the private database after sign-in.</div>
+    <div id="mkt-mount"><p class="cc-empty">Marketing loads after sign-in.</p></div>
   </div>
   <div class="panel" id="panel-Ops" data-cc-section="ops"><div class="sec-title">⚙️ Ops</div><div class="sec-sub"></div><div id="kpi-Ops"></div></div>
   <div class="panel" id="panel-Finance" data-cc-section="finance"><div class="sec-title">💰 Finance</div><div class="sec-sub"></div><div id="kpi-Finance"></div></div>
@@ -483,6 +490,7 @@ body{background:var(--dk);color:var(--tx);font-family:'Barlow',sans-serif;font-s
 <script src="cc-mix.js"></script>
 <script>window.CC_GATE_MANUAL = true;</script>
 <script src="cc-gate.js"></script>
+<script src="cc-marketing.js"></script>
 <script>
 // ══════════════════════════════════════════════════════════
 // SUPABASE
@@ -706,6 +714,7 @@ function renderLinks(){
   let html = cfg.links.map(l=>`<a class="link-chip" href="${l.url}" target="_blank" rel="noopener">${l.label} ↗</a>`).join('');
   if (co==='driven') html += `<a class="link-chip" href="#driven-finance" onclick="openFinanceDesk(event)">Finance Desk</a>`;
   if (co==='driven' && sectionAllowed('margins')) html += `<a class="link-chip" href="#margins" onclick="openMargins(event)">Margins</a>`;
+  if (co==='driven' && sectionAllowed('marketing')) html += `<a class="link-chip" href="#marketing" onclick="openMarketing(event)">Marketing</a>`;
   document.getElementById('links-bar').innerHTML = html;
 }
 
@@ -713,9 +722,11 @@ function syncFinanceNav(){
   const show = co==='driven';
   const tab = document.getElementById('tab-fin-desk');
   const margins = document.getElementById('tab-margins');
+  const marketing = document.getElementById('tab-marketing');
   if (tab) tab.style.display = show ? '' : 'none';
   if (margins) margins.style.display = show ? '' : 'none';
-  if (!show && (currentTab==='findesk' || currentTab==='margins')){
+  if (marketing) marketing.hidden = !show || !sectionAllowed('marketing');
+  if (!show && (currentTab==='findesk' || currentTab==='margins' || currentTab==='marketing')){
     const dash = document.querySelector('#main-tabs .tab');
     showPanel('dashboard', dash);
   }
@@ -735,6 +746,14 @@ function openMargins(ev){
   if (co!=='driven') switchCompany('driven');
   const tab = document.getElementById('tab-margins');
   showPanel('margins', tab);
+}
+
+function openMarketing(ev){
+  if (ev) ev.preventDefault();
+  if (!sectionAllowed('marketing')) return;
+  if (co!=='driven') switchCompany('driven');
+  const tab = document.getElementById('tab-marketing');
+  showPanel('marketing', tab);
 }
 
 // ══════════════════════════════════════════════════════════
@@ -778,6 +797,13 @@ function showPanel(id, el){
     if (window.marginsLoad) window.marginsLoad();
     return;
   }
+  if (id === 'marketing') {
+    if (window.finDeskPause) window.finDeskPause();
+    if (window.marginsPause) window.marginsPause();
+    if (location.hash !== '#marketing') location.hash = 'marketing';
+    if (window.CCMarketing) window.CCMarketing.open(db);
+    return;
+  }
   if (window.finDeskPause) window.finDeskPause();
   if (window.marginsPause) window.marginsPause();
   if (id === 'path') {
@@ -785,7 +811,7 @@ function showPanel(id, el){
     if (h !== '#path' && !h.startsWith('#path-') && !h.startsWith('#seat-')) history.replaceState(null, '', '#path');
   } else if (id === 'budget') {
     if (location.hash !== '#budget') history.replaceState(null, '', '#budget');
-  } else if (location.hash.startsWith('#path') || location.hash.startsWith('#seat-') || location.hash === '#driven-finance' || location.hash === '#budget' || location.hash === '#margins') {
+  } else if (location.hash.startsWith('#path') || location.hash.startsWith('#seat-') || location.hash === '#driven-finance' || location.hash === '#budget' || location.hash === '#margins' || location.hash === '#marketing') {
     history.replaceState(null, '', location.pathname + location.search);
   }
 }
@@ -1256,6 +1282,10 @@ async function loadInactiveBudgetCache(){
 // INIT
 // ══════════════════════════════════════════════════════════
 function openPathFromHash(){
+  if (location.hash === '#marketing' && sectionAllowed('marketing')) {
+    openMarketing();
+    return;
+  }
   if (location.hash === '#budget' && sectionAllowed('budget')) {
     showPanel('budget', document.getElementById('tab-budget'));
     return;
@@ -1287,6 +1317,9 @@ function applySectionVisibility(){
     el.hidden = !ok;
   });
   syncPathTab();
+  if (currentTab === 'marketing' && !sectionAllowed('marketing')) {
+    showPanel('dashboard', document.querySelector('#main-tabs .tab'));
+  }
 }
 
 function applyKpiTargets(payload){
@@ -1423,6 +1456,7 @@ document.addEventListener('cc-locked', function(){
   if (stats) stats.innerHTML = '';
   if (window.finDeskPause) window.finDeskPause();
   if (window.CCMargins) window.CCMargins.destroy();
+  if (window.CCMarketing) window.CCMarketing.close();
   const marginsHost = document.getElementById('margins-mount');
   if (marginsHost) marginsHost.innerHTML = '';
   const marginsStatus = document.getElementById('margins-status');
@@ -1449,6 +1483,7 @@ function startCommandCenter(detail){
   loadPrivateContent().then(function(){ loadData(); });
   if (location.hash === '#margins' && sectionAllowed('margins')) openMargins();
   else if (location.hash === '#driven-finance' && sectionAllowed('finance_desk')) openFinanceDesk();
+  else if (location.hash === '#marketing' && sectionAllowed('marketing')) openMarketing();
 }
 
 CCGate.attach(db, { onReady: startCommandCenter });

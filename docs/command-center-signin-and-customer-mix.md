@@ -27,3 +27,9 @@ Open **Sales**. Customer mix sits above the weekly KPI table.
 - A concentration warning appears when the largest customer is over 25% of trailing-12-month sales, or the top 5 are over 60%.
 
 No customer names or sales dollars are written into this repository. After the migration is approved, the page reads them for the signed-in list only.
+
+## Marketing
+
+Open **Marketing** on Driven. The tab is the Q1 2027 rock (26 marketing-sourced free line walks by March 31, 2027), the weekly scorecard, AI visibility, keyword ranks, the 10 AI-search fixes, and the Dec 7 to Mar 7 plan.
+
+The marketing tables are in `supabase/migrations/20261215180000_marketing_scorecard.sql`. Signed-in people on the Command Center list can read and update them while the marketing section is on the list. Rich can switch that section to owner-only from **Who can see a section**. Weekly website sessions are typed in. The GA4 property is 570057647 and the measurement ID is G-SMBRYWWZH9. There is no server-side GA4 read in this repo.

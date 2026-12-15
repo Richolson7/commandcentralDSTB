@@ -1,0 +1,152 @@
+import assert from 'node:assert/strict';
+import { createRequire } from 'node:module';
+import { readFile } from 'node:fs/promises';
+import { fileURLToPath } from 'node:url';
+
+const require = createRequire(import.meta.url);
+const CCMarketing = require('../cc-marketing.js');
+const MktMemory = require('./mkt-memory.js');
+
+assert.equal(CCMarketing.mondayOf('2026-12-15'), '2026-12-14');
+assert.equal(CCMarketing.mondayOf('2027-01-04'), '2027-01-04');
+assert.equal(CCMarketing.onTrackAsOf('2026-12-15'), 0);
+assert.equal(CCMarketing.onTrackAsOf('2027-01-01'), 0);
+assert.equal(CCMarketing.onTrackAsOf('2027-01-31'), 8);
+assert.equal(CCMarketing.onTrackAsOf('2027-02-28'), 17);
+assert.equal(CCMarketing.onTrackAsOf('2027-03-31'), 26);
+assert.equal(CCMarketing.onTrackAsOf('2027-01-16'), 4);
+assert.equal(CCMarketing.onTrackAsOf('2027-02-14'), 12.5);
+
+const before = CCMarketing.rockProgress([
+  { week_of: '2026-12-14', walks_linkedin: 5 },
+  { week_of: '2027-01-04', walks_linkedin: 2, walks_email: 1 },
+  { week_of: '2027-04-05', walks_linkedin: 9 }
+], '2026-12-15');
+assert.equal(before.actual, 3);
+assert.equal(before.goal, 26);
+assert.equal(before.onTrack, 0);
+assert.equal(before.status, 'before');
+
+const empty = CCMarketing.rockProgress([], '2026-12-15');
+assert.equal(empty.actual, 0);
+assert.equal(empty.status, 'before');
+
+const behind = CCMarketing.rockProgress([], '2027-01-31');
+assert.equal(behind.onTrack, 8);
+assert.equal(behind.status, 'behind');
+
+const score = CCMarketing.aiScore(CCMarketing.baselineAiRows(), 'web_search');
+assert.equal(score.yes, 3);
+assert.equal(score.of, 10);
+assert.equal(score.checkedOn, '2026-12-14');
+assert.equal(CCMarketing.aiScore([], 'chatgpt'), null);
+assert.equal(CCMarketing.QUESTIONS.filter(function (q) { return q.baseline; }).length, 3);
+assert.equal(CCMarketing.FIXES.length, 10);
+assert.equal(CCMarketing.PLAN.filter(function (item) { return item.status === 'done'; }).length, 1);
+assert.equal(CCMarketing.PLAN.filter(function (item) { return item.item_key === 'blog-approved'; })[0].status, 'open');
+assert.equal(CCMarketing.CHANNELS.length, 9);
+assert.deepEqual(CCMarketing.CHANNELS.map(function (row) { return row.call; }), [
+  'KEEP',
+  'KEEP',
+  'KEEP, fix first',
+  'KEEP, 1 a week',
+  '5 a week',
+  'TEST',
+  'PAUSE',
+  'MONTHLY',
+  'PAUSE'
+]);
+assert.deepEqual(CCMarketing.POST_FIELDS.map(function (field) { return field.planned; }), [3, 2, 5, 1, 1]);
+
+const badDay = CCMarketing.cleanWeek({ week_of: '2026-12-13', walks_linkedin: 1 });
+assert.match(badDay.error, /Monday/);
+const badCount = CCMarketing.cleanWeek({ week_of: '2026-12-14', walks_linkedin: -1 });
+assert.match(badCount.error, /whole number/);
+const cleaned = CCMarketing.cleanWeek({ week_of: '2026-12-14', walks_linkedin: '2', walks_website: '', notes: '  ' });
+assert.equal(cleaned.error, undefined);
+assert.equal(cleaned.row.walks_linkedin, 2);
+assert.equal(cleaned.row.walks_website, null);
+assert.equal(cleaned.row.notes, null);
+assert.equal(cleaned.row.rhythm_monday, false);
+
+const state = CCMarketing.initialState('2026-12-15');
+const rockHtml = CCMarketing.viewHtml(state);
+assert.match(rockHtml, /0 of 26/);
+assert.match(rockHtml, /\$1\.8M/);
+assert.match(rockHtml, /at least 8 by January 31/);
+assert.match(rockHtml, /at least 17 by February 28/);
+assert.match(rockHtml, /3<span[^>]*>\/10/);
+state.view = 'rank';
+const rankHtml = CCMarketing.viewHtml(state);
+assert.match(rankHtml, /3 \/ 10/);
+assert.match(rankHtml, /AI answers were not tested yet/);
+assert.match(rankHtml, /Not tested/);
+assert.equal((rankHtml.match(/data-mkt-fix=/g) || []).length, 10);
+state.view = 'week';
+const weekHtml = CCMarketing.viewHtml(state);
+assert.match(weekHtml, /570057647/);
+assert.match(weekHtml, /G-SMBRYWWZH9/);
+assert.match(weekHtml, /10 in Nov 2 to Dec 1/);
+assert.match(weekHtml, /Planned 5/);
+assert.match(weekHtml, /Monday through Friday, next to LinkedIn/);
+assert.match(weekHtml, /does not count toward the 26/);
+state.view = 'channels';
+const channelHtml = CCMarketing.viewHtml(state);
+assert.match(channelHtml, /5 a week/);
+assert.equal(channelHtml.includes('CUT to 3 a week'), false);
+assert.match(channelHtml, /Held until after \$2M/);
+state.view = 'plan';
+const planHtml = CCMarketing.viewHtml(state);
+assert.match(planHtml, /waits on Rich saying publish the blog/);
+assert.match(planHtml, /Not approved and not published/);
+assert.equal(planHtml.includes('Batch approved'), false);
+assert.match(planHtml, /Draft and approve next week's batch for Monday through Friday/);
+assert.match(planHtml, /Dec 7 to Mar 7/);
+assert.match(planHtml, /value="done" selected/);
+
+const banned = /commission|salary|paycheck|hourly wage|staffing plan/i;
+assert.equal(banned.test(rockHtml + rankHtml + weekHtml + channelHtml + planHtml), false);
+
+const db = MktMemory.create({
+  ai: CCMarketing.baselineAiRows(),
+  keywords: CCMarketing.QUESTIONS.map(function (q, index) {
+    return { id: index + 1, phrase: q.text, sort_order: index + 1, active: true };
+  }),
+  fixes: CCMarketing.FIXES,
+  plan: CCMarketing.PLAN
+});
+
+const draft = CCMarketing.emptyWeek('2026-12-14');
+draft.walks_linkedin = 2;
+draft.form_fills = 1;
+draft.website_sessions = 40;
+const saved = await CCMarketing.saveWeek(db, draft);
+assert.equal(saved.error, undefined);
+assert.equal(saved.row.walks_linkedin, 2);
+const loaded = await CCMarketing.load(db);
+assert.equal(loaded.error, '');
+assert.equal(loaded.weeks.length, 1);
+assert.equal(loaded.weeks[0].walks_linkedin, 2);
+assert.equal(loaded.weeks[0].website_sessions, 40);
+assert.equal(loaded.ai.filter(function (row) { return row.showed_up === true; }).length, 3);
+assert.equal(CCMarketing.rockProgress(loaded.weeks, '2026-12-15').actual, 0);
+
+draft.walks_linkedin = 4;
+const again = await CCMarketing.saveWeek(db, draft);
+assert.equal(again.row.walks_linkedin, 4);
+const reloaded = await CCMarketing.load(db);
+assert.equal(reloaded.weeks.length, 1);
+assert.equal(reloaded.weeks[0].walks_linkedin, 4);
+assert.equal(reloaded.weeks[0].form_fills, 1);
+
+const q1 = CCMarketing.emptyWeek('2027-01-04');
+q1.walks_website = 3;
+await CCMarketing.saveWeek(db, q1);
+const q1Load = await CCMarketing.load(db);
+assert.equal(CCMarketing.rockProgress(q1Load.weeks, '2027-01-16').actual, 3);
+assert.equal(CCMarketing.rockProgress(q1Load.weeks, '2027-01-16').status, 'behind');
+
+const file = await readFile(fileURLToPath(new URL('../cc-marketing.js', import.meta.url)), 'utf8');
+assert.equal(/service_role|secret key/i.test(file), false);
+assert.equal(file.includes('570057647'), true);
+assert.equal(file.includes('G-SMBRYWWZH9'), true);
