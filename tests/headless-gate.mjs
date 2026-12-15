@@ -83,7 +83,7 @@ assert.match(anonymous.gateText, /Sign in/);
 assert.equal(anonymous.appWidth, 0);
 assert.equal(anonymous.appHeight, 0);
 assert.equal(anonymous.mix, null);
-assert.equal(calls.some(url => /dashboard_data|cc_customer_mix|cc_content|cc_allowlist|fin_portal_read/.test(url)), false);
+assert.equal(calls.some(url => /dashboard_data|cc_customer_mix|cc_content|cc_allowlist|fin_portal_read|mkt_weekly_scorecard|mkt_ai_visibility|mkt_keyword|mkt_fix_checklist|mkt_plan_checklist/.test(url)), false);
 
 const rejected = await page.evaluate(() => {
   const decision = CCAccess.decideAccess({ user: { email: 'outsider@example.com' } }, null);
