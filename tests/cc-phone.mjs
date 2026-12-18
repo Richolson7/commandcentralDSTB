@@ -60,10 +60,22 @@ async function layout(page) {
   return page.evaluate(() => {
     const vw = document.documentElement.clientWidth;
     const wide = [];
+    function insideScroller(el, rect) {
+      let node = el.parentElement;
+      while (node && node !== document.body) {
+        const ox = getComputedStyle(node).overflowX;
+        if (ox === 'auto' || ox === 'scroll' || ox === 'hidden' || ox === 'clip') {
+          const box = node.getBoundingClientRect();
+          if (box.width > 0 && box.left >= -1 && box.right <= vw + 1 && (rect.right > box.right + 1 || rect.left < box.left - 1)) return true;
+        }
+        node = node.parentElement;
+      }
+      return false;
+    }
     document.querySelectorAll('body *').forEach(el => {
       const rect = el.getBoundingClientRect();
       if (rect.width < 2 || rect.height < 2) return;
-      if (rect.right > vw + 1 || rect.left < -1) {
+      if ((rect.right > vw + 1 || rect.left < -1) && !insideScroller(el, rect)) {
         const name = (el.id ? '#' + el.id + ' ' : '') + (el.className && el.className.baseVal === undefined ? String(el.className) : el.tagName);
         wide.push(name.slice(0, 80) + ' ' + Math.round(rect.left) + '..' + Math.round(rect.right));
       }
@@ -177,7 +189,7 @@ await page.evaluate(() => {
   labelWideTables(document.getElementById('cc-mix-mount'));
 });
 
-const panels = ['dashboard', 'path', 'budget', 'Sales', 'Ops', 'Finance', 'findesk', 'pnl', 'proj', 'charts', 'tasks', 'history'];
+const panels = ['dashboard', 'path', 'budget', 'Sales', 'marketing', 'Ops', 'Finance', 'findesk', 'margins', 'pnl', 'proj', 'charts', 'tasks', 'history'];
 for (const id of panels) {
   await page.evaluate(panel => {
     const tab = document.querySelector('#main-tabs .tab[data-panel="' + panel + '"]');
@@ -225,7 +237,7 @@ assert.equal(phoneUi.deskKpi, 'none');
 
 for (const width of [375, 430]) {
   await page.setViewportSize({ width, height: 844 });
-  for (const id of ['dashboard', 'Sales', 'findesk', 'history', 'budget']) {
+  for (const id of ['dashboard', 'Sales', 'marketing', 'findesk', 'history', 'budget']) {
     await page.evaluate(panel => {
       const tab = document.querySelector('#main-tabs .tab[data-panel="' + panel + '"]');
       if (panel === 'findesk') openFinanceDesk();

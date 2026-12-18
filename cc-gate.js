@@ -89,7 +89,7 @@
     openEmail = '';
     document.documentElement.classList.remove('cc-open');
     document.documentElement.classList.add('cc-locked');
-    ['cc-mix-mount', 'path-mount', 'budget-mount', 'pay-mount', 'people-mount'].forEach(function (id) {
+    ['cc-mix-mount', 'path-mount', 'budget-mount', 'pay-mount', 'people-mount', 'margins-mount'].forEach(function (id) {
       var el = $(id);
       if (el) el.innerHTML = '';
     });

@@ -1,0 +1,63 @@
+.mkt-summary{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:0 0 14px}
+.mkt-summary .sum-num{font-size:2rem}
+.mkt-sub{display:flex;gap:2px;overflow-x:auto;margin:0 0 14px;background:#030505;border-bottom:2px solid var(--br)}
+.mkt-sub .fin-tab{min-height:44px}
+.mkt-card{background:var(--s2);border:1px solid var(--br);border-radius:4px;padding:14px;margin:0 0 12px;position:relative;overflow:hidden}
+.mkt-card::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:var(--g)}
+.mkt-h{font-family:'Barlow Condensed',sans-serif;font-size:15px;font-weight:700;letter-spacing:.6px;text-transform:uppercase;color:var(--tx);margin:14px 0 8px}
+.mkt-card .mkt-h:first-child,.mkt-ai-row .mkt-h{margin-top:0}
+.mkt-fields{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.mkt-field{display:flex;flex-direction:column;gap:4px;margin-bottom:8px}
+.mkt-field span{font-family:'Barlow Condensed',sans-serif;font-size:12px;font-weight:700;letter-spacing:.5px;text-transform:uppercase;color:var(--td)}
+.mkt-field input,.mkt-field select,.mkt-field textarea{width:100%;background:var(--s);border:1px solid var(--br);border-radius:4px;color:var(--tx);font-size:16px;padding:10px 12px;min-height:44px;font-family:'DM Mono',monospace}
+.mkt-field textarea{min-height:88px;font-family:'Barlow',sans-serif}
+.mkt-field input:focus,.mkt-field select:focus,.mkt-field textarea:focus{outline:none;border-color:var(--g)}
+.mkt-hint{font-size:12px;color:var(--td);line-height:1.45}
+.mkt-check{display:flex;gap:10px;align-items:flex-start;padding:12px 0;border-bottom:1px solid rgba(255,255,255,.06);font-size:14px;line-height:1.45;color:var(--tx)}
+.mkt-check input{width:22px;height:22px;margin-top:2px;accent-color:#39FF14;flex:0 0 auto}
+.mkt-savebar{display:flex;gap:8px;align-items:center;padding:12px 0 6px}
+.mkt-savebar.is-sticky{position:sticky;bottom:0;background:linear-gradient(180deg,rgba(6,8,8,0),#060808 30%);z-index:4}
+.mkt-banner{border-radius:4px;padding:10px 12px;margin:0 0 12px;font-size:13px;line-height:1.45}
+.mkt-banner{background:var(--abg);border:1px solid var(--abr);color:var(--amb)}
+.mkt-banner.bad{background:var(--rbg);border-color:var(--rbr);color:#ffb4ac}
+.mkt-banner.ok{background:var(--gbg);border-color:var(--gd);color:var(--g)}
+.mkt-track{position:relative;height:14px;background:var(--s3);border-radius:99px;margin:8px 0 12px}
+.mkt-fill{position:absolute;left:0;top:0;bottom:0;background:var(--g);border-radius:99px}
+.mkt-mark{position:absolute;top:-4px;width:2px;height:22px;background:var(--amb)}
+.mkt-chart svg{width:100%;height:auto;display:block}
+.mkt-gates{display:flex;flex-wrap:wrap;gap:8px}
+.mkt-gates span{font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:12px;letter-spacing:.4px;text-transform:uppercase;color:var(--td);border:1px solid var(--br);border-radius:99px;padding:6px 10px}
+.mkt-bars{display:flex;flex-direction:column;gap:6px;margin:0 0 12px}
+.mkt-bar{display:grid;grid-template-columns:92px 1fr 28px;gap:8px;align-items:center;font-size:12px;color:var(--td)}
+.mkt-bar i{display:block;height:10px;background:var(--g);border-radius:99px}
+.mkt-bar b{color:var(--tx);font-family:'DM Mono',monospace;font-weight:500}
+.mkt-ai-row{background:var(--s);border:1px solid var(--br);border-radius:4px;padding:12px;margin:0 0 8px}
+.mkt-plats{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+.mkt-call{font-family:'Barlow Condensed',sans-serif;font-weight:700;letter-spacing:.4px;white-space:nowrap}
+.mkt-call.keep{color:var(--g)}
+.mkt-call.cut{color:var(--amb)}
+.mkt-call.pause{color:#ff8d84}
+.mkt-call.test{color:var(--td)}
+.mkt-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.mkt-table-wrap{max-width:100%}
+#panel-marketing .path-table{min-width:640px}
+@media (max-width:720px){
+  .content{padding:14px 12px 96px}
+  .header,.sync-bar,.links-bar{padding-left:12px;padding-right:12px}
+  .tabs{padding:0 8px}
+  .h-title{font-size:1.7rem}
+  .mkt-summary{grid-template-columns:1fr 1fr}
+  .mkt-fields,.mkt-plats{grid-template-columns:1fr}
+  .mkt-savebar .btn-g{flex:1;min-height:48px;font-size:16px}
+  #panel-marketing .path-table{min-width:520px}
+}
+@media (max-width:420px){
+  .mkt-plats{grid-template-columns:1fr}
+}
+@media (max-width:480px){
+  .mkt-sub{flex-wrap:wrap;overflow:visible}
+  #panel-marketing .path-table{min-width:0}
+  .mkt-call{white-space:normal}
+  .mkt-check{align-items:center;min-height:44px}
+  .mkt-check input{width:44px;height:44px}
+}
