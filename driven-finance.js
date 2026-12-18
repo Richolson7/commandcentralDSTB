@@ -310,6 +310,88 @@
       tile(f.past, 'AP past 45 days')
     );
   }
+  function loanList(payloads) {
+    const keys = ['sba_loans', 'sba', 'loans', 'loan_tracker'];
+    for (let i = 0; i < payloads.length; i++) {
+      const p = payloads[i] || {};
+      for (let k = 0; k < keys.length; k++) {
+        const value = p[keys[k]];
+        if (Array.isArray(value) && value.length) return value;
+        if (value && typeof value === 'object' && !Array.isArray(value)) {
+          if (Array.isArray(value.loans) && value.loans.length) return value.loans;
+          if (value.balance != null || value.lender || value.name) return [value];
+        }
+      }
+    }
+    return [];
+  }
+  function loanField(row, names) {
+    for (let i = 0; i < names.length; i++) {
+      const value = row[names[i]];
+      if (value != null && value !== '') return value;
+    }
+    return null;
+  }
+  function asMoney(value) {
+    if (typeof value === 'number' && Number.isFinite(value)) return value;
+    if (value != null && value !== '' && Number.isFinite(Number(value))) return Number(value);
+    return null;
+  }
+  function upcomingBills(f) {
+    const bags = [f.pb, f.pd, f.pc];
+    for (let i = 0; i < bags.length; i++) {
+      const p = bags[i] || {};
+      if (Array.isArray(p.future_dated_bills_next_14d) && p.future_dated_bills_next_14d.length) return p.future_dated_bills_next_14d;
+      if (Array.isArray(p.obligations) && p.obligations.length) return p.obligations;
+    }
+    return f.future || [];
+  }
+  function obligationsTotal(f) {
+    if (f.futureSum != null) return f.futureSum;
+    const bills = upcomingBills(f);
+    if (bills.length) {
+      return bills.reduce(function (acc, bill) {
+        return acc + cents(bill.open_balance || bill.amount || 0);
+      }, 0) / 100;
+    }
+    const keys = ['due_next_14d', 'obligations_next_14d', 'upcoming_obligations'];
+    const fromDecision = num(f.pd, keys);
+    if (fromDecision != null) return fromDecision;
+    return num(f.pb, keys);
+  }
+  function phoneGlance(f) {
+    if (!f.cash && !f.dec) {
+      return '<div class="fin-note">Cash, AR, AP, obligations, and the SBA loan tracker show here after a snapshot is on file. No stand-in balance is shown.</div>';
+    }
+    const loans = loanList([f.pc, f.pd, f.pb, f.pr]);
+    const loanHtml = loans.length ? list(loans.map(function (row) {
+      const name = loanField(row, ['name', 'lender', 'vendor', 'label']) || 'SBA loan';
+      const amount = asMoney(loanField(row, ['balance', 'remaining', 'principal', 'amount', 'open_balance']));
+      const bits = [];
+      const due = loanField(row, ['next_due', 'due_date', 'payment_date']);
+      const pay = loanField(row, ['payment', 'monthly_payment']);
+      const status = loanField(row, ['status']);
+      if (due) bits.push('Next due ' + due);
+      if (pay != null) bits.push('Payment ' + (asMoney(pay) == null ? String(pay) : money(asMoney(pay))));
+      if (status) bits.push(String(status));
+      return vendorCard(name, amount == null ? 'Pending' : amount, '', bits.length ? '<div class="fin-item-meta">' + esc(bits.join(' · ')) + '</div>' : '');
+    }).join('')) : vendorCard('SBA loan tracker', 'Not on file', 'mute', '<div class="fin-item-meta">No SBA loan rows are on this snapshot.</div>');
+    const upcoming = upcomingBills(f).slice(0, 4).map(function (bill) {
+      return vendorCard(bill.vendor || 'Obligation', Number(bill.open_balance), '', '<div class="fin-item-meta">Bill date ' + esc(fmtDay(bill.bill_date)) + '</div>');
+    }).join('');
+    return '<div class="fin-glance-kicker">At a glance</div>' +
+      tiles(
+        tile(f.book, 'Cash') +
+        tile(f.ar, 'AR') +
+        tile(f.ap, 'AP') +
+        tile(obligationsTotal(f), 'Obligations')
+      ) +
+      '<div class="sec-sub">Obligations are bills dated in the next 14 days.' +
+      (obligationsTotal(f) == null ? ' Pending means this snapshot does not include that total.' : '') +
+      '</div>' +
+      (upcoming ? section('Upcoming obligations', list(upcoming)) : '') +
+      section('SBA loan tracker', loanHtml);
+  }
   function accountList(f) {
     const accounts = (f.pc.qbo_accounts || []).slice();
     let html = '';
@@ -623,6 +705,8 @@
     const panel = document.getElementById('panel-findesk');
     if (focused && panel && panel.contains(focused) && focused.matches('input,textarea,select')) return;
     drawing = true;
+    const glance = document.getElementById('fin-phone-glance');
+    if (glance) glance.innerHTML = phoneGlance(pack());
     const views = {
       overview: renderOverview,
       cash: renderCash,

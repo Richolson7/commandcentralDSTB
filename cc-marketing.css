@@ -39,6 +39,7 @@
 .mkt-call.pause{color:#ff8d84}
 .mkt-call.test{color:var(--td)}
 .mkt-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.mkt-table-wrap{max-width:100%}
 #panel-marketing .path-table{min-width:640px}
 @media (max-width:720px){
   .content{padding:14px 12px 96px}
@@ -52,4 +53,11 @@
 }
 @media (max-width:420px){
   .mkt-plats{grid-template-columns:1fr}
+}
+@media (max-width:480px){
+  .mkt-sub{flex-wrap:wrap;overflow:visible}
+  #panel-marketing .path-table{min-width:0}
+  .mkt-call{white-space:normal}
+  .mkt-check{align-items:center;min-height:44px}
+  .mkt-check input{width:44px;height:44px}
 }

@@ -32,3 +32,10 @@
 .cc-doc{max-width:760px;padding:22px 28px 48px;line-height:1.5}
 .cc-doc h1{font-size:1.4rem;margin-bottom:8px}
 @media (max-width:800px){.cc-mix{grid-template-columns:1fr}}
+@media (max-width:480px){
+  #cc-gate{padding:max(16px, env(safe-area-inset-top)) 16px max(16px, env(safe-area-inset-bottom))}
+  .cc-gate-card{padding:22px 16px}
+  .cc-gate-card input,.cc-gate-card button{min-height:44px;font-size:16px}
+  .cc-gate-link{min-height:44px}
+  .cc-help summary{min-height:44px;display:flex;align-items:center}
+}

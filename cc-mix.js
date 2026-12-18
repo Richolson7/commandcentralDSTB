@@ -58,18 +58,18 @@
     var body = rows.map(function (row) {
       var due = row.daysPastDue > 0 ? String(row.daysPastDue) : '—';
       return '<tr data-mix-row data-tag="' + esc(row.tag) + '">' +
-        '<td>' + row.rank + '</td>' +
-        '<td>' + esc(row.customer) + '</td>' +
-        '<td class="num">' + money(row.ttm) + '</td>' +
-        '<td class="num">' + pct(row.pct) + '</td>' +
-        '<td class="num">' + pct(row.cumulative) + '</td>' +
-        '<td>' + esc(row.lastOrder || '—') + '</td>' +
-        '<td class="num">' + money(row.openAr) + '</td>' +
-        '<td class="num">' + due + '</td>' +
-        '<td><span class="cc-tag ' + esc(row.tag.toLowerCase()) + '">' + esc(row.tag) + '</span></td>' +
+        '<td data-label="#">' + row.rank + '</td>' +
+        '<td data-label="Customer">' + esc(row.customer) + '</td>' +
+        '<td class="num" data-label="TTM sales">' + money(row.ttm) + '</td>' +
+        '<td class="num" data-label="% of total">' + pct(row.pct) + '</td>' +
+        '<td class="num" data-label="Cumulative %">' + pct(row.cumulative) + '</td>' +
+        '<td data-label="Last order">' + esc(row.lastOrder || '—') + '</td>' +
+        '<td class="num" data-label="Open AR">' + money(row.openAr) + '</td>' +
+        '<td class="num" data-label="Days past due">' + due + '</td>' +
+        '<td data-label="Where to spend time"><span class="cc-tag ' + esc(row.tag.toLowerCase()) + '">' + esc(row.tag) + '</span></td>' +
         '</tr>';
     }).join('');
-    return '<div class="path-table-wrap"><table class="path-table"><thead><tr>' +
+    return '<div class="path-table-wrap"><table class="path-table stack-on-phone"><thead><tr>' +
       '<th>#</th><th>Customer</th><th>TTM sales</th><th>% of total</th><th>Cumulative %</th><th>Last order</th><th>Open AR</th><th>Days past due</th><th>Where to spend time</th>' +
       '</tr></thead><tbody>' + body + '</tbody></table></div>';
   }

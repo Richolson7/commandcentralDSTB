@@ -592,23 +592,24 @@
     var rows = model.weeks.slice().sort(function (a, b) {
       return String(b.week_of).localeCompare(String(a.week_of));
     });
-    var history = rows.length ? '<div class="mkt-table-wrap"><table class="path-table"><thead><tr><th>Week</th><th>Line walks</th><th>Form fills</th><th>Sessions</th><th>Posts</th></tr></thead><tbody>' +
+    var history = rows.length ? '<div class="mkt-table-wrap"><table class="path-table stack-on-phone"><thead><tr><th>Week</th><th>Line walks</th><th>Form fills</th><th>Sessions</th><th>Posts</th></tr></thead><tbody>' +
       rows.map(function (row) {
         var postsShipped = POST_FIELDS.reduce(function (sum, field) {
           var n = numOrNull(row[field.key]);
           return sum + (n == null || isNaN(n) ? 0 : n);
         }, 0);
-        return '<tr><td>' + esc(prettyDate(row.week_of)) + '</td><td class="num">' + esc(walkTotal(row)) + '</td><td class="num">' + esc(row.form_fills == null ? '—' : row.form_fills) + '</td><td class="num">' + esc(row.website_sessions == null ? '—' : row.website_sessions) + '</td><td class="num">' + esc(postsShipped) + '</td></tr>';
+        return '<tr><td data-label="Week">' + esc(prettyDate(row.week_of)) + '</td><td class="num" data-label="Line walks">' + esc(walkTotal(row)) + '</td><td class="num" data-label="Form fills">' + esc(row.form_fills == null ? '—' : row.form_fills) + '</td><td class="num" data-label="Sessions">' + esc(row.website_sessions == null ? '—' : row.website_sessions) + '</td><td class="num" data-label="Posts">' + esc(postsShipped) + '</td></tr>';
       }).join('') + '</tbody></table></div>' : '<p class="cc-empty">No weeks saved yet. The rock stays at 0 of 26 until a Q1 week is entered.</p>';
     var bars = rows.slice().reverse().map(function (row) {
       var n = walkTotal(row);
       var width = Math.max(4, Math.min(100, n * 12));
       return '<div class="mkt-bar"><span>' + esc(prettyDate(row.week_of).replace(', 2026', '').replace(', 2027', '')) + '</span><i style="width:' + width + '%"></i><b>' + esc(n) + '</b></div>';
     }).join('');
-    var ref = '<table class="path-table"><thead><tr><th>Metric</th><th>Cadence</th><th>Baseline</th><th>Floor / target</th></tr></thead><tbody>' +
+    var refHeads = ['Metric', 'Cadence', 'Baseline', 'Floor / target'];
+    var ref = '<div class="mkt-table-wrap"><table class="path-table stack-on-phone"><thead><tr>' + refHeads.map(function (head) { return '<th>' + head + '</th>'; }).join('') + '</tr></thead><tbody>' +
       SCORE_REFERENCE.map(function (cols) {
-        return '<tr>' + cols.map(function (col) { return '<td>' + esc(col) + '</td>'; }).join('') + '</tr>';
-      }).join('') + '</tbody></table>';
+        return '<tr>' + cols.map(function (col, i) { return '<td data-label="' + esc(refHeads[i]) + '">' + esc(col) + '</td>'; }).join('') + '</tr>';
+      }).join('') + '</tbody></table></div>';
     return '<section data-mkt-view-panel="week"><div class="mkt-card" data-mkt-week>' +
       '<label class="mkt-field"><span>Week of Monday</span><input type="date" name="week.week_of" value="' + esc(draft.week_of) + '"></label>' +
       (before ? '<p class="mkt-hint">This week is before Q1. It saves in the history and does not count toward the 26.</p>' : '') +
@@ -741,10 +742,10 @@
   function renderChannels() {
     var rows = CHANNELS.map(function (row) {
       var kind = row.call.indexOf('PAUSE') === 0 ? 'pause' : row.call.indexOf('CUT') === 0 ? 'cut' : row.call.indexOf('TEST') === 0 ? 'test' : 'keep';
-      return '<tr><td class="num">' + esc(row.n) + '</td><td>' + esc(row.name) + '</td><td class="mkt-call ' + kind + '">' + esc(row.call) + '</td><td>' + esc(row.change) + '</td></tr>';
+      return '<tr><td class="num" data-label="#">' + esc(row.n) + '</td><td data-label="Channel">' + esc(row.name) + '</td><td class="mkt-call ' + kind + '" data-label="Call">' + esc(row.call) + '</td><td data-label="What changes">' + esc(row.change) + '</td></tr>';
     }).join('');
     return '<section data-mkt-view-panel="channels"><p class="sec-sub">Read only. Ranked keep, cut, and pause calls from the plan. Paid ads stay paused. No spend is tracked here.</p>' +
-      '<div class="mkt-table-wrap"><table class="path-table"><thead><tr><th>#</th><th>Channel</th><th>Call</th><th>What changes</th></tr></thead><tbody>' +
+      '<div class="mkt-table-wrap"><table class="path-table stack-on-phone"><thead><tr><th>#</th><th>Channel</th><th>Call</th><th>What changes</th></tr></thead><tbody>' +
       rows + '</tbody></table></div></section>';
   }
 

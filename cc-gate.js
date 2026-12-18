@@ -116,8 +116,14 @@
     btn.addEventListener('click', function () {
       if (client) client.auth.signOut();
     });
-    var host = document.querySelector('.h-top div[style]') || document.querySelector('header') || document.body;
+    var host = document.querySelector('.h-actions') || document.querySelector('.h-top div[style]') || document.querySelector('header') || document.body;
     host.appendChild(btn);
+  }
+
+  function privateFetch(input, init) {
+    var next = Object.assign({}, init || {});
+    next.cache = 'no-store';
+    return fetch(input, next);
   }
 
   function redirectTo() {
@@ -287,7 +293,10 @@
   function auto() {
     if (window.CC_GATE_MANUAL || started) return;
     if (!window.supabase || !window.supabase.createClient) return;
-    start(window.supabase.createClient(URL, KEY, { auth: { persistSession: true, autoRefreshToken: true } }), {});
+    start(window.supabase.createClient(URL, KEY, {
+      auth: { persistSession: true, autoRefreshToken: true },
+      global: { fetch: privateFetch }
+    }), {});
   }
 
   window.CCGate = {
