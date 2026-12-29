@@ -8,6 +8,15 @@
 })(typeof globalThis !== 'undefined' ? globalThis : this, function (root) {
   var mode = 'operating';
   var cache = null;
+  var sixCharts = {};
+  var SIX = [
+    { key: 'revenue_weekly', label: 'Revenue ($)', field: 'income', reverse: false },
+    { key: 'gross_margin', label: 'Gross Margin %', field: 'gm_pct', reverse: false },
+    { key: 'net_profit', label: 'Net Profit ($)', field: 'adjusted_earnings', reverse: false },
+    { key: 'cash_on_hand', label: 'Cash On Hand ($)', field: 'cash', reverse: false },
+    { key: 'ar_days', label: 'A/R Days Outstanding', field: 'ar', reverse: true },
+    { key: 'labor_pct_sales', label: 'Labor % of Sales', field: 'labor_pct', reverse: true }
+  ];
 
   function esc(value) {
     return String(value == null ? '' : value)
@@ -138,6 +147,67 @@
     ];
   }
 
+  function sixSeries(payload, item) {
+    var months = (payload && payload.months) || [];
+    if (item.field === 'cash') {
+      var rows = (payload && payload.cash) || [];
+      return {
+        labels: rows.map(function (row) { return row.week_of; }),
+        values: rows.map(function (row) { return num(row.cash_driven); })
+      };
+    }
+    if (item.field === 'ar') {
+      return { labels: ['Current'], values: [num(payload && payload.ar_days)] };
+    }
+    return {
+      labels: months.map(function (row) { return row.month; }),
+      values: months.map(function (row) {
+        if (item.field === 'adjusted_earnings' && row.adjusted_earnings == null) return num(row.net_operating_income);
+        return num(row[item.field]);
+      })
+    };
+  }
+
+  function renderSix(payload, targets) {
+    var cards = SIX.map(function (item, index) {
+      return '<div class="chart-card" data-fin-six="' + item.key + '"><div class="chart-title"><span>' + esc(item.label) + '</span></div><div class="chart-wrap"><canvas id="fin-six-' + index + '"></canvas></div></div>';
+    }).join('');
+    return '<div class="chart-grid" data-fin-six-grid>' + cards + '</div>';
+  }
+
+  function drawSix(payload, targets) {
+    if (!root.Chart || !root.document) return;
+    Object.keys(sixCharts).forEach(function (id) { sixCharts[id].destroy(); });
+    sixCharts = {};
+    var color = '#39FF14';
+    SIX.forEach(function (item, index) {
+      var canvas = root.document.getElementById('fin-six-' + index);
+      if (!canvas) return;
+      var series = sixSeries(payload, item);
+      var kpi = targets && targets[item.key] ? targets[item.key] : {};
+      var target = kpi.target;
+      sixCharts[item.key] = new root.Chart(canvas, {
+        type: 'line',
+        data: {
+          labels: series.labels,
+          datasets: [
+            { label: item.label, data: series.values, borderColor: color, backgroundColor: color + '22', tension: 0.3, fill: true, spanGaps: false },
+            { label: 'Target', data: series.labels.map(function () { return target == null ? null : target; }), borderColor: '#7c3aed', borderDash: [4, 3], pointRadius: 0 }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { labels: { color: '#8FA8A0', font: { size: 10 } } } },
+          scales: {
+            x: { ticks: { color: '#8FA8A0' }, grid: { color: 'rgba(255,255,255,.05)' } },
+            y: { ticks: { color: '#8FA8A0' }, grid: { color: 'rgba(255,255,255,.05)' } }
+          }
+        }
+      });
+    });
+  }
+
   function render(payload, targets, profitMode) {
     if (!payload || !((payload.months || []).length)) {
       return '<p class="cc-empty">The finance scorecard has no monthly P&L yet. It fills when the QuickBooks monthly pull is stored.</p>';
@@ -176,7 +246,9 @@
   function paint() {
     var host = root.document && root.document.getElementById('finance-mount');
     if (!host || !cache) return;
-    host.innerHTML = render(cache, targetsFromKpis(), mode);
+    var targets = targetsFromKpis();
+    host.innerHTML = renderSix(cache, targets) + render(cache, targets, mode);
+    drawSix(cache, targets);
     host.onclick = function (ev) {
       var btn = ev.target.closest('[data-fin-profit]');
       if (!btn) return;
@@ -204,8 +276,11 @@
   }
 
   return {
+    SIX: SIX,
     buildCards: buildCards,
     render: render,
+    renderSix: renderSix,
+    sixSeries: sixSeries,
     rollWeeks: rollWeeks,
     amberBank: amberBank,
     open: open,
