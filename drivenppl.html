@@ -168,7 +168,7 @@ table.fc{border-collapse:collapse;min-width:980px;width:100%;background:#fff;}
   <div class="comp-col tgt">
     <div class="comp-label">Margin target (after cost of goods)</div>
     <div>
-      <input class="pct-inp" id="margin" inputmode="decimal" aria-label="Margin target after cost of goods, percent of revenue" value="28">
+      <input class="pct-inp" id="margin" inputmode="decimal" aria-label="Margin target after cost of goods, percent of revenue" value="30">
       <span class="unit">%</span>
     </div>
     <div class="comp-sub" id="margin-dollars">—</div>
@@ -258,9 +258,9 @@ const MONTHS = ['Dec 2026','Jan 2027','Feb 2027','Mar 2027','Apr 2027','May 2027
 // Planning rule: monthBudget() reads margin, net, labor, and line percentages only.
 // actualMargin is a reference. It is never an argument to the budget.
 const state = {
-  margin: 28,
+  margin: 30,
   actualMargin: null,
-  net: 12,
+  net: 15,
   labor: 7,
   otherPool: 6,
   linePct: {},
@@ -304,7 +304,8 @@ function lineSum(){
 
 function applyMarginTarget(m){
   state.margin = clamp(round2(m), 0, 100);
-  state.net = round2(state.margin * 12 / 25);
+  // 2027 plan: 15% all-in costs, so net = margin minus 15. Floor is 12% net.
+  state.net = round2(state.margin - 15);
   state.labor = round2(state.margin * 7 / 25);
   state.otherPool = round2(state.margin - state.net - state.labor);
   state.linesCustom = false;
@@ -487,7 +488,7 @@ function update(){
 
   $('math-eq1').innerHTML = fmtPct(state.margin) + ' − ' + fmtPct(state.net) + ' = <span>' + fmtPct(opexPct) + ' available for all operating costs</span>';
   $('math-eq2').innerHTML = fmtPct(opexPct) + ' − ' + fmtPct(state.labor) + ' labor = <span>' + fmtPct(state.otherPool) + ' for everything else</span>';
-  $('math-note').textContent = 'Every budget dollar is monthly revenue times that line’s planning %. Those percentages are calculated from the margin target above. The current actual margin is only a comparison.';
+  $('math-note').textContent = 'Every budget dollar is monthly revenue times that line’s planning %. Those percentages are calculated from the margin target above. Net is the margin target minus 15% costs. Goal is 15% net; floor is 12% net. The current actual margin is only a comparison.';
 
   const poolGap = round2(linesTotal - state.otherPool);
   const pool = $('pool-note');
@@ -512,10 +513,10 @@ function update(){
   $('net-hero').textContent = state.revenue ? money(b.net) : '—';
   $('net-hero').style.color = !state.revenue ? 'inherit' : netShort > 1 ? 'var(--red)' : 'var(--green)';
   $('net-status').textContent = !state.revenue
-    ? 'Target is ' + fmtPct(state.net) + ' of revenue'
+    ? 'Target is ' + fmtPct(state.net) + ' of revenue · floor 12%'
     : (Math.abs(netShort) <= 1
-      ? 'On the ' + fmtPct(state.net) + ' target'
-      : (netShort > 0 ? money(netShort) + ' under the ' + fmtPct(state.net) + ' target' : money(-netShort) + ' over the ' + fmtPct(state.net) + ' target'));
+      ? 'On the ' + fmtPct(state.net) + ' target · floor 12%'
+      : (netShort > 0 ? money(netShort) + ' under the ' + fmtPct(state.net) + ' target · floor 12%' : money(-netShort) + ' over the ' + fmtPct(state.net) + ' target · floor 12%'));
 
   paintRow('rev', 'The month you are budgeting. Dec 2026 is month 1 of the forecast.', '', moneyOrDash(b.rev), false);
   paintRow('cogs', '100% minus the margin target. Not the actual margin.', fmtPct(round2(100 - state.margin)), moneyOrDash(-b.cogs), false);
@@ -741,7 +742,7 @@ function init(){
   $('rev-mid').textContent = money((COMPANY.revSlider.min + COMPANY.revSlider.max) / 2);
   $('rev-max').textContent = money(COMPANY.revSlider.max);
   $('foot-note').textContent = 'Nothing on this page is saved. Print keeps what is on the screen. Planning percentages and budget dollars come from the margin target. Current actuals are a comparison column only.';
-  applyMarginTarget(28);
+  applyMarginTarget(30);
   buildSheet();
   buildForecast();
   wire();

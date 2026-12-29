@@ -134,8 +134,13 @@ assert.match(markup, /30% gross-margin target/);
 assert.match(markup, /partial through Dec 10, 2026/);
 assert.match(markup, /id="margin-gm"/);
 assert.match(markup, /id="margin-conc"/);
+assert.equal(CCMargins.TARGET, 30);
 assert.equal(CCMargins.build({}).empty, true);
 assert.match(CCMargins.html(CCMargins.build({})), /No margin months/);
+assert.equal(CCMargins.build({
+  category_monthly: [{ month: '2026-11-01', category: 'film', revenue: 10, costed_revenue: 10, cost: 8, gp: 2, gm_pct: 20, orders: 1, is_partial: false }],
+  concentration_monthly: [{ month: '2026-11-01', total_revenue: 10, top3_share: 100, hhi: 10000, customers_over_30pct: 0, is_partial: false }]
+}).target, 30);
 
 const fallback = CCMargins.build({
   category_monthly: [{ month: '2026-12-01', category: 'film', revenue: 10, costed_revenue: 10, cost: 8, gp: 2, gm_pct: 20, orders: 1, is_partial: true }],
