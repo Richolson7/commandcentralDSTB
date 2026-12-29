@@ -28,6 +28,10 @@ Open **Sales**. Customer mix sits above the weekly KPI table.
 
 No customer names or sales dollars are written into this repository. After the migration is approved, the page reads them for the signed-in list only.
 
+## Ops
+
+Open **Ops** on Driven. The tab reads quote stage history, vendor purchase orders, and deal delivery dates. Quote time is weekday hours from Working On Quote to Quote Sent, with a 4-hour target that goes live Jan 8, 2027. Vendor on-time stays blank until purchase orders have a promised date and a received date. On-time delivery uses the deal delivery date as the promise and `delivered_on` as the actual date. `delivery_method` is `own_truck` or `carrier` and stays blank until ops records it.
+
 ## Marketing
 
 Open **Marketing** on Driven. The tab opens on target market, the ideal customer, the locked marketing plan, and the Q1 schedule, then brand reach, who we talk to, weekly touches against the 2027 funnel, and Google rankings by category and area. Those four later sections keep the keys `brand`, `who`, `touches`, and `google`. Rank checks stay in `mkt_google_rankings`. Per-engine AI checks stay in `mkt_ai_engine_visibility`. The $600 monthly marketing cap is in an owner-only block, `data-mkt-owner-budget`, so a team copy can omit it. The Q1 rock, weekly scorecard, AI visibility, and plan stay on the same tab. Next to Google keyword ranks, AI visibility tracks ChatGPT, Claude, Grok, Gemini, Perplexity, and Google AI Overview for the packaging prompts: whether Driven is mentioned, position, competitors, snippet, and when it was checked.

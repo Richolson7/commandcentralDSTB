@@ -17,6 +17,7 @@
 <link rel="stylesheet" href="cc-gate.css">
 <link rel="stylesheet" href="cc-marketing.css">
 <link rel="stylesheet" href="cc-path.css">
+<link rel="stylesheet" href="cc-ops.css">
 
 <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Barlow:wght@400;500;600;700&family=Barlow+Condensed:wght@600;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -428,7 +429,7 @@ body{background:var(--dk);color:var(--tx);font-family:'Barlow',sans-serif;font-s
     <div class="sec-sub">Target market, ideal customer, the marketing plan, the Q1 schedule, brand reach, touches, and Google rankings. Numbers load from the private database after sign-in.</div>
     <div id="mkt-mount"><p class="cc-empty">Marketing loads after sign-in.</p></div>
   </div>
-  <div class="panel" id="panel-Ops" data-cc-section="ops"><div class="sec-title">⚙️ Ops</div><div class="sec-sub"></div><div id="kpi-Ops"></div></div>
+  <div class="panel" id="panel-Ops" data-cc-section="ops"><div class="sec-title">⚙️ Ops</div><div class="sec-sub">Quote time, vendor performance, and on-time delivery. Numbers load from the CRM after sign-in.</div><div id="ops-mount"><p class="cc-empty">Ops loads after sign-in.</p></div><div id="kpi-Ops" hidden></div></div>
   <div class="panel" id="panel-Finance" data-cc-section="finance"><div class="sec-title">💰 Finance</div><div class="sec-sub"></div><div id="kpi-Finance"></div></div>
   <div class="panel" id="panel-findesk" data-cc-section="finance_desk">
     <div class="sec-title">FINANCE DESK</div>
@@ -523,6 +524,7 @@ body{background:var(--dk);color:var(--tx);font-family:'Barlow',sans-serif;font-s
 <script src="cc-gate.js"></script>
 <script src="cc-marketing.js"></script>
 <script src="cc-path.js"></script>
+<script src="cc-ops.js"></script>
 <script>
 // ══════════════════════════════════════════════════════════
 // SUPABASE
@@ -1010,7 +1012,8 @@ function renderAll(){
   document.getElementById('h-stats').innerHTML = hs;
 
   renderDashboard();
-  ['Sales','Ops','Finance'].forEach(renderKPITable);
+  ['Sales','Finance'].forEach(renderKPITable);
+  if (co === 'driven' && window.CCOps && typeof db !== 'undefined') window.CCOps.open(db);
   renderCharts();
   renderTasks();
   renderPnl();
