@@ -858,7 +858,7 @@ function markSection(){
 function showPanel(id, el){
   if (!sectionAllowed(id)) return;
   if ((id === 'path' || id === 'investor' || id === 'l10') && co !== 'driven') return;
-  if (id === 'investor' && window.CCInvestor) window.CCInvestor.mount(document.getElementById('investor-mount'), ccAccess);
+  if (id === 'investor' && window.CCInvestor) window.CCInvestor.mount(document.getElementById('investor-mount'), ccAccess, db);
   if (id === 'budget') {
     renderProj();
     armProjectFrames();
