@@ -78,7 +78,7 @@
         '</section>';
     }).join('');
     return '<div data-investor-packet>' +
-      '<p class="sec-sub">Owner only. These files stay private in Drive. The preview opens only for the Google login that can already open them.</p>' +
+      '<p class="sec-sub">Owner only. For banks, SBA lenders, and investors. These files stay private in Drive. The preview opens only for the Google login that can already open them.</p>' +
       summaryHtml(payload.summary) + groups + '</div>';
   }
 
