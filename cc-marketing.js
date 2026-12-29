@@ -133,6 +133,27 @@
     'Minneapolis',
     'western Wisconsin'
   ];
+  var WEEKLY_CADENCE = [
+    { when: 'Friday morning', item: 'Next week’s Monday–Friday batch is drafted. Rich OKs it in one pass on Friday.' },
+    { when: 'Monday–Friday', item: 'LinkedIn: company page 3 posts a week, Rich’s profile 2 posts a week, daily comments on target accounts.' },
+    { when: 'Monday–Friday', item: 'Facebook and Instagram, adapted from LinkedIn. No links in captions.' },
+    { when: 'Weekly', item: 'One phone video, plus the Reels plan. Google Business Profile post.' },
+    { when: 'Weekly', item: 'Email nurture for new leads and dormant prospects. One owner per contact.' },
+    { when: 'Monthly', item: 'The Driven Brief. One event a month as the baseline. Rich goes, plus Amber. Nothing is registered or paid without Rich’s OK.' }
+  ];
+  var Q1_MILESTONES = [
+    { date: '2026-12-31', label: 'Marketing walkthrough' },
+    { date: '2027-01-01', label: 'How We Show Up playbook and Reels plan due to Rich' },
+    { date: '2027-01-31', label: '8 marketing-sourced line walks' },
+    { date: '2027-02-28', label: '17 marketing-sourced line walks' },
+    { date: '2027-03-31', label: '26 marketing-sourced line walks' }
+  ];
+  var MONTH_THEMES = [
+    ['January', 'New-year reset'],
+    ['February', 'Reliability and vendor consolidation'],
+    ['March', 'Sustainability']
+  ];
+
   var REACH_CHANNELS = [
     { name: 'LinkedIn first', goal: 'Company page 3 posts a week, Rich profile 2 a week, daily comments on target accounts.', live: 'linkedin' },
     { name: 'drivensol.com SEO and custom-packaging hub', goal: 'People-business homepage, /custom-packaging hub, weekly Google Business Profile post. Nothing goes live without Rich OK.', live: 'seo' },
@@ -465,6 +486,7 @@
     var week = mondayOf(today);
     return {
       view: 'reach',
+      showOwnerBudget: false,
       today: today,
       weekOf: week,
       rankMonth: monthStart(today),
@@ -983,9 +1005,49 @@
         ? 'Latest organic and Maps position for each category and area. Trend lists every saved organic check.'
         : 'No Google checks are saved yet. Positions stay blank until a baseline check is filled in. No rank is invented.';
 
+    var cadenceRows = WEEKLY_CADENCE.map(function (row) {
+      return '<tr><td data-label="When">' + esc(row.when) + '</td><td data-label="What">' + esc(row.item) + '</td></tr>';
+    }).join('');
+    var milestoneRows = Q1_MILESTONES.map(function (row) {
+      return '<tr><td data-label="Date">' + esc(prettyDate(row.date)) + '</td><td data-label="Milestone">' + esc(row.label) + '</td></tr>';
+    }).join('');
+    var themeRows = MONTH_THEMES.map(function (row) {
+      return '<tr><td data-label="Month">' + esc(row[0]) + '</td><td data-label="Theme">' + esc(row[1]) + '</td></tr>';
+    }).join('');
+    var ownerBudget = model.showOwnerBudget
+      ? '<aside class="mkt-owner-budget" data-mkt-owner-budget="1"><div class="kpi-sec-name">Owner budget</div><p>Marketing and entertainment cap: $600 a month. This figure stays on the owner view.</p></aside>'
+      : '';
+
     return '<section data-mkt-view-panel="reach">' +
+      ownerBudget +
+      '<section class="mkt-stage" data-stage="market"><div class="kpi-sec-hdr"><div class="kpi-sec-name">Target market</div></div>' +
+      '<p class="sec-sub">Who we go after, and how far. Delivery area is a separate idea.</p>' +
+      '<div class="mkt-card"><p><b>Target area:</b> B2B manufacturing plants within about 150 miles of River Falls, WI. Food companies are in. No retail sellers.</p>' +
+      '<p class="mkt-hint">Distance grades: A within about 150 miles. B about 150–325 miles, graded on the other fit criteria. C beyond about 325 miles.</p>' +
+      '<p class="mkt-hint">Delivery area: in-house delivery on our own truck within 35 miles of River Falls. Trusted shipping partners cover customers farther out.</p>' +
+      '<p class="mkt-hint">Ranking areas on this tab: River Falls, Hudson, Eau Claire, Twin Cities, Minneapolis, and western Wisconsin.</p></div></section>' +
+      '<section class="mkt-stage" data-stage="icp"><div class="kpi-sec-hdr"><div class="kpi-sec-name">Target customer</div></div>' +
+      '<p class="sec-sub">Ideal customer profile. One avatar, not one per product line.</p>' +
+      '<div class="mkt-card"><p><b>Ideal customer:</b> a B2B manufacturing plant, $10M–$100M annual revenue, within about 150 miles of River Falls. The product will not ship on a standard 48x40 pallet. Rolls, coils, long extrusions, oversized steel, machines, and export loads. They need both packaging materials and packaging systems. Food companies are in. No retail sellers.</p>' +
+      '<p class="mkt-hint">Plant types, in order: roll and sheet converters, metal fabrication and machining, industrial machinery, coils and HVAC, plastics extrusion, electrical transformers, drum chemicals.</p>' +
+      '<p class="mkt-hint">Preferred champion: the engineer who owns the spec. Decision-maker: the plant manager, owner, purchasing, or whoever signs. They must be in the room by the quote stage. One buyer often wears several hats.</p>' +
+      '<p class="mkt-hint">They value service and reliability over the lowest price. Lead with custom pallets and crates, then film and the rest into the same accounts. The one offer is a free line walk.</p>' +
+      '<p class="mkt-hint">Bad fit, or send to the volume lane: one standard 48x40 pallet in big volume, price-only buying, central or national purchasing, retail sellers, and film makers or carton plants that compete with Driven.</p></div></section>' +
+      '<section class="mkt-stage" data-stage="plan-summary"><div class="kpi-sec-hdr"><div class="kpi-sec-name">Marketing plan</div></div>' +
+      '<p class="sec-sub">Locked Dec 28, 2026. Changes only at the quarterly review. Nothing posts, publishes, or sends without Rich’s OK on that draft.</p>' +
+      '<div class="mkt-card"><p><b>One goal:</b> book free line walks with avatar plants. Marketing fills the calendar with line walks and supports sales. Social is support, not the engine.</p>' +
+      '<p class="mkt-hint">Lead line: “We’re in the people business. Packaging is the tool to get there.” One offer: the free line walk.</p>' +
+      '<p class="mkt-hint">Channels, in order: LinkedIn first, SEO and the custom-packaging hub, one phone video a week, email nurture, then Facebook and Instagram Monday through Friday.</p>' +
+      '<p class="mkt-hint">Q1 rock: 26 marketing-sourced free line walks by Mar 31, 2027. On track means 8 by Jan 31 and 17 by Feb 28. Paid ads stay off until after $2M revenue.</p></div></section>' +
+      '<section class="mkt-stage" data-stage="calendar"><div class="kpi-sec-hdr"><div class="kpi-sec-name">Marketing schedule</div></div>' +
+      '<p class="sec-sub">Weekly cadence and the Q1 2027 dated milestones.</p>' +
+      '<div class="mkt-table-wrap"><table class="path-table stack-on-phone" data-mkt-cadence><thead><tr><th>When</th><th>What</th></tr></thead><tbody>' + cadenceRows + '</tbody></table></div>' +
+      '<h3 class="mkt-h">Q1 milestones</h3>' +
+      '<div class="mkt-table-wrap"><table class="path-table stack-on-phone" data-mkt-milestones><thead><tr><th>Date</th><th>Milestone</th></tr></thead><tbody>' + milestoneRows + '</tbody></table></div>' +
+      '<h3 class="mkt-h">Q1 monthly themes</h3>' +
+      '<div class="mkt-table-wrap"><table class="path-table stack-on-phone"><thead><tr><th>Month</th><th>Theme</th></tr></thead><tbody>' + themeRows + '</tbody></table></div></section>' +
       '<section class="mkt-stage" data-stage="brand"><div class="kpi-sec-hdr"><div class="kpi-sec-name">1. Brand reach</div></div>' +
-      '<p class="sec-sub">How the brand gets out. LinkedIn first. Paid ads stay off until after $2M. Marketing budget cap on this plan: $600 a month.</p>' +
+      '<p class="sec-sub">How the brand gets out. LinkedIn first. Paid ads stay off until after $2M.</p>' +
       '<div class="mkt-table-wrap"><table class="path-table stack-on-phone"><thead><tr><th>#</th><th>Channel</th><th>Goal</th><th>Live numbers</th></tr></thead><tbody>' + channelRows + '</tbody></table></div></section>' +
       '<section class="mkt-stage" data-stage="who"><div class="kpi-sec-hdr"><div class="kpi-sec-name">2. Who we talk to</div></div>' +
       '<p class="sec-sub">One avatar. Food companies are in. No retail sellers.</p>' +
@@ -1000,7 +1062,7 @@
       '<div class="summary-grid mkt-summary"><div class="sum-card"><div class="sum-num">' + esc(rock.actual) + '</div><div class="sum-lbl">marketing line walks of 26</div></div>' +
       '<div class="sum-card"><div class="sum-num">56</div><div class="sum-lbl">team touches / week</div></div>' +
       '<div class="sum-card"><div class="sum-num">4</div><div class="sum-lbl">team line walks / week</div></div>' +
-      '<div class="sum-card"><div class="sum-num">$600</div><div class="sum-lbl">monthly cap</div></div></div>' +
+      '<div class="sum-card"><div class="sum-num">26</div><div class="sum-lbl">marketing walks by Mar 31</div></div></div>' +
       '<div class="mkt-table-wrap"><table class="path-table stack-on-phone"><thead><tr><th>Week</th><th>Touches</th><th>Target</th><th>Emails</th><th>Visits or meetings</th></tr></thead><tbody>' + touchRows + '</tbody></table></div>' +
       '<p class="mkt-hint">Touches here are CRM calls, visits, meetings, and huddle touches. Emails are counted separately. The CRM does not log a free line walk as its own activity, so visits and meetings are the closest live stand-in. Marketing-sourced walks come from the weekly scorecard.</p>' +
       '<p class="mkt-hint">Outreach list: ' + outreachText + '. ' + esc(tallyNote) + '</p></section>' +
@@ -1268,16 +1330,18 @@
     host.onclick = onClick;
   }
 
-  function open(db) {
+  function open(db, role) {
     client = db;
     host = root.document ? root.document.getElementById('mkt-mount') : null;
     if (!host) return;
     if (!state) {
       state = initialState();
+      state.showOwnerBudget = role === 'owner';
       render();
       refresh();
       return;
     }
+    state.showOwnerBudget = role === 'owner';
     render();
   }
 
