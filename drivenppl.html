@@ -168,7 +168,7 @@ table.fc{border-collapse:collapse;min-width:980px;width:100%;background:#fff;}
   <div class="comp-col tgt">
     <div class="comp-label">Margin target (after cost of goods)</div>
     <div>
-      <input class="pct-inp" id="margin" inputmode="decimal" aria-label="Margin target after cost of goods, percent of revenue" value="25">
+      <input class="pct-inp" id="margin" inputmode="decimal" aria-label="Margin target after cost of goods, percent of revenue" value="28">
       <span class="unit">%</span>
     </div>
     <div class="comp-sub" id="margin-dollars">—</div>
@@ -258,7 +258,7 @@ const MONTHS = ['Dec 2026','Jan 2027','Feb 2027','Mar 2027','Apr 2027','May 2027
 // Planning rule: monthBudget() reads margin, net, labor, and line percentages only.
 // actualMargin is a reference. It is never an argument to the budget.
 const state = {
-  margin: 25,
+  margin: 28,
   actualMargin: null,
   net: 12,
   labor: 7,
@@ -741,7 +741,7 @@ function init(){
   $('rev-mid').textContent = money((COMPANY.revSlider.min + COMPANY.revSlider.max) / 2);
   $('rev-max').textContent = money(COMPANY.revSlider.max);
   $('foot-note').textContent = 'Nothing on this page is saved. Print keeps what is on the screen. Planning percentages and budget dollars come from the margin target. Current actuals are a comparison column only.';
-  applyMarginTarget(25);
+  applyMarginTarget(28);
   buildSheet();
   buildForecast();
   wire();
