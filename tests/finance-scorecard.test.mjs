@@ -50,5 +50,18 @@ assert.equal(rolled.labor_pct_sales_w1, 0);
 assert.equal(rolled.labor_pct_sales_w3, 0);
 assert.equal(rolled.labor_pct_sales_w4, undefined);
 assert.equal(CCFinance.amberBank('Amber tracker bank 12/28 $9,143.68.'), 9143.68);
+assert.deepEqual(CCFinance.SIX.map(function (row) { return row.label; }), [
+  'Revenue ($)',
+  'Gross Margin %',
+  'Net Profit ($)',
+  'Cash On Hand ($)',
+  'A/R Days Outstanding',
+  'Labor % of Sales'
+]);
+const sixHtml = CCFinance.renderSix(payload, targets);
+assert.match(sixHtml, /Revenue \(\$\)/);
+assert.match(sixHtml, /A\/R Days Outstanding/);
+assert.match(sixHtml, /chart-card/);
+assert.equal((sixHtml.match(/data-fin-six=/g) || []).length, 6);
 
 console.log('finance scorecard tests passed');
