@@ -11,7 +11,7 @@
     'josh@drivensol.com'
   ];
   var OWNER_EMAIL = 'rich@drivensol.com';
-  var OWNER_ONLY_SECTIONS = ['path', 'people', 'pay', 'call_script', 'email_templates'];
+  var OWNER_ONLY_SECTIONS = ['path', 'people', 'pay', 'call_script', 'email_templates', 'investor_packet'];
   var PROTECT_SHARE = 0.10;
   var NURTURE_SHARE = 0.02;
   var WARN_TOP = 0.25;
@@ -46,6 +46,9 @@
     var row = null;
     for (var i = 0; i < list.length; i++) {
       if (list[i] && list[i].section_key === sectionKey) { row = list[i]; break; }
+    }
+    if (sectionKey === 'investor_packet') {
+      return access.role === 'owner' && normalizeEmail(access.email) === OWNER_EMAIL;
     }
     if (row) return row.visibility !== 'owner' || access.role === 'owner';
     if (OWNER_ONLY_SECTIONS.indexOf(sectionKey) >= 0) return access.role === 'owner';

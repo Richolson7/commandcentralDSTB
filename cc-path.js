@@ -86,6 +86,66 @@
     return out;
   }
 
+  var viewerUrl = '';
+
+  function closeViewer() {
+    var box = document.getElementById('path-doc-viewer');
+    if (box) box.hidden = true;
+    if (viewerUrl) {
+      URL.revokeObjectURL(viewerUrl);
+      viewerUrl = '';
+    }
+  }
+
+  function viewerShell() {
+    var box = document.getElementById('path-doc-viewer');
+    if (box) return box;
+    box = document.createElement('div');
+    box.id = 'path-doc-viewer';
+    box.className = 'path-doc-viewer';
+    box.hidden = true;
+    box.innerHTML = '<div class="path-doc-sheet" role="dialog" aria-modal="true" aria-labelledby="path-doc-title">' +
+      '<div class="path-doc-bar"><h2 id="path-doc-title">Document</h2><div class="investor-actions">' +
+      '<button type="button" class="tbtn" data-path-doc-download>Download</button>' +
+      '<button type="button" class="tbtn" data-path-doc-close>Close</button></div></div>' +
+      '<div class="path-doc-body" data-path-doc-body></div></div>';
+    document.body.appendChild(box);
+    box.addEventListener('click', function (event) {
+      if (event.target === box || event.target.closest('[data-path-doc-close]')) closeViewer();
+    });
+    return box;
+  }
+
+  function showViewer(row, blob, url) {
+    var box = viewerShell();
+    var title = box.querySelector('#path-doc-title');
+    var body = box.querySelector('[data-path-doc-body]');
+    var download = box.querySelector('[data-path-doc-download]');
+    var mime = String(row.mime || '');
+    var name = row.filename || 'document';
+    title.textContent = name;
+    download.onclick = function () {
+      var a = document.createElement('a');
+      a.href = url;
+      a.download = name;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+    };
+    if (mime === 'application/pdf' || /\.pdf$/i.test(name)) {
+      body.innerHTML = '<iframe title="' + esc(name) + '" src="' + url + '"></iframe>';
+    } else if (mime.indexOf('image/') === 0) {
+      body.innerHTML = '<img alt="' + esc(name) + '" src="' + url + '">';
+    } else if (mime.indexOf('text/') === 0 || /\.md$/i.test(name)) {
+      blob.text().then(function (text) {
+        body.innerHTML = '<pre>' + esc(text) + '</pre>';
+      });
+    } else {
+      body.innerHTML = '<p class="sec-sub">This file type opens with Download. Word, Excel, and PowerPoint stay private here, so they are not sent to an outside viewer.</p>';
+    }
+    box.hidden = false;
+  }
+
   function downloadDoc(db, key, button) {
     if (!db || !key) return;
     if (button) button.disabled = true;
@@ -97,14 +157,9 @@
       }
       var row = res.data[0];
       var blob = new Blob([bytesFromB64(row.content_b64)], { type: row.mime || 'application/octet-stream' });
-      var url = URL.createObjectURL(blob);
-      var a = document.createElement('a');
-      a.href = url;
-      a.download = row.filename || (key + '.bin');
-      document.body.appendChild(a);
-      a.click();
-      a.remove();
-      setTimeout(function () { URL.revokeObjectURL(url); }, 1500);
+      if (viewerUrl) URL.revokeObjectURL(viewerUrl);
+      viewerUrl = URL.createObjectURL(blob);
+      showViewer(row, blob, viewerUrl);
     }).catch(function () {
       if (button) {
         button.disabled = false;
@@ -193,6 +248,7 @@
     renderRocks: renderRocks,
     renderGoals: renderGoals,
     renderVendor: renderVendor,
-    mount: mount
+    mount: mount,
+    closeViewer: closeViewer
   };
 });

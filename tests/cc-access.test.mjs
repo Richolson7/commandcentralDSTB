@@ -38,6 +38,9 @@ assert.equal(CCAccess.canSeeSection(rich, 'path', sections), true);
 assert.equal(CCAccess.canSeeSection(dan, 'path', sections), false);
 assert.equal(CCAccess.canSeeSection(dan, 'pay', sections), false);
 assert.equal(CCAccess.canSeeSection(dan, 'sales', sections), true);
+assert.equal(CCAccess.canSeeSection(rich, 'investor_packet', sections), true);
+assert.equal(CCAccess.canSeeSection(dan, 'investor_packet', sections), false);
+assert.equal(CCAccess.canSeeSection(dan, 'investor_packet', sections.concat([{ section_key: 'investor_packet', visibility: 'allowlist' }])), false);
 assert.equal(CCAccess.canSeeSection(dan, 'customer_mix', sections), true);
 assert.equal(CCAccess.canSeeSection({ state: 'rejected' }, 'sales', sections), false);
 

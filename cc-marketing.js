@@ -480,14 +480,15 @@
       db.from('crm_deals').select('lead_source, stage'),
       db.from('driven_outreach').select('status, owner'),
       db.from('driven_outreach_tally').select('day, owner, dials, convos, appts, emails'),
-      db.from('huddle_goals').select('rep, metric, period, target, active').eq('active', true)
+      db.from('huddle_goals').select('rep, metric, period, target, active').eq('active', true),
+      db.from('crm_product_categories').select('name, crm_category, active, sort').eq('active', true).order('sort', { ascending: true })
     ]).then(function (results) {
-      var names = ['weeks', 'ai', 'keywords', 'ranks', 'fixes', 'plan', 'engines', 'google', 'reviews', 'activity', 'companies', 'deals', 'outreach', 'tally', 'huddle'];
+      var names = ['weeks', 'ai', 'keywords', 'ranks', 'fixes', 'plan', 'engines', 'google', 'reviews', 'activity', 'companies', 'deals', 'outreach', 'tally', 'huddle', 'categories'];
       var out = { error: '' };
       var i;
       for (i = 0; i < results.length; i++) {
         if (!results[i] || results[i].error) {
-          if (names[i] === 'engines' || names[i] === 'google' || names[i] === 'reviews' || names[i] === 'activity' || names[i] === 'companies' || names[i] === 'deals' || names[i] === 'outreach' || names[i] === 'tally' || names[i] === 'huddle') {
+          if (names[i] === 'engines' || names[i] === 'google' || names[i] === 'reviews' || names[i] === 'activity' || names[i] === 'companies' || names[i] === 'deals' || names[i] === 'outreach' || names[i] === 'tally' || names[i] === 'huddle' || names[i] === 'categories') {
             out[names[i]] = [];
             if (names[i] === 'engines') out.enginesMissing = true;
             if (names[i] === 'google') out.googleMissing = true;
@@ -1108,6 +1109,115 @@
     return rows.length ? rows : [REVIEW_BASELINE];
   }
 
+  var FALLBACK_CATEGORIES = [
+    'Stretch wrap/film/hoods',
+    'Film rollstock (blown/cast/specialty)',
+    'Pallets',
+    'Poly bags/tubing/sheeting',
+    'Bags/pouches',
+    'Shrink',
+    'Shrink bags (barrier, food)',
+    'Shrink bags (PE pallet)',
+    'Gaylords & IBC totes',
+    'Tape',
+    'Corner boards',
+    'Lidding and laminate film',
+    'Rigid (blow mold)',
+    'MRO',
+    'Strapping',
+    'Chipboard & slip sheets',
+    'Corrugated',
+    'Crates (custom)',
+    'FIBC / bulk bags',
+    'Labels',
+    'Paper (kraft/sheeting/rolls)'
+  ];
+
+  function categoryNames(model) {
+    var rows = (model.categories || []).filter(function (row) {
+      return row && row.active !== false && row.name && row.name !== 'Inbound freight (carrier)';
+    });
+    if (!rows.length) return FALLBACK_CATEGORIES.slice();
+    return rows.map(function (row) { return row.name; });
+  }
+
+  function keywordCategory(keyword, categories) {
+    var text = String(keyword || '').toLowerCase();
+    var rules = [
+      ['stretch', 'Stretch wrap/film/hoods'],
+      ['shrink', 'Shrink'],
+      ['corrugat', 'Corrugated'],
+      ['pallet', 'Pallets'],
+      ['crate', 'Crates (custom)'],
+      ['tape', 'Tape'],
+      ['poly bag', 'Poly bags/tubing/sheeting'],
+      ['food', 'Shrink bags (barrier, food)'],
+      ['void', 'MRO']
+    ];
+    var i;
+    for (i = 0; i < rules.length; i++) {
+      if (text.indexOf(rules[i][0]) >= 0 && categories.indexOf(rules[i][1]) >= 0) return rules[i][1];
+    }
+    return '';
+  }
+
+  function googlePosition(row, kind) {
+    var position = kind === 'map' ? row.map_pack_pos : row.organic_pos;
+    var source = metricSource(row.notes, row.engine, kind);
+    var state = metricState(row.notes, kind, position);
+    if (source !== 'Google' || state === 'unchecked') return null;
+    if (state === 'unranked') return null;
+    return position == null || position === '' ? null : Number(position);
+  }
+
+  function renderCategoryRanks(model) {
+    var categories = categoryNames(model);
+    var rows = (model.google || []).filter(function (row) { return row.engine === 'google'; });
+    var weeks = [];
+    rows.forEach(function (row) {
+      if (row.week_of && weeks.indexOf(row.week_of) < 0) weeks.push(row.week_of);
+    });
+    weeks.sort();
+    var cards = categories.map(function (category) {
+      var keywords = [];
+      rows.forEach(function (row) {
+        if (keywordCategory(row.keyword, categories) !== category) return;
+        if (keywords.indexOf(row.keyword) < 0) keywords.push(row.keyword);
+      });
+      var positions = [];
+      var body = keywords.map(function (keyword) {
+        var latest = rows.filter(function (row) { return row.keyword === keyword; }).sort(function (a, b) {
+          return String(a.week_of || '').localeCompare(String(b.week_of || ''));
+        }).pop();
+        var organic = latest ? googlePosition(latest, 'organic') : null;
+        var map = latest ? googlePosition(latest, 'map') : null;
+        var shown = organic != null ? organic : map;
+        if (shown != null) positions.push(shown);
+        var trend = weeks.length < 2 ? 'No data yet' : weeks.map(function (week) {
+          var hit = rows.filter(function (row) { return row.keyword === keyword && row.week_of === week; })[0];
+          var pos = hit ? (googlePosition(hit, 'organic') != null ? googlePosition(hit, 'organic') : googlePosition(hit, 'map')) : null;
+          return pos == null ? 'No data yet' : '#' + pos;
+        }).join(' → ');
+        return '<tr><td data-label="Keyword">' + esc(keyword) + '</td><td data-label="Google position">' +
+          esc(shown == null ? 'No data yet' : '#' + shown) + '</td><td data-label="Trend">' + esc(trend) + '</td></tr>';
+      }).join('');
+      if (!keywords.length) {
+        body = '<tr><td colspan="3">No data yet</td></tr>';
+      }
+      var avg = positions.length
+        ? (Math.round((positions.reduce(function (sum, n) { return sum + n; }, 0) / positions.length) * 10) / 10)
+        : null;
+      return '<article class="mkt-card mkt-cat" data-mkt-category="' + esc(category) + '">' +
+        '<h3 class="mkt-h">' + esc(category) + '</h3>' +
+        '<div class="mkt-cat-avg" data-mkt-category-avg>' + esc(avg == null ? 'No data yet' : 'Average #' + avg) + '</div>' +
+        '<div class="mkt-table-wrap"><table class="path-table stack-on-phone"><thead><tr><th>Keyword</th><th>Google position</th><th>Trend</th></tr></thead><tbody>' +
+        body + '</tbody></table></div></article>';
+    }).join('');
+    return '<h3 class="mkt-h">Google rankings by product category</h3>' +
+      '<p class="sec-sub">Categories come from the Driven master product list. A Google position shows only when the check was a Google check. Search Console is not connected yet, so a missing Google check stays No data yet.</p>' +
+      '<div data-mkt-category-ranks>' + cards + '</div>';
+  }
+
   function renderSearchReviews(model) {
     var reviews = reviewRows(model);
     var latestReview = reviews[reviews.length - 1];
@@ -1203,6 +1313,7 @@
       '<div class="sum-card"><div class="sum-num">' + esc(count) + ' / 25</div><div class="sum-lbl">reviews toward the target</div></div></div>' +
       '<p class="mkt-hint">Target: 25 reviews by the end of Q1 2027. That number is a target, not a result.</p>' +
       '<div class="mkt-table-wrap"><table class="path-table stack-on-phone" data-mkt-review-trend><thead><tr><th>Week</th><th>Checked</th><th>Rating</th><th>Reviews</th><th>Target</th></tr></thead><tbody>' + trendRows + '</tbody></table></div>' +
+      renderCategoryRanks(model) +
       '<h3 class="mkt-h">Google rankings</h3>' +
       '<p class="sec-sub">' + esc(rankNote) + '</p>' +
       '<div class="mkt-rank-engines" data-mkt-rank-engines>' + engineButtons + '</div>' +
@@ -1635,6 +1746,8 @@
     REVIEW_TARGET: REVIEW_TARGET,
     REVIEW_BASELINE: REVIEW_BASELINE,
     SEARCH_CATEGORIES: SEARCH_CATEGORIES,
+    renderCategoryRanks: renderCategoryRanks,
+    keywordCategory: keywordCategory,
     SEARCH_TOWNS: SEARCH_TOWNS,
     walkTotal: walkTotal,
     cleanWeek: cleanWeek,

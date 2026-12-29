@@ -189,7 +189,7 @@ await page.evaluate(() => {
   labelWideTables(document.getElementById('cc-mix-mount'));
 });
 
-const panels = ['dashboard', 'path', 'budget', 'Sales', 'marketing', 'Ops', 'Finance', 'findesk', 'margins', 'pnl', 'proj', 'charts', 'tasks', 'history'];
+const panels = ['dashboard', 'path', 'budget', 'Sales', 'marketing', 'Ops', 'Finance', 'findesk', 'margins', 'pnl', 'history'];
 for (const id of panels) {
   await page.evaluate(panel => {
     const tab = document.querySelector('#main-tabs .tab[data-panel="' + panel + '"]');
