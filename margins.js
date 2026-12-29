@@ -6,7 +6,7 @@
   if (typeof module === 'object' && module.exports) module.exports = api;
   root.CCMargins = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this, function (root) {
-  var TARGET = 28;
+  var TARGET = 30;
   var PRODUCT_FLOOR = 10000;
   var COSTED_FLOOR = 0.5;
   var charts = {};
