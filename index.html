@@ -18,6 +18,7 @@
 <link rel="stylesheet" href="cc-marketing.css">
 <link rel="stylesheet" href="cc-path.css">
 <link rel="stylesheet" href="cc-ops.css">
+<link rel="stylesheet" href="cc-finance.css">
 
 <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Barlow:wght@400;500;600;700&family=Barlow+Condensed:wght@600;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -430,7 +431,7 @@ body{background:var(--dk);color:var(--tx);font-family:'Barlow',sans-serif;font-s
     <div id="mkt-mount"><p class="cc-empty">Marketing loads after sign-in.</p></div>
   </div>
   <div class="panel" id="panel-Ops" data-cc-section="ops"><div class="sec-title">⚙️ Ops</div><div class="sec-sub">Quote time, vendor performance, and on-time delivery. Numbers load from the CRM after sign-in.</div><div id="ops-mount"><p class="cc-empty">Ops loads after sign-in.</p></div><div id="kpi-Ops" hidden></div></div>
-  <div class="panel" id="panel-Finance" data-cc-section="finance"><div class="sec-title">💰 Finance</div><div class="sec-sub"></div><div id="kpi-Finance"></div></div>
+  <div class="panel" id="panel-Finance" data-cc-section="finance"><div class="sec-title">💰 Finance</div><div class="sec-sub">Scorecard for revenue, margin, profit, cash, labor, and AR days. Driven only. Trailblazers cash stays out.</div><div id="finance-mount"><p class="cc-empty">Finance loads after sign-in.</p></div><div id="kpi-Finance" hidden></div></div>
   <div class="panel" id="panel-findesk" data-cc-section="finance_desk">
     <div class="sec-title">FINANCE DESK</div>
     <div class="sec-sub fin-intro">Driven Solutions. Tuesday and Friday snapshots are the clock for the weekly, monthly, and quarterly agendas. Amber’s sheet and the QuickBooks book stay on separate lines. This desk does not pay a bill or send email.</div>
@@ -525,6 +526,7 @@ body{background:var(--dk);color:var(--tx);font-family:'Barlow',sans-serif;font-s
 <script src="cc-marketing.js"></script>
 <script src="cc-path.js"></script>
 <script src="cc-ops.js"></script>
+<script src="cc-finance.js"></script>
 <script>
 // ══════════════════════════════════════════════════════════
 // SUPABASE
@@ -924,14 +926,21 @@ function renderTasks(){
 
 function getW(key, w){ return parseFloat(state[co].data[`${key}_${w}`]) || 0; }
 // Chart values: a missing or blank week stays null so the chart shows a gap instead of a zero.
+function viewWeekData(){
+  const raw = state[co] && state[co].data ? state[co].data : {};
+  if (co === 'driven' && window.CCFinance && window.CCFinance.rollWeeks) return window.CCFinance.rollWeeks(raw, new Date());
+  return raw;
+}
 function chartW(key, w){
-  const raw = state[co] && state[co].data ? state[co].data[`${key}_${w}`] : undefined;
+  const data = viewWeekData();
+  const raw = data ? data[`${key}_${w}`] : undefined;
   if (raw === undefined || raw === null || raw === '') return null;
   const n = parseFloat(raw);
   return Number.isFinite(n) ? n : null;
 }
 function weekDateLabel(w, current){
-  const slots = state[co] && state[co].data ? state[co].data.slot_weeks : null;
+  const data = viewWeekData();
+  const slots = data ? data.slot_weeks : null;
   const iso = slots && slots[w];
   if (!iso || !/^\d{4}-\d{2}-\d{2}$/.test(String(iso))) return w.toUpperCase() + (current ? ' (Current)' : '');
   const parts = String(iso).split('-').map(Number);
@@ -940,7 +949,7 @@ function weekDateLabel(w, current){
   return current ? txt + ' (current)' : txt;
 }
 function weekRangeLabel(){
-  const slots = state[co] && state[co].data ? state[co].data.slot_weeks : null;
+  const slots = viewWeekData().slot_weeks;
   if (!slots || !slots.w1 || !slots.w4) return 'W1–W4 = last 4 weeks · W4 is current';
   return 'Weeks of ' + weekDateLabel('w1') + ', ' + weekDateLabel('w2') + ', ' + weekDateLabel('w3') + ', ' + weekDateLabel('w4') + ' · last date is the week being reviewed';
 }
@@ -972,7 +981,7 @@ function renderPnl(){
     el.innerHTML = '<div style="color:var(--td);font-size:12px;padding:12px 0">No P&amp;L loaded yet. It fills in when the weekly QuickBooks pull runs.</div>';
     return;
   }
-  sub.innerHTML = `Source: ${p.source} · through ${p.as_of} · pulled ${p.pulled}. QuickBooks lags the Order Log, so use this tab for <b>profit</b>. Revenue and sales come from the Order Log.`;
+  sub.innerHTML = `Source: ${p.source} · through ${p.as_of} · pulled ${p.pulled}. Weekly net income is the week column. Trailing 90 days is the longer column. QuickBooks lags the Order Log, so use this tab for <b>profit</b>. Revenue and sales come from the Order Log.`;
   const rows = [['Income','income'],['Cost of goods sold','cogs'],['Gross profit','gross_profit'],['Operating expenses','expenses'],['Net operating income','net_operating_income'],['Other income / (expense)','net_other_income'],['Net income','net_income']];
   const strongKeys = ['gross_profit','net_operating_income','net_income'];
   const block = (title, d) => {
@@ -992,7 +1001,34 @@ function renderPnl(){
   const arCard = `<div class="summary-grid" style="grid-template-columns:repeat(2,1fr);max-width:520px">
     <div class="sum-card"><div class="sum-num">${fmMoney(p.ar_balance)}</div><div class="sum-lbl">A/R balance</div></div>
     <div class="sum-card"><div class="sum-num" style="color:${arColor}">${ar}</div><div class="sum-lbl">A/R days</div></div></div>`;
-  el.innerHTML = warn + `<div class="chart-grid">${block('This week', p.week)}${block('Trailing 90 days', p.d90)}</div>` + arCard;
+  const months = Array.isArray(p.months_2026) ? p.months_2026 : [];
+  const profitMode = window.__pnlProfitMode === 'after_debt' ? 'after_debt' : 'operating';
+  const monthRows = months.map(function(m){
+    const profit = profitMode === 'after_debt' ? m.after_debt_service : (m.adjusted_earnings != null ? m.adjusted_earnings : m.net_operating_income);
+    return `<tr>
+      <td>${m.month || ''}</td>
+      <td>${fmMoney(m.income)}</td>
+      <td>${fmMoney(m.cogs)}</td>
+      <td>${fmMoney(m.gross_profit)}</td>
+      <td>${m.gm_pct == null ? '—' : m.gm_pct + '%'}</td>
+      <td>${fmMoney(m.expenses)}</td>
+      <td>${fmMoney(m.net_operating_income)}</td>
+      <td>${fmMoney(m.net_income)}</td>
+      <td>${fmMoney(m.adjusted_earnings)}</td>
+      <td>${fmMoney(m.principal_paid_est)}</td>
+      <td>${fmMoney(m.interest)}</td>
+      <td>${fmMoney(profit)}</td>
+      <td>${m.labor_pct == null ? '—' : m.labor_pct + '%'}</td>
+    </tr>`;
+  }).join('');
+  const monthTable = months.length ? `<div class="fin-score-toggle" role="group" aria-label="Profit view">
+      <button type="button" class="fin-tab${profitMode==='operating'?' active':''}" onclick="window.__pnlProfitMode='operating';renderPnl()">Operating (A)</button>
+      <button type="button" class="fin-tab${profitMode==='after_debt'?' active':''}" onclick="window.__pnlProfitMode='after_debt';renderPnl()">After debt service (B)</button>
+    </div>
+    <p class="sec-sub">A is net operating income plus the Trailblazers add-back. Interest is already in net operating income. B subtracts estimated principal only. Principal is a month-end balance-drop estimate.</p>
+    <div class="kpi-section"><div class="kpi-sec-hdr"><div class="kpi-sec-name">Monthly P&amp;L 2026</div></div>
+    <div style="overflow-x:auto"><table class="kpi-table"><thead><tr><th>Month</th><th>Income</th><th>COGS</th><th>Gross profit</th><th>GM %</th><th>Expenses</th><th>Net operating</th><th>Net income</th><th>A</th><th>Principal est.</th><th>Interest</th><th>${profitMode==='after_debt'?'B':'A'}</th><th>Labor %</th></tr></thead><tbody>${monthRows}</tbody></table></div></div>` : '<p class="cc-empty">Monthly P&amp;L is not stored yet.</p>';
+  el.innerHTML = warn + `<div class="chart-grid">${block('This week · weekly net income', p.week)}${block('Trailing 90 days', p.d90)}</div>` + monthTable + arCard;
 }
 
 function renderProj(){
@@ -1006,14 +1042,15 @@ function renderAll(){
   const cfg = COMPANIES[co]; const s = state[co];
   let hs = '';
   cfg.headerStats.forEach(st=>{
-    const v = getW(st.key,'w4');
-    hs += `<div class="hstat"><div class="val">${v?st.fmt(v):'—'}</div><div class="lbl">${st.label}</div></div>`;
+    const v = chartW(st.key,'w4');
+    hs += `<div class="hstat"><div class="val">${v==null?'—':st.fmt(v)}</div><div class="lbl">${st.label}</div></div>`;
   });
   document.getElementById('h-stats').innerHTML = hs;
 
   renderDashboard();
-  ['Sales','Finance'].forEach(renderKPITable);
+  (co === 'driven' ? ['Sales'] : ['Sales','Finance']).forEach(renderKPITable);
   if (co === 'driven' && window.CCOps && typeof db !== 'undefined') window.CCOps.open(db);
+  if (co === 'driven' && window.CCFinance && typeof db !== 'undefined') window.CCFinance.open(db);
   renderCharts();
   renderTasks();
   renderPnl();
@@ -1070,10 +1107,10 @@ function renderKPITable(tab){
   let rows = '';
   let phone = '';
   kpis.forEach(k=>{
-    const w1=getW(k.key,'w1'), w2=getW(k.key,'w2'), w3=getW(k.key,'w3'), w4=getW(k.key,'w4');
-    const status = w4 ? getStatus(w4,k) : 'n';
+    const w1=chartW(k.key,'w1'), w2=chartW(k.key,'w2'), w3=chartW(k.key,'w3'), w4=chartW(k.key,'w4');
+    const status = w4 == null ? 'n' : getStatus(w4,k);
     const chip = status==='g'?'<span class="status-chip st-g">On Target</span>':status==='a'?'<span class="status-chip st-a">Watch</span>':status==='r'?'<span class="status-chip st-r">Below Floor</span>':'<span class="status-chip st-n">No Data</span>';
-    const box = (week, val) => `<input type="number" inputmode="decimal" class="actual-inp ${val?getStatus(val,k):''}" value="${val||''}" aria-label="${k.label} ${week}" onchange="setW('${k.key}','${week}',this.value);debouncedSave();renderAll()">`;
+    const box = (week, val) => `<input type="number" inputmode="decimal" class="actual-inp ${val==null?'':getStatus(val,k)}" value="${val==null?'':val}" aria-label="${k.label} ${week}" onchange="setW('${k.key}','${week}',this.value);debouncedSave();renderAll()">`;
     rows += `<tr>
       <td class="kpi-name">${k.label}</td>
       <td class="kpi-floor">${kpiText(k.floor)}</td>
@@ -1087,7 +1124,7 @@ function renderKPITable(tab){
     </tr>`;
     phone += `<article class="kpi-card">
       <div class="kpi-card-top"><div class="kpi-name">${k.label}</div>${chip}</div>
-      <div class="kpi-now">${w4 ? fmtVal(w4) : '—'}</div>
+      <div class="kpi-now">${w4 == null ? '—' : fmtVal(w4)}</div>
       <div class="kpi-meta">Floor ${kpiText(k.floor)} · Target ${kpiText(k.target)}</div>
       ${sparkline(k.key, k)}
       <div class="kpi-weeks">

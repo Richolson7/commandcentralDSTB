@@ -28,6 +28,10 @@ Open **Sales**. Customer mix sits above the weekly KPI table.
 
 No customer names or sales dollars are written into this repository. After the migration is approved, the page reads them for the signed-in list only.
 
+## Finance
+
+Open **Finance** on Driven. The scorecard reads `cc_finance_scorecard()`. Monthly revenue, gross margin, labor, operating profit, and after-debt-service profit come from the QuickBooks monthly P&L on `dashboard_data`. Cash comes from `fin_weekly_log.cash_driven`. Trailblazers cash is not returned. The same function is the read path for any L10 finance scorecard that needs these numbers to match. Finance stays on the Command Center list: Rich, Dan Young, and Josh.
+
 ## Ops
 
 Open **Ops** on Driven. The tab reads quote stage history, vendor purchase orders, and deal delivery dates. Quote time is weekday hours from Working On Quote to Quote Sent, with a 4-hour target that goes live Jan 8, 2027. Vendor on-time stays blank until purchase orders have a promised date and a received date. On-time delivery uses the deal delivery date as the promise and `delivered_on` as the actual date. `delivery_method` is `own_truck` or `carrier` and stays blank until ops records it.
