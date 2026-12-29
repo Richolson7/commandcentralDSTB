@@ -122,6 +122,52 @@ assert.match(rankedHtml, /mkt-rank-top/);
 assert.match(rankedHtml, /#2/);
 assert.match(rankedHtml, /Not ranked/);
 assert.match(rankedHtml, /Mentioned/);
+assert.equal(CCMarketing.metricSource('Map/local: #1. Method: Google Search via WebFetch; Google Places local pack.', 'google', 'map'), 'Google');
+assert.equal(CCMarketing.metricSource('Organic: #1. Method: APPROXIMATE - Brave Search via WebFetch, not Google.', 'brave', 'organic'), 'Brave');
+assert.equal(CCMarketing.metricSource('Organic: #1. Method: APPROXIMATE - generic WebSearch tool, not Google.', 'google', 'organic'), 'Approx.');
+assert.equal(CCMarketing.metricState('Map/local: not checked. Method: NOT CHECKED - Google local pack unavailable.', 'map', null), 'unchecked');
+const mixed = CCMarketing.initialState('2026-12-29');
+mixed.google = [
+  {
+    week_of: '2026-12-28',
+    keyword: 'custom packaging River Falls WI',
+    town: 'River Falls WI',
+    engine: 'google',
+    map_pack_pos: 1,
+    organic_pos: null,
+    notes: 'Map/local: #1. Method: Google Search via WebFetch; Google Places local pack. | Organic: not found in top 10. Method: Google Search via WebFetch; first page only.'
+  },
+  {
+    week_of: '2026-12-28',
+    keyword: 'stretch film River Falls WI',
+    town: 'River Falls WI',
+    engine: 'google',
+    map_pack_pos: null,
+    organic_pos: null,
+    notes: 'Map/local: not checked. Method: NOT CHECKED - Google local pack unavailable. | Organic: not found in top 5. Method: APPROXIMATE - generic WebSearch tool, not Google.'
+  },
+  {
+    week_of: '2026-12-28',
+    keyword: 'stretch film River Falls WI',
+    town: 'River Falls WI',
+    engine: 'brave',
+    map_pack_pos: null,
+    organic_pos: 1,
+    notes: 'Map/local: not provided in baseline. | Organic: #1. Method: APPROXIMATE - Brave Search via WebFetch, not Google.'
+  }
+];
+const mixedHtml = CCMarketing.viewHtml(mixed);
+assert.match(mixedHtml, /Best available/);
+assert.match(mixedHtml, /Google rows/);
+assert.match(mixedHtml, /Brave rows/);
+assert.match(mixedHtml, /mkt-rank-src">Google</);
+assert.match(mixedHtml, /mkt-rank-src">Brave</);
+assert.match(mixedHtml, /#1/);
+mixed.rankEngine = 'google';
+const googleHtml = CCMarketing.viewHtml(mixed);
+assert.match(googleHtml, /mkt-rank-src">Approx\.</);
+assert.doesNotMatch(googleHtml, /stretch film River Falls WI[\s\S]*mkt-rank-src">Brave</);
+assert.equal((mixedHtml.match(/data-label="Town"/g) || []).length, 2);
 assert.doesNotMatch(rockHtml, /\$600/);
 assert.doesNotMatch(rockHtml, /30% gross margin|15% net/);
 state.showOwnerBudget = true;

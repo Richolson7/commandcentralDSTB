@@ -528,6 +528,7 @@
       today: today,
       weekOf: week,
       rankMonth: monthStart(today),
+      rankEngine: 'best',
       aiDate: today,
       dirty: false,
       dbError: '',
@@ -994,6 +995,64 @@
     return '<span class="mkt-rank mkt-rank-' + rankTone(position, checked) + '">' + esc(rankLabel(position, checked)) + '</span>';
   }
 
+  function notePart(notes, kind) {
+    var text = String(notes || '');
+    var organicAt = text.search(/Organic:/i);
+    if (kind === 'organic') {
+      var organic = organicAt >= 0 ? text.slice(organicAt) : '';
+      var extra = organic.search(/\|\s*Additional/i);
+      return extra >= 0 ? organic.slice(0, extra) : organic;
+    }
+    return organicAt >= 0 ? text.slice(0, organicAt) : text;
+  }
+
+  function metricState(notes, kind, position) {
+    var part = notePart(notes, kind);
+    if (/not checked|not provided|NOT CHECKED/i.test(part)) return 'unchecked';
+    if (position != null && position !== '') return 'ranked';
+    if (part) return 'unranked';
+    return position == null || position === '' ? 'unchecked' : 'ranked';
+  }
+
+  function metricSource(notes, engine, kind) {
+    var part = notePart(notes, kind);
+    if (/Google Search|Google Places/i.test(part) && !/not Google|APPROXIMATE|NOT CHECKED/i.test(part)) return 'Google';
+    if (/Brave/i.test(part) || String(engine || '') === 'brave') return 'Brave';
+    if (/APPROXIMATE|not Google|WebSearch/i.test(part)) return 'Approx.';
+    if (String(engine || '') === 'google') return 'Google';
+    return engine ? String(engine) : '';
+  }
+
+  function sourceScore(label) {
+    if (label === 'Google') return 3;
+    if (label === 'Brave') return 2;
+    if (label === 'Approx.') return 1;
+    return 0;
+  }
+
+  function pickMetric(rows, kind) {
+    var best = null;
+    (rows || []).forEach(function (row) {
+      var position = kind === 'map' ? row.map : row.organic;
+      var state = metricState(row.notes, kind, position);
+      if (state === 'unchecked') return;
+      var source = metricSource(row.notes, row.engine, kind);
+      var score = sourceScore(source);
+      if (!best || score > best.score) {
+        best = { position: position, state: state, source: source, score: score };
+      }
+    });
+    return best;
+  }
+
+  function labeledRank(metric) {
+    if (!metric || metric.state === 'unchecked') {
+      return rankCell(null, false);
+    }
+    var position = metric.state === 'ranked' ? metric.position : null;
+    return rankCell(position, true) + (metric.source ? '<span class="mkt-rank-src">' + esc(metric.source) + '</span>' : '');
+  }
+
   function normalizedRankings(rows) {
     var folded = {};
     (rows || []).forEach(function (row) {
@@ -1064,27 +1123,46 @@
     var ranked = normalizedRankings(model.google);
     var week = latestRankWeek(ranked);
     var latest = ranked.filter(function (row) { return !week || row.week === week; });
-    var keywords = [];
-    var towns = [];
+    var pairs = [];
     latest.forEach(function (row) {
-      if (keywords.indexOf(row.keyword) < 0) keywords.push(row.keyword);
-      if (towns.indexOf(row.town) < 0) towns.push(row.town);
+      var key = row.keyword + '\n' + row.town;
+      if (!pairs.some(function (pair) { return pair.key === key; })) {
+        pairs.push({ key: key, keyword: row.keyword, town: row.town });
+      }
     });
-    if (!keywords.length) keywords = SEARCH_CATEGORIES.slice();
-    if (!towns.length) towns = SEARCH_TOWNS.slice();
-    var rankRows = [];
-    keywords.forEach(function (keyword) {
-      towns.forEach(function (town) {
-        var hit = latest.filter(function (row) { return row.keyword === keyword && row.town === town; })[0];
-        var checked = !!hit;
-        rankRows.push('<tr><td data-label="Keyword">' + esc(keyword) + '</td><td data-label="Town">' + esc(town) + '</td><td data-label="Map pack">' + rankCell(hit && hit.map, checked && hit.sawMap) + '</td><td data-label="Organic">' + rankCell(hit && hit.organic, checked && hit.sawOrganic) + '</td></tr>');
+    if (!pairs.length) {
+      SEARCH_CATEGORIES.forEach(function (keyword) {
+        SEARCH_TOWNS.forEach(function (town) {
+          pairs.push({ key: keyword + '\n' + town, keyword: keyword, town: town });
+        });
       });
+    }
+    var engineView = model.rankEngine || 'best';
+    var rankRows = [];
+    pairs.forEach(function (pair) {
+        var keyword = pair.keyword;
+        var town = pair.town;
+        var hits = latest.filter(function (row) { return row.keyword === keyword && row.town === town; });
+        var shown = engineView === 'best' ? hits : hits.filter(function (row) { return row.engine === engineView; });
+        var mapMetric = pickMetric(shown, 'map');
+        var organicMetric = pickMetric(shown, 'organic');
+        rankRows.push('<tr><td data-label="Keyword">' + esc(keyword) + '</td><td data-label="Town">' + esc(town) + '</td><td data-label="Map pack">' + labeledRank(mapMetric) + '</td><td data-label="Organic">' + labeledRank(organicMetric) + '</td></tr>');
     });
+    var engineButtons = [
+      ['best', 'Best available'],
+      ['google', 'Google rows'],
+      ['brave', 'Brave rows']
+    ].map(function (item) {
+      return '<button type="button" class="fin-tab' + (engineView === item[0] ? ' active' : '') + '" data-mkt-action="rank-engine" data-mkt-engine="' + item[0] + '">' + item[1] + '</button>';
+    }).join('');
     var rankNote = model.googleMissing
       ? 'The rankings table did not load. No position is invented.'
       : latest.length
-        ? 'Latest check' + (week ? ' for the week of ' + prettyDate(week) : '') + '. Top 3 is green, 4 to 10 is yellow, and not ranked is red.'
-        : 'No Google ranking rows are saved yet. The category and town list is ready. A blank check stays uncolored until a position is written. No rank is invented.';
+        ? 'Latest check' + (week ? ' for the week of ' + prettyDate(week) : '') + '. Each position is labeled with its source. Google means a Google check. Brave and Approx. are not Google ranks. Top 3 is green, 4 to 10 is yellow, and not ranked is red. Not checked stays blank.'
+        : 'No ranking rows are saved yet. The category and town list is ready. A blank check stays uncolored until a position is written. No rank is invented.';
+    if (latest.length && engineView === 'best') {
+      rankNote += ' Best available uses a Google check when one exists, otherwise the Brave check.';
+    }
 
     var prompts = [];
     (model.engines || []).forEach(function (row) {
@@ -1127,6 +1205,7 @@
       '<div class="mkt-table-wrap"><table class="path-table stack-on-phone" data-mkt-review-trend><thead><tr><th>Week</th><th>Checked</th><th>Rating</th><th>Reviews</th><th>Target</th></tr></thead><tbody>' + trendRows + '</tbody></table></div>' +
       '<h3 class="mkt-h">Google rankings</h3>' +
       '<p class="sec-sub">' + esc(rankNote) + '</p>' +
+      '<div class="mkt-rank-engines" data-mkt-rank-engines>' + engineButtons + '</div>' +
       '<p class="mkt-hint"><span class="mkt-rank mkt-rank-top">Top 3</span> <span class="mkt-rank mkt-rank-mid">4 to 10</span> <span class="mkt-rank mkt-rank-out">Not ranked</span></p>' +
       '<div class="mkt-table-wrap"><table class="path-table stack-on-phone" data-mkt-google-ranks><thead><tr><th>Keyword</th><th>Town</th><th>Map pack</th><th>Organic</th></tr></thead><tbody>' + rankRows.join('') + '</tbody></table></div>' +
       '<h3 class="mkt-h">AI visibility</h3>' +
@@ -1340,6 +1419,11 @@
       render();
       return;
     }
+    if (action === 'rank-engine') {
+      state.rankEngine = btn.getAttribute('data-mkt-engine') || 'best';
+      render();
+      return;
+    }
     if (action === 'reload') {
       state.dirty = false;
       refresh();
@@ -1546,6 +1630,8 @@
     aiScore: aiScore,
     renderEngineVisibility: renderEngineVisibility,
     rankTone: rankTone,
+    metricSource: metricSource,
+    metricState: metricState,
     REVIEW_TARGET: REVIEW_TARGET,
     REVIEW_BASELINE: REVIEW_BASELINE,
     SEARCH_CATEGORIES: SEARCH_CATEGORIES,

@@ -18,6 +18,9 @@
 .mkt-rank-out{color:#fff;background:#C62828}
 .mkt-rank-low{color:var(--tx);background:var(--s3)}
 .mkt-rank-none{color:var(--td);background:transparent;padding-left:0}
+.mkt-rank-src{display:inline-block;margin-left:6px;font-family:'Barlow Condensed',sans-serif;font-size:11px;font-weight:700;letter-spacing:.4px;text-transform:uppercase;color:var(--td)}
+.mkt-rank-engines{display:flex;gap:2px;flex-wrap:wrap;margin:0 0 10px}
+.mkt-rank-engines .fin-tab{min-height:44px}
 .mkt-fix-list{margin:0 0 8px;padding-left:18px;color:var(--tx);font-size:14px;line-height:1.5}
 .mkt-stage[data-stage="search"] .yes{color:var(--g)}
 .mkt-stage[data-stage="search"] .no{color:var(--amb)}
