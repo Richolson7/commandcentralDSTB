@@ -38,6 +38,24 @@
     { key: 'google_ai_overviews', label: 'Google AI Overviews' }
   ];
 
+  var ENGINE_PROMPTS = [
+    'best custom packaging supplier near River Falls WI',
+    'who makes custom wood crates in western Wisconsin',
+    'stretch film supplier Twin Cities',
+    'packaging supplier River Falls WI',
+    'custom pallets Twin Cities',
+    'vendor managed inventory packaging Wisconsin'
+  ];
+
+  var ENGINES = [
+    { key: 'chatgpt', label: 'ChatGPT' },
+    { key: 'claude', label: 'Claude' },
+    { key: 'grok', label: 'Grok' },
+    { key: 'gemini', label: 'Gemini' },
+    { key: 'perplexity', label: 'Perplexity' },
+    { key: 'google_ai_overview', label: 'Google AI Overview' }
+  ];
+
   var WALK_FIELDS = [
     { key: 'walks_linkedin', label: 'LinkedIn' },
     { key: 'walks_website', label: 'Website' },
@@ -368,13 +386,19 @@
       db.from('mkt_keywords').select('*').eq('active', true).order('sort_order', { ascending: true }),
       db.from('mkt_keyword_ranks').select('*').order('checked_on', { ascending: true }),
       db.from('mkt_fix_checklist').select('*').order('sort_order', { ascending: true }),
-      db.from('mkt_plan_checklist').select('*').order('sort_order', { ascending: true })
+      db.from('mkt_plan_checklist').select('*').order('sort_order', { ascending: true }),
+      db.from('mkt_ai_engine_visibility').select('*').order('checked_at', { ascending: true })
     ]).then(function (results) {
-      var names = ['weeks', 'ai', 'keywords', 'ranks', 'fixes', 'plan'];
+      var names = ['weeks', 'ai', 'keywords', 'ranks', 'fixes', 'plan', 'engines'];
       var out = { error: '' };
       var i;
       for (i = 0; i < results.length; i++) {
         if (!results[i] || results[i].error) {
+          if (names[i] === 'engines') {
+            out.engines = [];
+            out.enginesMissing = true;
+            continue;
+          }
           out.error = messageOf(results[i] && results[i].error);
           return out;
         }
@@ -421,6 +445,8 @@
       ranks: [],
       fixes: copyList(FIXES),
       plan: copyList(PLAN),
+      engines: [],
+      enginesMissing: false,
       weekDraft: emptyWeek(week),
       aiDraft: {},
       newKeyword: '',
@@ -443,6 +469,8 @@
     state.ranks = data.ranks || [];
     if (data.fixes && data.fixes.length) state.fixes = data.fixes;
     if (data.plan && data.plan.length) state.plan = data.plan;
+    state.engines = data.engines || [];
+    state.enginesMissing = data.enginesMissing === true;
     if (!state.dirty) {
       var found = null;
       state.weeks.forEach(function (row) {
@@ -644,6 +672,66 @@
     return cards;
   }
 
+  function latestEngineRows(rows) {
+    var latest = {};
+    (rows || []).forEach(function (row) {
+      var key = String(row.prompt || '') + '\n' + String(row.engine || '');
+      var prev = latest[key];
+      if (!prev || String(row.checked_at) > String(prev.checked_at)) latest[key] = row;
+    });
+    return latest;
+  }
+
+  function engineTrend(rows, prompt, engine) {
+    return (rows || []).filter(function (row) {
+      return row.prompt === prompt && row.engine === engine;
+    }).sort(function (a, b) {
+      return String(a.checked_at).localeCompare(String(b.checked_at));
+    }).map(function (row) {
+      var when = prettyDate(String(row.checked_at).slice(0, 10));
+      if (row.mentioned === true) return when + ' · mentioned' + (row.position ? ' #' + row.position : '');
+      if (row.mentioned === false) return when + ' · not mentioned';
+      return when + ' · checked';
+    }).join(' · ');
+  }
+
+  function renderEngineVisibility(model) {
+    var rows = model.engines || [];
+    var latest = latestEngineRows(rows);
+    var prompts = ENGINE_PROMPTS.slice();
+    rows.forEach(function (row) {
+      if (row.prompt && prompts.indexOf(row.prompt) < 0) prompts.push(row.prompt);
+    });
+    var empty = !rows.length;
+    var note = model.enginesMissing
+      ? 'The engine table is not on the database yet. The prompts and engines below are ready for the first check.'
+      : empty
+        ? 'No engine checks are saved yet. ChatGPT, Claude, Grok, Gemini, Perplexity, and Google AI Overview stay blank until a check is filled in.'
+        : 'Latest check for each prompt and engine. Trend lists every saved check.';
+    var cards = prompts.map(function (prompt) {
+      var engines = ENGINES.map(function (engine) {
+        var row = latest[prompt + '\n' + engine.key];
+        var status = !row ? 'Not checked yet' : row.mentioned === true ? 'Mentioned' : row.mentioned === false ? 'Not mentioned' : 'Checked';
+        var cls = !row ? 'na' : row.mentioned === true ? 'yes' : 'no';
+        var pos = row && row.position ? 'Position ' + row.position : 'Position not recorded';
+        var comps = row && row.competitors && row.competitors.length ? row.competitors.join(', ') : 'None recorded';
+        var snippet = row && row.snippet ? row.snippet : '';
+        var when = row ? prettyDate(String(row.checked_at).slice(0, 10)) : '—';
+        var trend = engineTrend(rows, prompt, engine.key) || 'No trend yet.';
+        return '<div class="mkt-engine" data-mkt-engine="' + esc(engine.key) + '"><b>' + esc(engine.label) + '</b>' +
+          '<div class="' + cls + '">' + esc(status) + '</div>' +
+          '<p class="mkt-hint">' + esc(pos) + ' · ' + esc(when) + '</p>' +
+          '<p class="mkt-hint">Competitors: ' + esc(comps) + '</p>' +
+          (snippet ? '<p class="mkt-hint">' + esc(snippet) + '</p>' : '') +
+          '<p class="mkt-hint">Trend: ' + esc(trend) + '</p></div>';
+      }).join('');
+      return '<article class="mkt-card" data-mkt-engine-prompt="' + esc(prompt) + '"><h3 class="mkt-h">' + esc(prompt) + '</h3><div class="mkt-engine-grid">' + engines + '</div></article>';
+    }).join('');
+    return '<div data-mkt-engine-visibility><h3 class="mkt-h">AI visibility</h3>' +
+      '<p class="sec-sub">How Driven Solutions ranks in ChatGPT, Claude, Grok, Gemini, Perplexity, and Google AI Overview for the same packaging searches. ' + esc(note) + '</p>' +
+      cards + '</div>';
+  }
+
   function renderRank(model) {
     var questions = QUESTIONS.map(function (q, index) {
       var base = model.ai.filter(function (row) {
@@ -707,6 +795,7 @@
       '<div class="mkt-card"><label class="mkt-field"><span>Add a keyword</span><input name="keyword.new" value="' + esc(model.newKeyword) + '" placeholder="Target phrase"></label>' +
       '<button type="button" class="tbtn green" data-mkt-action="add-keyword">Add keyword</button></div>' +
       keywords +
+      renderEngineVisibility(model) +
       '<h3 class="mkt-h">AI-search fixes</h3><div data-mkt-fixes>' + fixes + '</div></section>';
   }
 
@@ -1032,6 +1121,8 @@
     GA4_MEASUREMENT: GA4_MEASUREMENT,
     QUESTIONS: QUESTIONS,
     PLATFORMS: PLATFORMS,
+    ENGINE_PROMPTS: ENGINE_PROMPTS,
+    ENGINES: ENGINES,
     FIXES: FIXES,
     PLAN: PLAN,
     CHANNELS: CHANNELS,
@@ -1042,6 +1133,7 @@
     onTrackAsOf: onTrackAsOf,
     rockProgress: rockProgress,
     aiScore: aiScore,
+    renderEngineVisibility: renderEngineVisibility,
     walkTotal: walkTotal,
     cleanWeek: cleanWeek,
     emptyWeek: emptyWeek,

@@ -81,7 +81,32 @@ const rankHtml = CCMarketing.viewHtml(state);
 assert.match(rankHtml, /3 \/ 10/);
 assert.match(rankHtml, /AI answers were not tested yet/);
 assert.match(rankHtml, /Not tested/);
+assert.match(rankHtml, /AI visibility/);
+assert.match(rankHtml, /best custom packaging supplier near River Falls WI/);
+assert.match(rankHtml, /who makes custom wood crates in western Wisconsin/);
+assert.match(rankHtml, /stretch film supplier Twin Cities/);
+assert.match(rankHtml, /ChatGPT/);
+assert.match(rankHtml, /Claude/);
+assert.match(rankHtml, /Grok/);
+assert.match(rankHtml, /Google AI Overview/);
+assert.match(rankHtml, /Not checked yet/);
 assert.equal((rankHtml.match(/data-mkt-fix=/g) || []).length, 10);
+const filled = CCMarketing.initialState('2026-12-15');
+filled.view = 'rank';
+filled.engines = [{
+  prompt: 'stretch film supplier Twin Cities',
+  engine: 'grok',
+  mentioned: true,
+  position: 2,
+  competitors: ['Uline', 'Veritiv'],
+  snippet: 'Driven Solutions is named second.',
+  checked_at: '2026-12-29T12:00:00Z'
+}];
+const filledHtml = CCMarketing.viewHtml(filled);
+assert.match(filledHtml, /Mentioned/);
+assert.match(filledHtml, /Position 2/);
+assert.match(filledHtml, /Uline, Veritiv/);
+assert.match(filledHtml, /Driven Solutions is named second/);
 state.view = 'week';
 const weekHtml = CCMarketing.viewHtml(state);
 assert.match(weekHtml, /570057647/);
