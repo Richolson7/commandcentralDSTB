@@ -32,6 +32,14 @@
 .mkt-bar i{display:block;height:10px;background:var(--g);border-radius:99px}
 .mkt-bar b{color:var(--tx);font-family:'DM Mono',monospace;font-weight:500}
 .mkt-ai-row{background:var(--s);border:1px solid var(--br);border-radius:4px;padding:12px;margin:0 0 8px}
+.mkt-engine-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:8px}
+.mkt-engine{background:var(--s);border:1px solid var(--br);border-radius:4px;padding:10px}
+.mkt-engine b{display:block;font-family:'Barlow Condensed',sans-serif;letter-spacing:.4px;text-transform:uppercase;font-size:12px;color:var(--td)}
+.mkt-engine .yes{color:var(--g)}
+.mkt-engine .no{color:var(--amb)}
+.mkt-engine .na{color:var(--tm)}
+@media (max-width:720px){.mkt-engine-grid{grid-template-columns:1fr 1fr}}
+@media (max-width:420px){.mkt-engine-grid{grid-template-columns:1fr}}
 .mkt-plats{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
 .mkt-call{font-family:'Barlow Condensed',sans-serif;font-weight:700;letter-spacing:.4px;white-space:nowrap}
 .mkt-call.keep{color:var(--g)}

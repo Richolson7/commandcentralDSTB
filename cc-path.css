@@ -1,0 +1,116 @@
+/* Growth Path flow. Colors match the Driven CRM dark palette. */
+#panel-path {
+  --crm-sales: #87FC60;
+  --crm-ops: #6CC4FF;
+  --crm-acct: #C9A6FF;
+  --crm-cs: #FFB347;
+  --crm-train: #FF7A90;
+  --crm-admin: #5EEAD4;
+}
+#path-mount .path-flow {
+  position: sticky;
+  top: 0;
+  z-index: 6;
+  display: flex;
+  gap: 2px;
+  overflow-x: auto;
+  margin: 0 0 16px;
+  padding: 0 0 2px;
+  background: #030505;
+  border-bottom: 2px solid var(--br);
+}
+#path-mount .path-flow a {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 8px 12px 8px 10px;
+  border-left: 4px solid transparent;
+  border-radius: 0 6px 6px 0;
+  color: var(--td);
+  font-family: 'Barlow Condensed', sans-serif;
+  font-weight: 700;
+  font-size: 12px;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  text-decoration: none;
+  white-space: nowrap;
+}
+#path-mount .path-flow a[data-stage="docs"] { border-left-color: var(--crm-admin); }
+#path-mount .path-flow a[data-stage="now"] { border-left-color: var(--crm-admin); }
+#path-mount .path-flow a[data-stage="going"] { border-left-color: var(--crm-sales); }
+#path-mount .path-flow a[data-stage="sales"] { border-left-color: var(--crm-sales); }
+#path-mount .path-flow a[data-stage="marketing"] { border-left-color: var(--crm-train); }
+#path-mount .path-flow a[data-stage="who"] { border-left-color: var(--crm-cs); }
+#path-mount .path-flow a[data-stage="rhythm"] { border-left-color: var(--crm-ops); }
+#path-mount .path-flow a[data-stage="cash"] { border-left-color: var(--crm-acct); }
+#path-mount .path-flow a[data-stage="next"] { border-left-color: var(--crm-sales); }
+#path-mount .path-flow a[data-stage="l10"] { border-left-color: var(--crm-ops); }
+#path-mount .path-flow a:hover,
+#path-mount .path-flow a.is-current { color: var(--tx); background: var(--s2); }
+#path-mount .path-flow a[data-stage="docs"].is-current,
+#path-mount .path-flow a[data-stage="now"].is-current { color: var(--crm-admin); background: color-mix(in srgb, var(--crm-admin) 16%, #121818); }
+#path-mount .path-flow a[data-stage="going"].is-current,
+#path-mount .path-flow a[data-stage="sales"].is-current,
+#path-mount .path-flow a[data-stage="next"].is-current { color: var(--crm-sales); background: color-mix(in srgb, var(--crm-sales) 16%, #121818); }
+#path-mount .path-flow a[data-stage="marketing"].is-current { color: var(--crm-train); background: color-mix(in srgb, var(--crm-train) 16%, #121818); }
+#path-mount .path-flow a[data-stage="who"].is-current { color: var(--crm-cs); background: color-mix(in srgb, var(--crm-cs) 18%, #121818); }
+#path-mount .path-flow a[data-stage="rhythm"].is-current,
+#path-mount .path-flow a[data-stage="l10"].is-current { color: var(--crm-ops); background: color-mix(in srgb, var(--crm-ops) 16%, #121818); }
+#path-mount .path-flow a[data-stage="cash"].is-current { color: var(--crm-acct); background: color-mix(in srgb, var(--crm-acct) 18%, #121818); }
+
+#path-mount .path-stage {
+  margin: 0 0 22px;
+  padding: 0 0 8px;
+  border-top: 3px solid var(--stage, var(--g));
+}
+#path-mount .path-stage[data-stage="docs"],
+#path-mount .path-stage[data-stage="now"] { --stage: var(--crm-admin); }
+#path-mount .path-stage[data-stage="going"],
+#path-mount .path-stage[data-stage="sales"],
+#path-mount .path-stage[data-stage="next"] { --stage: var(--crm-sales); }
+#path-mount .path-stage[data-stage="marketing"] { --stage: var(--crm-train); }
+#path-mount .path-stage[data-stage="who"] { --stage: var(--crm-cs); }
+#path-mount .path-stage[data-stage="rhythm"],
+#path-mount .path-stage[data-stage="l10"] { --stage: var(--crm-ops); }
+#path-mount .path-stage[data-stage="cash"] { --stage: var(--crm-acct); }
+#path-mount .path-stage > .kpi-sec-hdr {
+  margin: 0 0 12px;
+  border-bottom-color: var(--stage);
+}
+#path-mount .path-stage > .kpi-sec-hdr .kpi-sec-name { color: var(--stage); }
+#path-mount .path-stage .sec-title { color: var(--stage); }
+#path-mount .path-stage .path-card::before,
+#path-mount .path-stage .goal-card::before { background: var(--stage); }
+#path-mount .path-summary { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+#path-mount .path-summary .sum-card::before { background: var(--crm-sales); }
+#path-mount .path-doc-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+#path-mount .path-doc {
+  background: var(--s2);
+  border: 1px solid var(--br);
+  border-left: 4px solid var(--crm-admin);
+  border-radius: 4px;
+  padding: 12px 14px;
+}
+#path-mount .path-doc h3 {
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: 16px;
+  letter-spacing: .4px;
+  margin: 0 0 4px;
+  color: var(--tx);
+}
+#path-mount .path-doc p { font-size: 12.5px; color: var(--td); line-height: 1.45; margin: 0 0 8px; }
+#path-mount .path-doc-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+#path-mount .path-live-empty { color: var(--td); font-size: 13px; padding: 8px 0; }
+@media (max-width: 980px) {
+  #path-mount .path-summary { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  #path-mount .path-doc-grid { grid-template-columns: 1fr; }
+}
+@media (max-width: 480px) {
+  #path-mount .path-flow { flex-wrap: wrap; overflow: visible; }
+  #path-mount .path-summary { grid-template-columns: 1fr 1fr; }
+}

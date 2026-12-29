@@ -12,7 +12,8 @@
       mkt_keywords: (source.keywords || []).map(copy),
       mkt_keyword_ranks: (source.ranks || []).map(copy),
       mkt_fix_checklist: (source.fixes || []).map(copy),
-      mkt_plan_checklist: (source.plan || []).map(copy)
+      mkt_plan_checklist: (source.plan || []).map(copy),
+      mkt_ai_engine_visibility: (source.engines || []).map(copy)
     };
     var seq = 100;
 

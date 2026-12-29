@@ -16,6 +16,7 @@
 <script src="cc-lock.js"></script>
 <link rel="stylesheet" href="cc-gate.css">
 <link rel="stylesheet" href="cc-marketing.css">
+<link rel="stylesheet" href="cc-path.css">
 
 <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Barlow:wght@400;500;600;700&family=Barlow+Condensed:wght@600;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -374,13 +375,13 @@ body{background:var(--dk);color:var(--tx);font-family:'Barlow',sans-serif;font-s
   <select id="section-jump" class="section-jump" aria-label="Section"></select>
 </label>
 <div class="tabs" id="main-tabs">
+  <div class="tab" data-panel="Finance" data-cc-section="finance" onclick="showPanel('Finance',this)">💰 Finance</div>
   <div class="tab active" data-panel="dashboard" data-cc-section="dashboard" onclick="showPanel('dashboard',this)">📊 Dashboard</div>
   <div class="tab" id="tab-path" data-panel="path" data-cc-section="path" onclick="showPanel('path',this)">🎯 Path</div>
   <div class="tab" id="tab-budget" data-panel="budget" data-cc-section="budget" onclick="showPanel('budget',this)">💵 Budget</div>
   <div class="tab" data-panel="Sales" data-cc-section="sales" onclick="showPanel('Sales',this)">📋 Sales</div>
   <div class="tab" id="tab-marketing" data-panel="marketing" data-cc-section="marketing" onclick="openMarketing(event)">📣 Marketing</div>
   <div class="tab" data-panel="Ops" data-cc-section="ops" onclick="showPanel('Ops',this)">⚙️ Ops</div>
-  <div class="tab" data-panel="Finance" data-cc-section="finance" onclick="showPanel('Finance',this)">💰 Finance</div>
   <div class="tab" id="tab-fin-desk" data-panel="findesk" data-cc-section="finance_desk" onclick="openFinanceDesk(event)">🏦 Finance Desk</div>
   <div class="tab" id="tab-margins" data-panel="margins" data-cc-section="margins" onclick="openMargins(event)">📐 Margins</div>
   <div class="tab" data-panel="pnl" data-cc-section="pnl" onclick="showPanel('pnl',this)">🧾 P&amp;L</div>
@@ -394,7 +395,7 @@ body{background:var(--dk);color:var(--tx);font-family:'Barlow',sans-serif;font-s
   <div class="panel active" id="panel-dashboard" data-cc-section="dashboard"><div id="dash-content"></div></div>
   <div class="panel" id="panel-path" data-cc-section="path">
     <div class="sec-title">Growth Path</div>
-    <div class="sec-sub">Owner only until Rich opens it. This file does not keep the path, the seats, or the goals.</div>
+    <div class="sec-sub">Owner only until Rich opens it. The 2027 plan loads after sign-in. This file does not keep the path, the seats, the rocks, or the plan documents.</div>
     <div id="path-mount"><p class="cc-empty">The Path loads from the private database after sign-in. It is empty until that content is stored.</p></div>
   </div>
   <div class="panel" id="panel-budget" data-cc-section="budget">
@@ -521,6 +522,7 @@ body{background:var(--dk);color:var(--tx);font-family:'Barlow',sans-serif;font-s
 <script>window.CC_GATE_MANUAL = true;</script>
 <script src="cc-gate.js"></script>
 <script src="cc-marketing.js"></script>
+<script src="cc-path.js"></script>
 <script>
 // ══════════════════════════════════════════════════════════
 // SUPABASE
@@ -767,8 +769,7 @@ function syncFinanceNav(){
   if (margins) margins.style.display = show ? '' : 'none';
   if (marketing) marketing.hidden = !show || !sectionAllowed('marketing');
   if (!show && (currentTab==='findesk' || currentTab==='margins' || currentTab==='marketing')){
-    const dash = document.querySelector('#main-tabs .tab');
-    showPanel('dashboard', dash);
+    landOnFirstVisibleTab();
   }
   syncSectionJump();
 }
@@ -812,13 +813,24 @@ function syncPathTab(){
   if (!tab) return;
   tab.hidden = co !== 'driven' || !sectionAllowed('path');
   if (tab.hidden && currentTab === 'path') {
-    const dash = document.querySelector('#main-tabs .tab');
-    showPanel('dashboard', dash);
+    landOnFirstVisibleTab();
   }
 }
 
 function tabVisible(tab){
   return tab && !tab.hidden && tab.style.display !== 'none';
+}
+function firstVisibleTab(){
+  return Array.from(document.querySelectorAll('#main-tabs .tab')).find(tabVisible) || null;
+}
+function landOnFirstVisibleTab(){
+  const tab = firstVisibleTab();
+  if (!tab) return;
+  const id = tab.dataset.panel;
+  if (id === 'findesk') openFinanceDesk();
+  else if (id === 'marketing') openMarketing();
+  else if (id === 'margins') openMargins();
+  else showPanel(id, tab);
 }
 function syncSectionJump(){
   const sel = document.getElementById('section-jump');
@@ -1422,8 +1434,10 @@ function applySectionVisibility(){
     el.hidden = !ok;
   });
   syncPathTab();
-  if (currentTab === 'marketing' && !sectionAllowed('marketing')) {
-    showPanel('dashboard', document.querySelector('#main-tabs .tab'));
+  if (currentTab && !sectionAllowed(currentTab)) {
+    landOnFirstVisibleTab();
+  } else if (currentTab === 'marketing' && !sectionAllowed('marketing')) {
+    landOnFirstVisibleTab();
   }
   syncSectionJump();
 }
@@ -1470,7 +1484,10 @@ function mountPrivate(id, payload){
   const html = payload && (payload.html || '');
   host.innerHTML = html ? CCAccess.sanitizeHtml(html) : '<p class="cc-empty">Nothing is stored for this section yet.</p>';
   labelWideTables(host);
-  if (id === 'path-mount') bindSeatChecks();
+  if (id === 'path-mount') {
+    bindSeatChecks();
+    if (window.CCPath) window.CCPath.mount(host, db);
+  }
 }
 
 function renderBudget(payload){
