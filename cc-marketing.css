@@ -11,6 +11,17 @@
 .mkt-stage[data-stage="who"]{--stage:var(--crm-sales)}
 .mkt-stage[data-stage="touches"]{--stage:var(--crm-ops)}
 .mkt-stage[data-stage="google"]{--stage:var(--crm-admin)}
+.mkt-stage[data-stage="search"]{--stage:var(--crm-admin)}
+.mkt-rank{display:inline-block;font-family:'DM Mono',monospace;font-size:12px;font-weight:500;border-radius:3px;padding:2px 6px}
+.mkt-rank-top{color:#0A1A08;background:#39FF14}
+.mkt-rank-mid{color:#1A1200;background:#FFD600}
+.mkt-rank-out{color:#fff;background:#C62828}
+.mkt-rank-low{color:var(--tx);background:var(--s3)}
+.mkt-rank-none{color:var(--td);background:transparent;padding-left:0}
+.mkt-fix-list{margin:0 0 8px;padding-left:18px;color:var(--tx);font-size:14px;line-height:1.5}
+.mkt-stage[data-stage="search"] .yes{color:var(--g)}
+.mkt-stage[data-stage="search"] .no{color:var(--amb)}
+.mkt-stage[data-stage="search"] .na{color:var(--tm)}
 .mkt-stage .kpi-sec-hdr{border-bottom-color:var(--stage)}
 .mkt-stage .kpi-sec-name{color:var(--stage)}
 .mkt-summary{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:0 0 14px}

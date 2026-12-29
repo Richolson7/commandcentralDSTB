@@ -15,6 +15,7 @@
       mkt_plan_checklist: (source.plan || []).map(copy),
       mkt_ai_engine_visibility: (source.engines || []).map(copy),
       mkt_google_rankings: (source.google || []).map(copy),
+      mkt_gbp_reviews: (source.reviews || []).map(copy),
       crm_activity: (source.activity || []).map(copy),
       crm_companies: (source.companies || []).map(copy),
       crm_deals: (source.deals || []).map(copy),

@@ -82,9 +82,46 @@ assert.match(rockHtml, /8 marketing-sourced line walks/);
 assert.match(rockHtml, /Brand reach/);
 assert.match(rockHtml, /Who we talk to/);
 assert.match(rockHtml, /2,880 touches/);
+assert.match(rockHtml, /Search &amp; Reviews/);
 assert.match(rockHtml, /Google rankings/);
-assert.match(rockHtml, /custom packaging River Falls WI/);
-assert.match(rockHtml, /Not checked yet/);
+assert.match(rockHtml, /5\.0/);
+assert.match(rockHtml, /data-mkt-review-count>3</);
+assert.match(rockHtml, /Target: 25 reviews by the end of Q1 2027/);
+assert.match(rockHtml, /custom packaging/);
+assert.match(rockHtml, /St\. Paul/);
+assert.match(rockHtml, /wood-crates returns 404/);
+assert.match(rockHtml, /corrugated-boxes returns 404/);
+assert.match(rockHtml, /shrink-film returns 404/);
+assert.match(rockHtml, /MapQuest/);
+assert.match(rockHtml, /Grok/);
+assert.match(rockHtml, /ChatGPT/);
+assert.match(rockHtml, /Claude/);
+assert.match(rockHtml, /Not checked/);
+assert.equal(CCMarketing.rankTone(2, true), 'top');
+assert.equal(CCMarketing.rankTone(7, true), 'mid');
+assert.equal(CCMarketing.rankTone(null, true), 'out');
+assert.equal(CCMarketing.rankTone(null, false), 'none');
+const ranked = CCMarketing.initialState('2026-12-29');
+ranked.google = [{
+  week_of: '2026-12-28',
+  keyword: 'custom packaging',
+  town: 'River Falls',
+  engine: 'google',
+  map_pack_pos: 2,
+  organic_pos: null,
+  notes: ''
+}];
+ranked.engines = [{
+  prompt: 'packaging supplier River Falls WI',
+  engine: 'grok',
+  mentioned: true,
+  checked_at: '2026-12-29T12:00:00Z'
+}];
+const rankedHtml = CCMarketing.viewHtml(ranked);
+assert.match(rankedHtml, /mkt-rank-top/);
+assert.match(rankedHtml, /#2/);
+assert.match(rankedHtml, /Not ranked/);
+assert.match(rankedHtml, /Mentioned/);
 assert.doesNotMatch(rockHtml, /\$600/);
 assert.doesNotMatch(rockHtml, /30% gross margin|15% net/);
 state.showOwnerBudget = true;
@@ -157,7 +194,8 @@ const db = MktMemory.create({
     return { id: index + 1, phrase: q.text, sort_order: index + 1, active: true };
   }),
   fixes: CCMarketing.FIXES,
-  plan: CCMarketing.PLAN
+  plan: CCMarketing.PLAN,
+  reviews: [CCMarketing.REVIEW_BASELINE]
 });
 
 const draft = CCMarketing.emptyWeek('2026-12-14');
