@@ -18,6 +18,7 @@
 <link rel="stylesheet" href="cc-marketing.css">
 <link rel="stylesheet" href="cc-path.css">
 <link rel="stylesheet" href="cc-ops.css">
+<link rel="stylesheet" href="cc-finance.css">
 
 <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Barlow:wght@400;500;600;700&family=Barlow+Condensed:wght@600;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -430,7 +431,7 @@ body{background:var(--dk);color:var(--tx);font-family:'Barlow',sans-serif;font-s
     <div id="mkt-mount"><p class="cc-empty">Marketing loads after sign-in.</p></div>
   </div>
   <div class="panel" id="panel-Ops" data-cc-section="ops"><div class="sec-title">⚙️ Ops</div><div class="sec-sub">Quote time, vendor performance, and on-time delivery. Numbers load from the CRM after sign-in.</div><div id="ops-mount"><p class="cc-empty">Ops loads after sign-in.</p></div><div id="kpi-Ops" hidden></div></div>
-  <div class="panel" id="panel-Finance" data-cc-section="finance"><div class="sec-title">💰 Finance</div><div class="sec-sub"></div><div id="kpi-Finance"></div></div>
+  <div class="panel" id="panel-Finance" data-cc-section="finance"><div class="sec-title">💰 Finance</div><div class="sec-sub">Scorecard for revenue, margin, profit, cash, labor, and AR days. Driven only. Trailblazers cash stays out.</div><div id="finance-mount"><p class="cc-empty">Finance loads after sign-in.</p></div><div id="kpi-Finance" hidden></div></div>
   <div class="panel" id="panel-findesk" data-cc-section="finance_desk">
     <div class="sec-title">FINANCE DESK</div>
     <div class="sec-sub fin-intro">Driven Solutions. Tuesday and Friday snapshots are the clock for the weekly, monthly, and quarterly agendas. Amber’s sheet and the QuickBooks book stay on separate lines. This desk does not pay a bill or send email.</div>
@@ -525,6 +526,7 @@ body{background:var(--dk);color:var(--tx);font-family:'Barlow',sans-serif;font-s
 <script src="cc-marketing.js"></script>
 <script src="cc-path.js"></script>
 <script src="cc-ops.js"></script>
+<script src="cc-finance.js"></script>
 <script>
 // ══════════════════════════════════════════════════════════
 // SUPABASE
@@ -1012,8 +1014,9 @@ function renderAll(){
   document.getElementById('h-stats').innerHTML = hs;
 
   renderDashboard();
-  ['Sales','Finance'].forEach(renderKPITable);
+  (co === 'driven' ? ['Sales'] : ['Sales','Finance']).forEach(renderKPITable);
   if (co === 'driven' && window.CCOps && typeof db !== 'undefined') window.CCOps.open(db);
+  if (co === 'driven' && window.CCFinance && typeof db !== 'undefined') window.CCFinance.open(db);
   renderCharts();
   renderTasks();
   renderPnl();

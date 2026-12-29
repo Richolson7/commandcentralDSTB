@@ -1,0 +1,17 @@
+#panel-Finance{--crm-acct:#C9A6FF;--crm-sales:#87FC60;--crm-ops:#6CC4FF}
+.fin-score-toggle{display:flex;gap:2px;margin:0 0 12px;border-bottom:2px solid var(--br)}
+.fin-score-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.fin-score-card{background:var(--s2);border:1px solid var(--br);border-top:3px solid var(--crm-acct);border-radius:4px;padding:14px}
+.fin-score-card.g{border-top-color:var(--g)}
+.fin-score-card.a{border-top-color:var(--amb)}
+.fin-score-card.r{border-top-color:var(--red)}
+.fin-score-top{display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+.fin-score-tone{font-family:'Barlow Condensed',sans-serif;font-size:12px;letter-spacing:.4px;text-transform:uppercase;color:var(--td)}
+.fin-score-card.g .fin-score-tone{color:var(--g)}
+.fin-score-card.a .fin-score-tone{color:var(--amb)}
+.fin-score-card.r .fin-score-tone{color:var(--red)}
+.fin-score-actual{font-family:'DM Mono',monospace;font-size:1.8rem;color:var(--tx);margin:8px 0 2px}
+.fin-score-target{font-size:12px;color:var(--td)}
+.fin-score-chart{width:100%;height:44px;display:block;margin-top:8px}
+.fin-score-note{font-size:12px;color:var(--td);line-height:1.4;margin:8px 0 0}
+@media (max-width:720px){.fin-score-grid{grid-template-columns:1fr}}
