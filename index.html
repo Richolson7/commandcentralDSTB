@@ -366,7 +366,7 @@ body{background:var(--dk);color:var(--tx);font-family:'Barlow',sans-serif;font-s
 
 <div class="sync-bar">
   <div class="sync-txt"><div class="sdot off" id="sync-dot"></div><span id="sync-lbl">Connecting…</span></div>
-  <div style="margin-left:auto;font-size:10px;color:var(--td);font-family:'DM Mono',monospace">W1–W4 = last 4 weeks · W4 is current</div>
+  <div style="margin-left:auto;font-size:10px;color:var(--td);font-family:'DM Mono',monospace"><span id="week-range-lbl">W1–W4 = last 4 weeks · W4 is current</span></div>
 </div>
 
 <div class="links-bar" id="links-bar"></div>
@@ -911,6 +911,27 @@ function renderTasks(){
 }
 
 function getW(key, w){ return parseFloat(state[co].data[`${key}_${w}`]) || 0; }
+// Chart values: a missing or blank week stays null so the chart shows a gap instead of a zero.
+function chartW(key, w){
+  const raw = state[co] && state[co].data ? state[co].data[`${key}_${w}`] : undefined;
+  if (raw === undefined || raw === null || raw === '') return null;
+  const n = parseFloat(raw);
+  return Number.isFinite(n) ? n : null;
+}
+function weekDateLabel(w, current){
+  const slots = state[co] && state[co].data ? state[co].data.slot_weeks : null;
+  const iso = slots && slots[w];
+  if (!iso || !/^\d{4}-\d{2}-\d{2}$/.test(String(iso))) return w.toUpperCase() + (current ? ' (Current)' : '');
+  const parts = String(iso).split('-').map(Number);
+  const dt = new Date(Date.UTC(parts[0], parts[1]-1, parts[2]));
+  const txt = dt.toLocaleDateString('en-US', {month:'short', day:'numeric', timeZone:'UTC'});
+  return current ? txt + ' (current)' : txt;
+}
+function weekRangeLabel(){
+  const slots = state[co] && state[co].data ? state[co].data.slot_weeks : null;
+  if (!slots || !slots.w1 || !slots.w4) return 'W1–W4 = last 4 weeks · W4 is current';
+  return 'Weeks of ' + weekDateLabel('w1') + ', ' + weekDateLabel('w2') + ', ' + weekDateLabel('w3') + ', ' + weekDateLabel('w4') + ' · last date is the week being reviewed';
+}
 function setW(key, w, val){ state[co].data[`${key}_${w}`] = parseFloat(val) || 0; }
 
 function getStatus(value, kpi){
@@ -1057,20 +1078,22 @@ function renderKPITable(tab){
       <div class="kpi-meta">Floor ${kpiText(k.floor)} · Target ${kpiText(k.target)}</div>
       ${sparkline(k.key, k)}
       <div class="kpi-weeks">
-        <label class="kpi-week"><span>W1</span>${box('w1', w1)}</label>
-        <label class="kpi-week"><span>W2</span>${box('w2', w2)}</label>
-        <label class="kpi-week"><span>W3</span>${box('w3', w3)}</label>
-        <label class="kpi-week"><span>W4 now</span>${box('w4', w4)}</label>
+        <label class="kpi-week"><span>${weekDateLabel('w1')}</span>${box('w1', w1)}</label>
+        <label class="kpi-week"><span>${weekDateLabel('w2')}</span>${box('w2', w2)}</label>
+        <label class="kpi-week"><span>${weekDateLabel('w3')}</span>${box('w3', w3)}</label>
+        <label class="kpi-week"><span>${weekDateLabel('w4', true)}</span>${box('w4', w4)}</label>
       </div>
     </article>`;
   });
   el.innerHTML = `<div class="kpi-section"><div class="kpi-sec-hdr"><div class="kpi-sec-name">${tab}</div></div>
     <div class="kpi-phone">${phone}</div>
-    <div class="kpi-desk"><table class="kpi-table"><thead><tr><th>Metric</th><th>Floor</th><th>Target</th><th>W1</th><th>W2</th><th>W3</th><th>W4 (Current)</th><th>Trend</th><th>Status</th></tr></thead>
+    <div class="kpi-desk"><table class="kpi-table"><thead><tr><th>Metric</th><th>Floor</th><th>Target</th><th>${weekDateLabel('w1')}</th><th>${weekDateLabel('w2')}</th><th>${weekDateLabel('w3')}</th><th>${weekDateLabel('w4', true)}</th><th>Trend</th><th>Status</th></tr></thead>
     <tbody>${rows}</tbody></table></div></div>`;
 }
 
 function renderCharts(){
+  const range = document.getElementById('week-range-lbl');
+  if (range) range.textContent = weekRangeLabel();
   const grid = document.getElementById('chart-grid');
   const sections = ['Sales','Ops','Finance'];
 
@@ -1092,11 +1115,11 @@ function renderCharts(){
       const chartId = `chart-${tab}-${idx}-${kpi.key}`;
       const ctx = document.getElementById(chartId);
       if (!ctx) return;
-      const trend = ['w1','w2','w3','w4'].map(w=>getW(kpi.key,w));
+      const trend = ['w1','w2','w3','w4'].map(w=>chartW(kpi.key,w));
       chartInstances[chartId] = new Chart(ctx, {
         type:'line',
-        data:{ labels:['W1','W2','W3','W4'], datasets:[
-          { label:kpi.label, data:trend, borderColor:COMPANIES[co].color, backgroundColor:COMPANIES[co].color+'22', tension:.3, fill:true },
+        data:{ labels:[weekDateLabel('w1'), weekDateLabel('w2'), weekDateLabel('w3'), weekDateLabel('w4', true)], datasets:[
+          { label:kpi.label, data:trend, borderColor:COMPANIES[co].color, backgroundColor:COMPANIES[co].color+'22', tension:.3, fill:true, spanGaps:false },
           { label:'Target', data:[kpi.target,kpi.target,kpi.target,kpi.target], borderColor:'#7c3aed', borderDash:[4,3], pointRadius:0 },
         ]},
         options:{ responsive:true, maintainAspectRatio:false,
@@ -1115,10 +1138,15 @@ async function shiftWeeks(){
   const allKeys = new Set();
   ['Sales','Ops','Finance'].forEach(tab => KPIS[co][tab].forEach(k=>allKeys.add(k.key)));
   allKeys.forEach(key=>{
-    state[co].data[`${key}_w1`] = getW(key,'w2');
-    state[co].data[`${key}_w2`] = getW(key,'w3');
-    state[co].data[`${key}_w3`] = getW(key,'w4');
-    state[co].data[`${key}_w4`] = 0;
+    const shift = (from, to) => {
+      const v = chartW(key, from);
+      if (v === null) delete state[co].data[`${key}_${to}`];
+      else state[co].data[`${key}_${to}`] = v;
+    };
+    shift('w2','w1');
+    shift('w3','w2');
+    shift('w4','w3');
+    delete state[co].data[`${key}_w4`];
   });
   await saveAllData();
   renderAll();
