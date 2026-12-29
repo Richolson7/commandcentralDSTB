@@ -133,6 +133,42 @@
     'Minneapolis',
     'western Wisconsin'
   ];
+  var REVIEW_TARGET = 25;
+  var REVIEW_BASELINE = {
+    week_of: '2026-12-28',
+    checked_on: '2026-12-29',
+    rating: 5,
+    review_count: 3,
+    notes: 'Baseline as of Dec 29, 2026.'
+  };
+  var SEARCH_CATEGORIES = [
+    'custom packaging',
+    'wood crates',
+    'custom pallets',
+    'corrugated boxes',
+    'stretch film',
+    'shrink film',
+    'packaging supplier'
+  ];
+  var SEARCH_TOWNS = [
+    'River Falls',
+    'Hudson',
+    'Eau Claire',
+    'St. Paul',
+    'Minneapolis',
+    'Twin Cities'
+  ];
+  var SEARCH_ENGINES = [
+    { key: 'grok', label: 'Grok' },
+    { key: 'chatgpt', label: 'ChatGPT' },
+    { key: 'claude', label: 'Claude' }
+  ];
+  var SEARCH_FIXES = [
+    'drivensol.com/wood-crates returns 404.',
+    'drivensol.com/corrugated-boxes returns 404.',
+    'drivensol.com/shrink-film returns 404.',
+    'A stray MapQuest listing is still up.'
+  ];
   var WEEKLY_CADENCE = [
     { when: 'Friday morning', item: 'Next week’s Monday–Friday batch is drafted. Rich OKs it in one pass on Friday.' },
     { when: 'Monday–Friday', item: 'LinkedIn: company page 3 posts a week, Rich’s profile 2 posts a week, daily comments on target accounts.' },
@@ -438,6 +474,7 @@
       db.from('mkt_plan_checklist').select('*').order('sort_order', { ascending: true }),
       db.from('mkt_ai_engine_visibility').select('*').order('checked_at', { ascending: true }),
       db.from('mkt_google_rankings').select('*').order('checked_at', { ascending: true }),
+      db.from('mkt_gbp_reviews').select('*').order('week_of', { ascending: true }),
       db.from('crm_activity').select('kind, at, by_user').gte('at', '2026-10-01'),
       db.from('crm_companies').select('lead_source'),
       db.from('crm_deals').select('lead_source, stage'),
@@ -445,15 +482,16 @@
       db.from('driven_outreach_tally').select('day, owner, dials, convos, appts, emails'),
       db.from('huddle_goals').select('rep, metric, period, target, active').eq('active', true)
     ]).then(function (results) {
-      var names = ['weeks', 'ai', 'keywords', 'ranks', 'fixes', 'plan', 'engines', 'google', 'activity', 'companies', 'deals', 'outreach', 'tally', 'huddle'];
+      var names = ['weeks', 'ai', 'keywords', 'ranks', 'fixes', 'plan', 'engines', 'google', 'reviews', 'activity', 'companies', 'deals', 'outreach', 'tally', 'huddle'];
       var out = { error: '' };
       var i;
       for (i = 0; i < results.length; i++) {
         if (!results[i] || results[i].error) {
-          if (names[i] === 'engines' || names[i] === 'google' || names[i] === 'activity' || names[i] === 'companies' || names[i] === 'deals' || names[i] === 'outreach' || names[i] === 'tally' || names[i] === 'huddle') {
+          if (names[i] === 'engines' || names[i] === 'google' || names[i] === 'reviews' || names[i] === 'activity' || names[i] === 'companies' || names[i] === 'deals' || names[i] === 'outreach' || names[i] === 'tally' || names[i] === 'huddle') {
             out[names[i]] = [];
             if (names[i] === 'engines') out.enginesMissing = true;
             if (names[i] === 'google') out.googleMissing = true;
+            if (names[i] === 'reviews') out.reviewsMissing = true;
             continue;
           }
           out.error = messageOf(results[i] && results[i].error);
@@ -507,6 +545,8 @@
       enginesMissing: false,
       google: [],
       googleMissing: false,
+      reviews: [REVIEW_BASELINE],
+      reviewsMissing: false,
       activity: [],
       companies: [],
       deals: [],
@@ -539,6 +579,8 @@
     state.enginesMissing = data.enginesMissing === true;
     state.google = data.google || [];
     state.googleMissing = data.googleMissing === true;
+    state.reviews = (data.reviews && data.reviews.length) ? data.reviews : [REVIEW_BASELINE];
+    state.reviewsMissing = data.reviewsMissing === true;
     state.activity = data.activity || [];
     state.companies = data.companies || [];
     state.deals = data.deals || [];
@@ -932,6 +974,169 @@
     return weeks[0] || null;
   }
 
+  function rankTone(position, checked) {
+    if (!checked) return 'none';
+    if (position == null || position === '') return 'out';
+    var n = Number(position);
+    if (!isFinite(n)) return 'out';
+    if (n <= 3) return 'top';
+    if (n <= 10) return 'mid';
+    return 'low';
+  }
+
+  function rankLabel(position, checked) {
+    if (!checked) return 'Not checked';
+    if (position == null || position === '') return 'Not ranked';
+    return '#' + position;
+  }
+
+  function rankCell(position, checked) {
+    return '<span class="mkt-rank mkt-rank-' + rankTone(position, checked) + '">' + esc(rankLabel(position, checked)) + '</span>';
+  }
+
+  function normalizedRankings(rows) {
+    var folded = {};
+    (rows || []).forEach(function (row) {
+      var town = row.town || row.location || '';
+      var week = String(row.week_of || row.checked_at || '').slice(0, 10);
+      var keyword = row.keyword || '';
+      if (!keyword || !town) return;
+      var key = week + '\n' + keyword + '\n' + town + '\n' + (row.engine || 'google');
+      if (!folded[key]) {
+        folded[key] = {
+          week: week,
+          keyword: keyword,
+          town: town,
+          engine: row.engine || 'google',
+          map: null,
+          organic: null,
+          notes: row.notes || '',
+          checked: true,
+          sawMap: false,
+          sawOrganic: false
+        };
+      }
+      var item = folded[key];
+      if (row.notes) item.notes = row.notes;
+      if (row.town || row.week_of || row.map_pack_pos != null || row.organic_pos != null || Object.prototype.hasOwnProperty.call(row, 'map_pack_pos')) {
+        item.map = row.map_pack_pos == null ? null : row.map_pack_pos;
+        item.organic = row.organic_pos == null ? null : row.organic_pos;
+        item.sawMap = true;
+        item.sawOrganic = true;
+      } else if (row.result_type === 'local') {
+        item.map = row.position == null ? null : row.position;
+        item.sawMap = true;
+      } else if (row.result_type === 'organic') {
+        item.organic = row.position == null ? null : row.position;
+        item.sawOrganic = true;
+      }
+    });
+    return Object.keys(folded).map(function (key) { return folded[key]; });
+  }
+
+  function latestRankWeek(rows) {
+    var latest = '';
+    rows.forEach(function (row) {
+      if (row.week && row.week > latest) latest = row.week;
+    });
+    return latest;
+  }
+
+  function reviewRows(model) {
+    var rows = (model.reviews || []).slice().sort(function (a, b) {
+      return String(a.week_of || '').localeCompare(String(b.week_of || ''));
+    });
+    return rows.length ? rows : [REVIEW_BASELINE];
+  }
+
+  function renderSearchReviews(model) {
+    var reviews = reviewRows(model);
+    var latestReview = reviews[reviews.length - 1];
+    var rating = latestReview.rating == null ? '—' : Number(latestReview.rating).toFixed(1);
+    var count = latestReview.review_count == null ? '—' : String(latestReview.review_count);
+    var reviewNote = model.reviewsMissing
+      ? 'The review log did not load. Showing the Dec 29, 2026 baseline: 5.0 stars, 3 reviews.'
+      : 'Google Business Profile. Baseline is 5.0 stars and 3 reviews as of Dec 29, 2026.';
+    var trendRows = reviews.map(function (row) {
+      return '<tr><td data-label="Week">' + esc(prettyDate(row.week_of)) + '</td><td data-label="Checked">' + esc(prettyDate(row.checked_on)) + '</td><td class="num" data-label="Rating">' + esc(row.rating == null ? '—' : Number(row.rating).toFixed(1)) + '</td><td class="num" data-label="Reviews">' + esc(row.review_count == null ? '—' : row.review_count) + '</td><td class="num" data-label="Target">25</td></tr>';
+    }).join('');
+
+    var ranked = normalizedRankings(model.google);
+    var week = latestRankWeek(ranked);
+    var latest = ranked.filter(function (row) { return !week || row.week === week; });
+    var keywords = [];
+    var towns = [];
+    latest.forEach(function (row) {
+      if (keywords.indexOf(row.keyword) < 0) keywords.push(row.keyword);
+      if (towns.indexOf(row.town) < 0) towns.push(row.town);
+    });
+    if (!keywords.length) keywords = SEARCH_CATEGORIES.slice();
+    if (!towns.length) towns = SEARCH_TOWNS.slice();
+    var rankRows = [];
+    keywords.forEach(function (keyword) {
+      towns.forEach(function (town) {
+        var hit = latest.filter(function (row) { return row.keyword === keyword && row.town === town; })[0];
+        var checked = !!hit;
+        rankRows.push('<tr><td data-label="Keyword">' + esc(keyword) + '</td><td data-label="Town">' + esc(town) + '</td><td data-label="Map pack">' + rankCell(hit && hit.map, checked && hit.sawMap) + '</td><td data-label="Organic">' + rankCell(hit && hit.organic, checked && hit.sawOrganic) + '</td></tr>');
+      });
+    });
+    var rankNote = model.googleMissing
+      ? 'The rankings table did not load. No position is invented.'
+      : latest.length
+        ? 'Latest check' + (week ? ' for the week of ' + prettyDate(week) : '') + '. Top 3 is green, 4 to 10 is yellow, and not ranked is red.'
+        : 'No Google ranking rows are saved yet. The category and town list is ready. A blank check stays uncolored until a position is written. No rank is invented.';
+
+    var prompts = [];
+    (model.engines || []).forEach(function (row) {
+      if (row.prompt && prompts.indexOf(row.prompt) < 0) prompts.push(row.prompt);
+    });
+    if (!prompts.length) prompts = ENGINE_PROMPTS.slice();
+    var aiRows = prompts.map(function (prompt) {
+      var cells = SEARCH_ENGINES.map(function (engine) {
+        var hits = (model.engines || []).filter(function (row) {
+          return row.prompt === prompt && row.engine === engine.key;
+        }).sort(function (a, b) { return String(a.checked_at).localeCompare(String(b.checked_at)); });
+        var row = hits.length ? hits[hits.length - 1] : null;
+        var label = !row ? 'Not checked yet' : row.mentioned === true ? 'Mentioned' : row.mentioned === false ? 'Not mentioned' : 'Checked';
+        var cls = !row ? 'na' : row.mentioned === true ? 'yes' : 'no';
+        return '<td data-label="' + esc(engine.label) + '"><span class="' + cls + '">' + esc(label) + '</span></td>';
+      }).join('');
+      return '<tr><td data-label="Question">' + esc(prompt) + '</td>' + cells + '</tr>';
+    }).join('');
+    var aiNote = model.enginesMissing
+      ? 'The AI visibility table did not load.'
+      : (model.engines || []).length
+        ? 'Latest check for whether Grok, ChatGPT, and Claude mention Driven Solutions.'
+        : 'No AI engine checks are saved yet. Grok, ChatGPT, and Claude stay blank until a check is written.';
+
+    var fixItems = SEARCH_FIXES.map(function (item) {
+      return '<li>' + esc(item) + '</li>';
+    }).join('');
+
+    return '<section class="mkt-stage" data-stage="search" data-mkt-search-reviews>' +
+      '<div class="kpi-sec-hdr"><div class="kpi-sec-name">Search &amp; Reviews</div></div>' +
+      '<p class="sec-sub">Google reviews, where Driven ranks, and whether the AI engines name Driven. Team view. No budget figures.</p>' +
+      '<h3 class="mkt-h">Google Business Profile reviews</h3>' +
+      '<p class="sec-sub">' + esc(reviewNote) + '</p>' +
+      '<div class="summary-grid mkt-summary">' +
+      '<div class="sum-card"><div class="sum-num" data-mkt-review-rating>' + esc(rating) + '</div><div class="sum-lbl">star rating</div></div>' +
+      '<div class="sum-card"><div class="sum-num" data-mkt-review-count>' + esc(count) + '</div><div class="sum-lbl">Google reviews</div></div>' +
+      '<div class="sum-card"><div class="sum-num">25</div><div class="sum-lbl">target by Mar 31, 2027</div></div>' +
+      '<div class="sum-card"><div class="sum-num">' + esc(count) + ' / 25</div><div class="sum-lbl">reviews toward the target</div></div></div>' +
+      '<p class="mkt-hint">Target: 25 reviews by the end of Q1 2027. That number is a target, not a result.</p>' +
+      '<div class="mkt-table-wrap"><table class="path-table stack-on-phone" data-mkt-review-trend><thead><tr><th>Week</th><th>Checked</th><th>Rating</th><th>Reviews</th><th>Target</th></tr></thead><tbody>' + trendRows + '</tbody></table></div>' +
+      '<h3 class="mkt-h">Google rankings</h3>' +
+      '<p class="sec-sub">' + esc(rankNote) + '</p>' +
+      '<p class="mkt-hint"><span class="mkt-rank mkt-rank-top">Top 3</span> <span class="mkt-rank mkt-rank-mid">4 to 10</span> <span class="mkt-rank mkt-rank-out">Not ranked</span></p>' +
+      '<div class="mkt-table-wrap"><table class="path-table stack-on-phone" data-mkt-google-ranks><thead><tr><th>Keyword</th><th>Town</th><th>Map pack</th><th>Organic</th></tr></thead><tbody>' + rankRows.join('') + '</tbody></table></div>' +
+      '<h3 class="mkt-h">AI visibility</h3>' +
+      '<p class="sec-sub">' + esc(aiNote) + '</p>' +
+      '<div class="mkt-table-wrap"><table class="path-table stack-on-phone" data-mkt-ai-mentions><thead><tr><th>Question</th><th>Grok</th><th>ChatGPT</th><th>Claude</th></tr></thead><tbody>' + aiRows + '</tbody></table></div>' +
+      '<h3 class="mkt-h">Known fixes</h3>' +
+      '<ul class="mkt-fix-list" data-mkt-search-fixes>' + fixItems + '</ul>' +
+      '</section>';
+  }
+
   function renderReach(model) {
     var latest = latestWeekPosts(model);
     var channelRows = REACH_CHANNELS.map(function (channel, index) {
@@ -974,36 +1179,6 @@
       ? Object.keys(outreachCounts).sort().map(function (key) { return esc(key) + ' ' + outreachCounts[key]; }).join(' · ')
       : 'No outreach rows loaded.';
     var tallyNote = (model.tally || []).length ? (model.tally.length + ' outreach tally days saved.') : 'Outreach tally is empty. Dials and appointments will show here when that table has rows.';
-
-    var rankRows = [];
-    RANK_CATEGORIES.forEach(function (category) {
-      RANK_LOCATIONS.forEach(function (location) {
-        var keyword = category + ' ' + location;
-        function latest(type) {
-          var hits = (model.google || []).filter(function (row) {
-            return row.keyword === keyword && row.location === location && row.result_type === type;
-          }).sort(function (a, b) { return String(a.checked_at).localeCompare(String(b.checked_at)); });
-          return hits.length ? hits[hits.length - 1] : null;
-        }
-        function trend(type) {
-          var hits = (model.google || []).filter(function (row) {
-            return row.keyword === keyword && row.location === location && row.result_type === type;
-          }).sort(function (a, b) { return String(a.checked_at).localeCompare(String(b.checked_at)); });
-          if (!hits.length) return 'Not checked yet';
-          return hits.map(function (row) {
-            return prettyDate(String(row.checked_at).slice(0, 10)) + ' · ' + (row.position == null ? 'not ranked' : '#' + row.position);
-          }).join(' · ');
-        }
-        var organic = latest('organic');
-        var local = latest('local');
-        rankRows.push('<tr><td data-label="Keyword">' + esc(keyword) + '</td><td data-label="Area">' + esc(location) + '</td><td class="num" data-label="Organic">' + (organic && organic.position != null ? '#' + organic.position : '—') + '</td><td class="num" data-label="Maps / local">' + (local && local.position != null ? '#' + local.position : '—') + '</td><td data-label="Checked">' + esc(organic || local ? prettyDate(String((organic || local).checked_at).slice(0, 10)) : 'Not checked yet') + '</td><td data-label="Trend">' + esc(trend('organic')) + '</td></tr>');
-      });
-    });
-    var rankNote = model.googleMissing
-      ? 'The rankings table is not on the database yet. The category list is ready for the first check.'
-      : (model.google || []).length
-        ? 'Latest organic and Maps position for each category and area. Trend lists every saved organic check.'
-        : 'No Google checks are saved yet. Positions stay blank until a baseline check is filled in. No rank is invented.';
 
     var cadenceRows = WEEKLY_CADENCE.map(function (row) {
       return '<tr><td data-label="When">' + esc(row.when) + '</td><td data-label="What">' + esc(row.item) + '</td></tr>';
@@ -1066,9 +1241,7 @@
       '<div class="mkt-table-wrap"><table class="path-table stack-on-phone"><thead><tr><th>Week</th><th>Touches</th><th>Target</th><th>Emails</th><th>Visits or meetings</th></tr></thead><tbody>' + touchRows + '</tbody></table></div>' +
       '<p class="mkt-hint">Touches here are CRM calls, visits, meetings, and huddle touches. Emails are counted separately. The CRM does not log a free line walk as its own activity, so visits and meetings are the closest live stand-in. Marketing-sourced walks come from the weekly scorecard.</p>' +
       '<p class="mkt-hint">Outreach list: ' + outreachText + '. ' + esc(tallyNote) + '</p></section>' +
-      '<section class="mkt-stage" data-stage="google"><div class="kpi-sec-hdr"><div class="kpi-sec-name">4. Google rankings</div></div>' +
-      '<p class="sec-sub">' + esc(rankNote) + '</p>' +
-      '<div class="mkt-table-wrap"><table class="path-table stack-on-phone" data-mkt-google-ranks><thead><tr><th>Keyword</th><th>Area</th><th>Organic</th><th>Maps / local</th><th>Checked</th><th>Organic trend</th></tr></thead><tbody>' + rankRows.join('') + '</tbody></table></div></section>' +
+      renderSearchReviews(model) +
       renderRock(model) +
       '</section>';
   }
@@ -1372,6 +1545,11 @@
     rockProgress: rockProgress,
     aiScore: aiScore,
     renderEngineVisibility: renderEngineVisibility,
+    rankTone: rankTone,
+    REVIEW_TARGET: REVIEW_TARGET,
+    REVIEW_BASELINE: REVIEW_BASELINE,
+    SEARCH_CATEGORIES: SEARCH_CATEGORIES,
+    SEARCH_TOWNS: SEARCH_TOWNS,
     walkTotal: walkTotal,
     cleanWeek: cleanWeek,
     emptyWeek: emptyWeek,
