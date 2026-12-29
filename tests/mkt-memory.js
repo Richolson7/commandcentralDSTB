@@ -13,7 +13,14 @@
       mkt_keyword_ranks: (source.ranks || []).map(copy),
       mkt_fix_checklist: (source.fixes || []).map(copy),
       mkt_plan_checklist: (source.plan || []).map(copy),
-      mkt_ai_engine_visibility: (source.engines || []).map(copy)
+      mkt_ai_engine_visibility: (source.engines || []).map(copy),
+      mkt_google_rankings: (source.google || []).map(copy),
+      crm_activity: (source.activity || []).map(copy),
+      crm_companies: (source.companies || []).map(copy),
+      crm_deals: (source.deals || []).map(copy),
+      driven_outreach: (source.outreach || []).map(copy),
+      driven_outreach_tally: (source.tally || []).map(copy),
+      huddle_goals: (source.huddle || []).map(copy)
     };
     var seq = 100;
 
@@ -33,6 +40,7 @@
         select: function () { return api; },
         order: function () { return api; },
         eq: function (col, val) { op.filters.push([col, val]); return api; },
+        gte: function () { return api; },
         insert: function (row) { op.kind = 'insert'; op.payload = row; return api; },
         upsert: function (row) { op.kind = 'upsert'; op.payload = row; return api; },
         update: function (patch) { op.kind = 'update'; op.payload = patch; return api; },
