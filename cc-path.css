@@ -41,6 +41,7 @@
 #path-mount .path-flow a[data-stage="going"] { border-left-color: var(--crm-sales); }
 #path-mount .path-flow a[data-stage="sales"] { border-left-color: var(--crm-sales); }
 #path-mount .path-flow a[data-stage="marketing"] { border-left-color: var(--crm-train); }
+#path-mount .path-flow a[data-stage="vendor"] { border-left-color: var(--crm-ops); }
 #path-mount .path-flow a[data-stage="who"] { border-left-color: var(--crm-cs); }
 #path-mount .path-flow a[data-stage="rhythm"] { border-left-color: var(--crm-ops); }
 #path-mount .path-flow a[data-stage="cash"] { border-left-color: var(--crm-acct); }
@@ -54,6 +55,7 @@
 #path-mount .path-flow a[data-stage="sales"].is-current,
 #path-mount .path-flow a[data-stage="next"].is-current { color: var(--crm-sales); background: color-mix(in srgb, var(--crm-sales) 16%, #121818); }
 #path-mount .path-flow a[data-stage="marketing"].is-current { color: var(--crm-train); background: color-mix(in srgb, var(--crm-train) 16%, #121818); }
+#path-mount .path-flow a[data-stage="vendor"].is-current { color: var(--crm-ops); background: color-mix(in srgb, var(--crm-ops) 16%, #121818); }
 #path-mount .path-flow a[data-stage="who"].is-current { color: var(--crm-cs); background: color-mix(in srgb, var(--crm-cs) 18%, #121818); }
 #path-mount .path-flow a[data-stage="rhythm"].is-current,
 #path-mount .path-flow a[data-stage="l10"].is-current { color: var(--crm-ops); background: color-mix(in srgb, var(--crm-ops) 16%, #121818); }
@@ -70,6 +72,10 @@
 #path-mount .path-stage[data-stage="sales"],
 #path-mount .path-stage[data-stage="next"] { --stage: var(--crm-sales); }
 #path-mount .path-stage[data-stage="marketing"] { --stage: var(--crm-train); }
+#path-mount .path-stage[data-stage="vendor"] { --stage: var(--crm-ops); }
+#path-mount .path-vendor-summary { grid-template-columns: repeat(4, minmax(0, 1fr)); margin: 12px 0; }
+#path-mount .path-vendor-summary .sum-card::before { background: var(--crm-ops); }
+#path-mount #path-vendor .path-card a { color: var(--crm-ops); font-weight: 700; }
 #path-mount .path-stage[data-stage="who"] { --stage: var(--crm-cs); }
 #path-mount .path-stage[data-stage="rhythm"],
 #path-mount .path-stage[data-stage="l10"] { --stage: var(--crm-ops); }
@@ -108,6 +114,7 @@
 #path-mount .path-live-empty { color: var(--td); font-size: 13px; padding: 8px 0; }
 @media (max-width: 980px) {
   #path-mount .path-summary { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  #path-mount .path-vendor-summary { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   #path-mount .path-doc-grid { grid-template-columns: 1fr; }
 }
 @media (max-width: 480px) {

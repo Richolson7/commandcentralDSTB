@@ -124,11 +124,51 @@
     });
   }
 
+  function scoreText(payload) {
+    if (!payload || !payload.score_count) return 'Not rated yet';
+    var avg = Number(payload.avg_score);
+    if (!isFinite(avg)) return 'Not rated yet';
+    return (Math.round(avg * 10) / 10).toFixed(1);
+  }
+
+  function onTimeText(payload) {
+    if (!payload || !payload.scored_pos) return 'Not recorded';
+    var pct = Number(payload.on_time_pct);
+    if (!isFinite(pct)) return 'Not recorded';
+    return (Math.round(pct * 10) / 10) + '%';
+  }
+
+  function renderVendor(payload) {
+    var data = payload || {};
+    var active = data.active_vendors == null ? '—' : String(data.active_vendors);
+    var products = data.products == null ? '—' : String(data.products);
+    var scoreNote = data.score_count
+      ? data.score_count + ' vendors have a complete scorecard: values fit, on-time delivery, and communication.'
+      : 'No vendor scorecard ratings are saved yet. Annie rates values fit, on-time delivery, and communication. The supplier-map score is a different number and is not used here.';
+    var timeNote = data.scored_pos
+      ? data.on_time_pos + ' of ' + data.scored_pos + ' purchase orders with both a promised date and a received date arrived on time.'
+      : 'On-time percent is blank because purchase orders do not yet have both a promised date and a received date. ' + (data.po_count == null ? '' : data.po_count + ' purchase orders are on file.');
+    return '<div class="summary-grid path-summary path-vendor-summary" data-path-vendor-numbers>' +
+      '<div class="sum-card"><div class="sum-num" data-path-vendor-active>' + esc(active) + '</div><div class="sum-lbl">active vendors</div></div>' +
+      '<div class="sum-card"><div class="sum-num" data-path-vendor-score>' + esc(scoreText(data)) + '</div><div class="sum-lbl">avg vendor score</div></div>' +
+      '<div class="sum-card"><div class="sum-num" data-path-vendor-ontime>' + esc(onTimeText(data)) + '</div><div class="sum-lbl">on-time %</div></div>' +
+      '<div class="sum-card"><div class="sum-num" data-path-vendor-products>' + esc(products) + '</div><div class="sum-lbl">products in master list</div></div></div>' +
+      '<p class="path-live-empty">Active vendors are supplier-map rows in the active stage. Products are active rows on the master product list.</p>' +
+      '<p class="path-live-empty">' + esc(scoreNote) + '</p>' +
+      '<p class="path-live-empty">' + esc(timeNote) + '</p>';
+  }
+
   function fillLive(host, db) {
     if (!host || !db) return Promise.resolve();
     var rocksHost = host.querySelector('#path-rocks-live');
     var goalsHost = host.querySelector('#path-goals-live');
+    var vendorHost = host.querySelector('#path-vendor-live');
     var jobs = [];
+    if (vendorHost) {
+      jobs.push(db.rpc('cc_path_vendors').then(function (res) {
+        vendorHost.innerHTML = res && !res.error ? renderVendor(res.data || {}) : '<p class="path-live-empty">Vendor numbers could not load.</p>';
+      }));
+    }
     if (rocksHost) {
       jobs.push(db.from('driven_rocks').select('id, text, owner, due, on_track').order('due', { ascending: true }).then(function (res) {
         rocksHost.innerHTML = res && !res.error ? renderRocks(res.data || []) : '<p class="path-live-empty">Live rocks could not load. The Q1 plan list is below.</p>';
@@ -152,6 +192,7 @@
     bindFlow: bindFlow,
     renderRocks: renderRocks,
     renderGoals: renderGoals,
+    renderVendor: renderVendor,
     mount: mount
   };
 });
