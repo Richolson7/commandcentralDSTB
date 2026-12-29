@@ -70,7 +70,16 @@ assert.equal(cleaned.row.notes, null);
 assert.equal(cleaned.row.rhythm_monday, false);
 
 const state = CCMarketing.initialState('2026-12-15');
+assert.equal(state.view, 'reach');
 const rockHtml = CCMarketing.viewHtml(state);
+assert.match(rockHtml, /Brand reach/);
+assert.match(rockHtml, /Who we talk to/);
+assert.match(rockHtml, /2,880 touches/);
+assert.match(rockHtml, /Google rankings/);
+assert.match(rockHtml, /custom packaging River Falls WI/);
+assert.match(rockHtml, /Not checked yet/);
+assert.match(rockHtml, /\$600/);
+assert.doesNotMatch(rockHtml, /30% gross margin|15% net/);
 assert.match(rockHtml, /0 of 26/);
 assert.match(rockHtml, /\$1\.8M/);
 assert.match(rockHtml, /at least 8 by January 31/);

@@ -114,6 +114,34 @@
     ['Marketing-sourced revenue', 'Monthly', 'Not tracked yet', '$50K+ a month by month 12']
   ];
 
+  var RANK_CATEGORIES = [
+    'custom packaging',
+    'industrial packaging',
+    'custom pallets',
+    'wood crates',
+    'stretch film',
+    'shrink film',
+    'corrugated boxes',
+    'packaging supplies',
+    'VMI packaging distributor'
+  ];
+  var RANK_LOCATIONS = [
+    'River Falls WI',
+    'Hudson WI',
+    'Eau Claire WI',
+    'Twin Cities',
+    'Minneapolis',
+    'western Wisconsin'
+  ];
+  var REACH_CHANNELS = [
+    { name: 'LinkedIn first', goal: 'Company page 3 posts a week, Rich profile 2 a week, daily comments on target accounts.', live: 'linkedin' },
+    { name: 'drivensol.com SEO and custom-packaging hub', goal: 'People-business homepage, /custom-packaging hub, weekly Google Business Profile post. Nothing goes live without Rich OK.', live: 'seo' },
+    { name: 'Weekly video and Reels', goal: 'One phone video a week, plus the Reels plan.', live: 'video' },
+    { name: 'Email nurture', goal: 'New leads, dormant prospects, and the monthly Driven Brief. One owner per contact.', live: 'email' },
+    { name: 'Facebook and Instagram', goal: 'Monday through Friday, adapted from LinkedIn. No links in captions.', live: 'social' },
+    { name: 'Monthly events', goal: 'One event a month as the baseline. Rich goes, plus Amber. Nothing registered or paid without Rich OK.', live: 'events' }
+  ];
+
   var CHANNELS = [
     { n: '1', name: 'LinkedIn, profile and company page', call: 'KEEP', change: 'Company page 3 posts a week, profile 2 a week.' },
     { n: '2', name: 'Targeted email nurture', call: 'KEEP', change: 'New-lead sequence, then dormant prospects and the monthly Driven Brief.' },
@@ -387,16 +415,24 @@
       db.from('mkt_keyword_ranks').select('*').order('checked_on', { ascending: true }),
       db.from('mkt_fix_checklist').select('*').order('sort_order', { ascending: true }),
       db.from('mkt_plan_checklist').select('*').order('sort_order', { ascending: true }),
-      db.from('mkt_ai_engine_visibility').select('*').order('checked_at', { ascending: true })
+      db.from('mkt_ai_engine_visibility').select('*').order('checked_at', { ascending: true }),
+      db.from('mkt_google_rankings').select('*').order('checked_at', { ascending: true }),
+      db.from('crm_activity').select('kind, at, by_user').gte('at', '2026-10-01'),
+      db.from('crm_companies').select('lead_source'),
+      db.from('crm_deals').select('lead_source, stage'),
+      db.from('driven_outreach').select('status, owner'),
+      db.from('driven_outreach_tally').select('day, owner, dials, convos, appts, emails'),
+      db.from('huddle_goals').select('rep, metric, period, target, active').eq('active', true)
     ]).then(function (results) {
-      var names = ['weeks', 'ai', 'keywords', 'ranks', 'fixes', 'plan', 'engines'];
+      var names = ['weeks', 'ai', 'keywords', 'ranks', 'fixes', 'plan', 'engines', 'google', 'activity', 'companies', 'deals', 'outreach', 'tally', 'huddle'];
       var out = { error: '' };
       var i;
       for (i = 0; i < results.length; i++) {
         if (!results[i] || results[i].error) {
-          if (names[i] === 'engines') {
-            out.engines = [];
-            out.enginesMissing = true;
+          if (names[i] === 'engines' || names[i] === 'google' || names[i] === 'activity' || names[i] === 'companies' || names[i] === 'deals' || names[i] === 'outreach' || names[i] === 'tally' || names[i] === 'huddle') {
+            out[names[i]] = [];
+            if (names[i] === 'engines') out.enginesMissing = true;
+            if (names[i] === 'google') out.googleMissing = true;
             continue;
           }
           out.error = messageOf(results[i] && results[i].error);
@@ -428,7 +464,7 @@
     var today = asOf || todayISO();
     var week = mondayOf(today);
     return {
-      view: 'rock',
+      view: 'reach',
       today: today,
       weekOf: week,
       rankMonth: monthStart(today),
@@ -447,6 +483,14 @@
       plan: copyList(PLAN),
       engines: [],
       enginesMissing: false,
+      google: [],
+      googleMissing: false,
+      activity: [],
+      companies: [],
+      deals: [],
+      outreach: [],
+      tally: [],
+      huddle: [],
       weekDraft: emptyWeek(week),
       aiDraft: {},
       newKeyword: '',
@@ -471,6 +515,14 @@
     if (data.plan && data.plan.length) state.plan = data.plan;
     state.engines = data.engines || [];
     state.enginesMissing = data.enginesMissing === true;
+    state.google = data.google || [];
+    state.googleMissing = data.googleMissing === true;
+    state.activity = data.activity || [];
+    state.companies = data.companies || [];
+    state.deals = data.deals || [];
+    state.outreach = data.outreach || [];
+    state.tally = data.tally || [];
+    state.huddle = data.huddle || [];
     if (!state.dirty) {
       var found = null;
       state.weeks.forEach(function (row) {
@@ -519,11 +571,11 @@
 
   function subnav(view) {
     var items = [
+      ['reach', 'Reach'],
       ['rock', 'Rock'],
       ['week', 'Week'],
       ['rank', 'Rank'],
-      ['plan', 'Plan'],
-      ['channels', 'Channels']
+      ['plan', 'Plan']
     ];
     return '<div class="mkt-sub" role="tablist">' + items.map(function (item) {
       return '<button type="button" class="fin-tab' + (view === item[0] ? ' active' : '') + '" data-mkt-action="view" data-mkt-view="' + item[0] + '">' + item[1] + '</button>';
@@ -838,12 +890,134 @@
       rows + '</tbody></table></div></section>';
   }
 
+  function mondayKey(iso) {
+    return mondayOf(String(iso || '').slice(0, 10));
+  }
+
+  function countBy(rows, keyFn) {
+    var out = {};
+    (rows || []).forEach(function (row) {
+      var key = keyFn(row) || '(blank)';
+      out[key] = (out[key] || 0) + 1;
+    });
+    return out;
+  }
+
+  function latestWeekPosts(model) {
+    var weeks = (model.weeks || []).slice().sort(function (a, b) {
+      return String(b.week_of).localeCompare(String(a.week_of));
+    });
+    return weeks[0] || null;
+  }
+
+  function renderReach(model) {
+    var latest = latestWeekPosts(model);
+    var channelRows = REACH_CHANNELS.map(function (channel, index) {
+      var live = 'No saved week yet';
+      if (latest) {
+        if (channel.live === 'linkedin') live = 'Last saved week: company ' + (latest.posts_linkedin_company == null ? '—' : latest.posts_linkedin_company) + ', profile ' + (latest.posts_linkedin_profile == null ? '—' : latest.posts_linkedin_profile);
+        else if (channel.live === 'seo') live = 'Sessions ' + (latest.website_sessions == null ? 'not entered' : latest.website_sessions) + '. GBP views ' + (latest.gbp_views == null ? 'not entered' : latest.gbp_views);
+        else if (channel.live === 'video') live = 'Videos shipped ' + (latest.posts_video == null ? '—' : latest.posts_video);
+        else if (channel.live === 'email') live = 'Open rate ' + (latest.email_open_rate == null ? 'not tracked' : latest.email_open_rate + '%');
+        else if (channel.live === 'social') live = 'FB/IG posts ' + (latest.posts_fb_ig == null ? '—' : latest.posts_fb_ig);
+        else live = 'Events are logged outside this tab until a week records them.';
+      }
+      return '<tr><td class="num" data-label="#">' + (index + 1) + '</td><td data-label="Channel">' + esc(channel.name) + '</td><td data-label="Goal">' + esc(channel.goal) + '</td><td data-label="Live">' + esc(live) + '</td></tr>';
+    }).join('');
+
+    var sourceCounts = countBy(model.companies, function (row) { return row.lead_source || '(blank)'; });
+    var dealCounts = countBy(model.deals, function (row) { return row.lead_source || '(blank)'; });
+    var sourceRows = Object.keys(sourceCounts).sort().map(function (key) {
+      return '<tr><td data-label="Lead source">' + esc(key) + '</td><td class="num" data-label="Companies">' + sourceCounts[key] + '</td><td class="num" data-label="Deals">' + (dealCounts[key] || 0) + '</td></tr>';
+    }).join('') || '<tr><td colspan="3">Lead sources load after sign-in. None are stored in this page.</td></tr>';
+
+    var weeks = {};
+    (model.activity || []).forEach(function (row) {
+      var week = mondayKey(row.at);
+      if (!week) return;
+      if (!weeks[week]) weeks[week] = { touches: 0, emails: 0, walks: 0 };
+      if (row.kind === 'call' || row.kind === 'visit' || row.kind === 'touch' || row.kind === 'meeting') weeks[week].touches += 1;
+      if (row.kind === 'email') weeks[week].emails += 1;
+      if (row.kind === 'visit' || row.kind === 'meeting') weeks[week].walks += 1;
+    });
+    var weekKeys = Object.keys(weeks).sort().slice(-8);
+    var touchRows = weekKeys.map(function (week) {
+      var row = weeks[week];
+      return '<tr><td data-label="Week">' + esc(prettyDate(week)) + '</td><td class="num" data-label="Touches">' + row.touches + '</td><td class="num" data-label="Target">56</td><td class="num" data-label="Emails">' + row.emails + '</td><td class="num" data-label="Visits or meetings">' + row.walks + '</td></tr>';
+    }).join('') || '<tr><td colspan="5">No CRM touches in the loaded window yet.</td></tr>';
+
+    var rock = rockProgress(model.weeks, model.today);
+    var outreachCounts = countBy(model.outreach, function (row) { return row.status || '(blank)'; });
+    var outreachText = Object.keys(outreachCounts).length
+      ? Object.keys(outreachCounts).sort().map(function (key) { return esc(key) + ' ' + outreachCounts[key]; }).join(' · ')
+      : 'No outreach rows loaded.';
+    var tallyNote = (model.tally || []).length ? (model.tally.length + ' outreach tally days saved.') : 'Outreach tally is empty. Dials and appointments will show here when that table has rows.';
+
+    var rankRows = [];
+    RANK_CATEGORIES.forEach(function (category) {
+      RANK_LOCATIONS.forEach(function (location) {
+        var keyword = category + ' ' + location;
+        function latest(type) {
+          var hits = (model.google || []).filter(function (row) {
+            return row.keyword === keyword && row.location === location && row.result_type === type;
+          }).sort(function (a, b) { return String(a.checked_at).localeCompare(String(b.checked_at)); });
+          return hits.length ? hits[hits.length - 1] : null;
+        }
+        function trend(type) {
+          var hits = (model.google || []).filter(function (row) {
+            return row.keyword === keyword && row.location === location && row.result_type === type;
+          }).sort(function (a, b) { return String(a.checked_at).localeCompare(String(b.checked_at)); });
+          if (!hits.length) return 'Not checked yet';
+          return hits.map(function (row) {
+            return prettyDate(String(row.checked_at).slice(0, 10)) + ' · ' + (row.position == null ? 'not ranked' : '#' + row.position);
+          }).join(' · ');
+        }
+        var organic = latest('organic');
+        var local = latest('local');
+        rankRows.push('<tr><td data-label="Keyword">' + esc(keyword) + '</td><td data-label="Area">' + esc(location) + '</td><td class="num" data-label="Organic">' + (organic && organic.position != null ? '#' + organic.position : '—') + '</td><td class="num" data-label="Maps / local">' + (local && local.position != null ? '#' + local.position : '—') + '</td><td data-label="Checked">' + esc(organic || local ? prettyDate(String((organic || local).checked_at).slice(0, 10)) : 'Not checked yet') + '</td><td data-label="Trend">' + esc(trend('organic')) + '</td></tr>');
+      });
+    });
+    var rankNote = model.googleMissing
+      ? 'The rankings table is not on the database yet. The category list is ready for the first check.'
+      : (model.google || []).length
+        ? 'Latest organic and Maps position for each category and area. Trend lists every saved organic check.'
+        : 'No Google checks are saved yet. Positions stay blank until a baseline check is filled in. No rank is invented.';
+
+    return '<section data-mkt-view-panel="reach">' +
+      '<section class="mkt-stage" data-stage="brand"><div class="kpi-sec-hdr"><div class="kpi-sec-name">1. Brand reach</div></div>' +
+      '<p class="sec-sub">How the brand gets out. LinkedIn first. Paid ads stay off until after $2M. Marketing budget cap on this plan: $600 a month.</p>' +
+      '<div class="mkt-table-wrap"><table class="path-table stack-on-phone"><thead><tr><th>#</th><th>Channel</th><th>Goal</th><th>Live numbers</th></tr></thead><tbody>' + channelRows + '</tbody></table></div></section>' +
+      '<section class="mkt-stage" data-stage="who"><div class="kpi-sec-hdr"><div class="kpi-sec-name">2. Who we talk to</div></div>' +
+      '<p class="sec-sub">One avatar. Food companies are in. No retail sellers.</p>' +
+      '<div class="mkt-card"><p><b>Target customer:</b> a B2B manufacturing plant, $10M–$100M annual revenue, within about 150 miles of River Falls, WI. The product will not ship on a standard 48x40 pallet. Food companies are in. No retail sellers.</p>' +
+      '<p class="mkt-hint">Plant types, in order: roll and sheet converters, metal fabrication and machining, industrial machinery, coils and HVAC, plastics extrusion, electrical transformers, drum chemicals.</p>' +
+      '<p class="mkt-hint">Buyer: the engineer who owns the spec is the preferred champion. The plant manager, owner, purchasing, or whoever signs must be in the room by the quote stage. One buyer often wears several hats.</p>' +
+      '<p class="mkt-hint">They value service and reliability over the lowest price. Lead with custom pallets and crates, then film and the rest into the same accounts. The one offer is a free line walk.</p></div>' +
+      '<h3 class="mkt-h">Leads by source</h3>' +
+      '<div class="mkt-table-wrap"><table class="path-table stack-on-phone"><thead><tr><th>Lead source</th><th>Companies</th><th>Deals</th></tr></thead><tbody>' + sourceRows + '</tbody></table></div></section>' +
+      '<section class="mkt-stage" data-stage="touches"><div class="kpi-sec-hdr"><div class="kpi-sec-name">3. Touches</div></div>' +
+      '<p class="sec-sub">Team funnel: 2,880 touches, 192 line walks, 96 quotes, 24 new customers, 8 new core customers. Rich and Landon each: 28 touches and 2 line walks a week. Marketing rock: 26 marketing-sourced line walks by Mar 31.</p>' +
+      '<div class="summary-grid mkt-summary"><div class="sum-card"><div class="sum-num">' + esc(rock.actual) + '</div><div class="sum-lbl">marketing line walks of 26</div></div>' +
+      '<div class="sum-card"><div class="sum-num">56</div><div class="sum-lbl">team touches / week</div></div>' +
+      '<div class="sum-card"><div class="sum-num">4</div><div class="sum-lbl">team line walks / week</div></div>' +
+      '<div class="sum-card"><div class="sum-num">$600</div><div class="sum-lbl">monthly cap</div></div></div>' +
+      '<div class="mkt-table-wrap"><table class="path-table stack-on-phone"><thead><tr><th>Week</th><th>Touches</th><th>Target</th><th>Emails</th><th>Visits or meetings</th></tr></thead><tbody>' + touchRows + '</tbody></table></div>' +
+      '<p class="mkt-hint">Touches here are CRM calls, visits, meetings, and huddle touches. Emails are counted separately. The CRM does not log a free line walk as its own activity, so visits and meetings are the closest live stand-in. Marketing-sourced walks come from the weekly scorecard.</p>' +
+      '<p class="mkt-hint">Outreach list: ' + outreachText + '. ' + esc(tallyNote) + '</p></section>' +
+      '<section class="mkt-stage" data-stage="google"><div class="kpi-sec-hdr"><div class="kpi-sec-name">4. Google rankings</div></div>' +
+      '<p class="sec-sub">' + esc(rankNote) + '</p>' +
+      '<div class="mkt-table-wrap"><table class="path-table stack-on-phone" data-mkt-google-ranks><thead><tr><th>Keyword</th><th>Area</th><th>Organic</th><th>Maps / local</th><th>Checked</th><th>Organic trend</th></tr></thead><tbody>' + rankRows.join('') + '</tbody></table></div></section>' +
+      renderRock(model) +
+      '</section>';
+  }
+
   function viewHtml(model) {
     var body = model.view === 'week' ? renderWeek(model)
       : model.view === 'rank' ? renderRank(model)
       : model.view === 'plan' ? renderPlan(model)
       : model.view === 'channels' ? renderChannels()
-      : renderRock(model);
+      : model.view === 'rock' ? renderRock(model)
+      : renderReach(model);
     return '<div data-mkt-root>' + banner(model) + summaryStrip(model) + subnav(model.view) + body + '</div>';
   }
 
