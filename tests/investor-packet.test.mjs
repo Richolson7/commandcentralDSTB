@@ -23,7 +23,9 @@ const payload = {
     ask: 'Sample ask',
     cards: [{ label: 'Sample card', value: 'sample-value' }],
     plan: [{ label: 'Sample plan', value: 'sample-plan' }],
-    coverage: [{ label: 'Sample coverage', interest: 'sample-interest', payment: 'sample-payment' }]
+    coverage: [{ label: 'Sample coverage', interest: 'sample-interest', payment: 'sample-payment' }],
+    scenarios: [{ rate: 'Sample rate', year1: 'sample-year1', later: 'sample-later', interest: 'sample-interest', goalInterest: 'sample-goal-i', goalFull: 'sample-goal-f', floorInterest: 'sample-floor-i', floorFull: 'sample-floor-f' }],
+    uses: [{ label: 'Sample use', value: 'sample-use' }]
   },
   groups: [{
     name: 'General',
@@ -37,6 +39,9 @@ assert.match(html, /sample-file-id/);
 assert.match(html, /drive\.google\.com\/file\/d\/sample-file-id\/preview/);
 assert.match(html, /Open in Drive/);
 assert.match(html, /Sample ask/);
+assert.match(html, /Sample rate/);
+assert.match(html, /Sample use/);
+assert.doesNotMatch(html, /Prime/);
 assert.match(html, /Open Budget/);
 assert.match(html, /drivenppl\.html/);
 

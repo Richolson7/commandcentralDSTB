@@ -43,14 +43,25 @@
     var coverage = (data.coverage || []).map(function (row) {
       return '<tr><td>' + esc(row.label) + '</td><td class="num">' + esc(row.interest) + '</td><td class="num">' + esc(row.payment) + '</td></tr>';
     }).join('');
+    var scenarios = (data.scenarios || []).map(function (row) {
+      return '<tr><td>' + esc(row.rate) + '</td><td class="num">' + esc(row.year1) + '</td><td class="num">' + esc(row.later) + '</td><td class="num">' + esc(row.interest) + '</td><td class="num">' + esc(row.goalInterest) + ' / ' + esc(row.goalFull) + '</td><td class="num">' + esc(row.floorInterest) + ' / ' + esc(row.floorFull) + '</td></tr>';
+    }).join('');
+    var uses = (data.uses || []).map(function (row) {
+      return '<tr><td>' + esc(row.label) + '</td><td class="num">' + esc(row.value) + '</td></tr>';
+    }).join('');
+    var rateBlock = scenarios
+      ? '<h3>Modeled rates</h3><div class="path-table-wrap"><table class="path-table"><thead><tr><th>Rate</th><th>Year 1 interest-only</th><th>Years 2-10</th><th>Total interest</th><th>Coverage at goal</th><th>Coverage at floor</th></tr></thead><tbody>' + scenarios + '</tbody></table></div>'
+      : '<div class="summary-grid investor-grid">' + cards + '</div><h3>Coverage</h3><div class="path-table-wrap"><table class="path-table"><thead><tr><th></th><th>Interest</th><th>Full payment</th></tr></thead><tbody>' + coverage + '</tbody></table></div>';
+    var usesBlock = uses
+      ? '<h3>Uses of funds</h3><div class="path-table-wrap"><table class="path-table"><tbody>' + uses + '</tbody></table></div>'
+      : '';
     return '<section class="path-card investor-summary" data-investor-summary>' +
       '<h3>The ask</h3>' +
       '<p>' + esc(data.ask || '') + '</p>' +
-      '<div class="summary-grid investor-grid">' + cards + '</div>' +
+      rateBlock +
+      usesBlock +
       '<h3>2027 plan</h3>' +
       '<div class="path-table-wrap"><table class="path-table"><tbody>' + plan + '</tbody></table></div>' +
-      '<h3>Coverage</h3>' +
-      '<div class="path-table-wrap"><table class="path-table"><thead><tr><th></th><th>Interest</th><th>Full payment</th></tr></thead><tbody>' + coverage + '</tbody></table></div>' +
       '<p class="sec-sub">Projection charts use the Budget tab data: the 2027 budget and projections against actuals by month. <a href="#budget" data-investor-budget>Open Budget</a></p>' +
       '<iframe class="proj-frame investor-proj" data-investor-proj="drivenppl.html" title="Driven budget and projections" loading="lazy"></iframe>' +
       '</section>';
