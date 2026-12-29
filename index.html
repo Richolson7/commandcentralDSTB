@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#060808">
+<meta name="theme-color" content="#070708">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
@@ -20,7 +20,7 @@
 <link rel="stylesheet" href="cc-ops.css">
 <link rel="stylesheet" href="cc-finance.css">
 
-<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Barlow:wght@400;500;600;700&family=Barlow+Condensed:wght@600;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Barlow+Condensed:wght@500;600;700;800&family=Montserrat:wght@400;600&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
 <style>
@@ -328,6 +328,7 @@ body{background:var(--dk);color:var(--tx);font-family:'Barlow',sans-serif;font-s
 }
 </style>
 <link rel="stylesheet" href="cc-phone.css">
+<link rel="stylesheet" href="cc-crm.css">
 </head>
 <body>
 <div id="cc-gate"></div>
@@ -348,9 +349,12 @@ body{background:var(--dk);color:var(--tx);font-family:'Barlow',sans-serif;font-s
 
 <div class="header driven-header" id="main-header">
   <div class="h-top">
-    <div>
-      <div class="h-title" id="co-title">DRIVEN SOLUTIONS</div>
-      <div class="h-sub" id="co-sub">Command Center</div>
+    <div class="h-brand">
+      <img class="driven-logo-img" src="assets/logo-navbar-neon-39ff14.png" alt="Driven Solutions" width="92" height="69">
+      <div>
+        <div class="h-title" id="co-title">DRIVEN SOLUTIONS</div>
+        <div class="h-sub" id="co-sub">Command Center</div>
+      </div>
     </div>
     <div class="h-actions">
       <span class="badge driven-badge" id="co-badge">Live</span>
@@ -362,7 +366,6 @@ body{background:var(--dk);color:var(--tx);font-family:'Barlow',sans-serif;font-s
       </div>
     </div>
   </div>
-  <div class="h-stats" id="h-stats"></div>
 </div>
 
 <div class="sync-bar">
@@ -377,20 +380,19 @@ body{background:var(--dk);color:var(--tx);font-family:'Barlow',sans-serif;font-s
   <select id="section-jump" class="section-jump" aria-label="Section"></select>
 </label>
 <div class="tabs" id="main-tabs">
-  <div class="tab" data-panel="Finance" data-cc-section="finance" onclick="showPanel('Finance',this)">💰 Finance</div>
-  <div class="tab active" data-panel="dashboard" data-cc-section="dashboard" onclick="showPanel('dashboard',this)">📊 Dashboard</div>
-  <div class="tab" id="tab-path" data-panel="path" data-cc-section="path" onclick="showPanel('path',this)">🎯 Path</div>
-  <div class="tab" id="tab-budget" data-panel="budget" data-cc-section="budget" onclick="showPanel('budget',this)">💵 Budget</div>
-  <div class="tab" data-panel="Sales" data-cc-section="sales" onclick="showPanel('Sales',this)">📋 Sales</div>
-  <div class="tab" id="tab-marketing" data-panel="marketing" data-cc-section="marketing" onclick="openMarketing(event)">📣 Marketing</div>
-  <div class="tab" data-panel="Ops" data-cc-section="ops" onclick="showPanel('Ops',this)">⚙️ Ops</div>
-  <div class="tab" id="tab-fin-desk" data-panel="findesk" data-cc-section="finance_desk" onclick="openFinanceDesk(event)">🏦 Finance Desk</div>
-  <div class="tab" id="tab-margins" data-panel="margins" data-cc-section="margins" onclick="openMargins(event)">📐 Margins</div>
-  <div class="tab" data-panel="pnl" data-cc-section="pnl" onclick="showPanel('pnl',this)">🧾 P&amp;L</div>
-  <div class="tab" data-panel="proj" data-cc-section="projections" onclick="showPanel('proj',this)">🧮 Projections</div>
-  <div class="tab" data-panel="charts" data-cc-section="charts" onclick="showPanel('charts',this)">📈 Charts</div>
-  <div class="tab" data-panel="tasks" data-cc-section="tasks" onclick="showPanel('tasks',this)">✅ Tasks</div>
-  <div class="tab" data-panel="history" data-cc-section="history" onclick="showPanel('history',this)">📅 History</div>
+  <div class="tab active" data-panel="dashboard" data-cc-section="dashboard" onclick="showPanel('dashboard',this)">Scorecard</div>
+  <div class="tab" data-panel="Finance" data-cc-section="finance" onclick="showPanel('Finance',this)">Finance</div>
+  <div class="tab" id="tab-path" data-panel="path" data-cc-section="path" onclick="showPanel('path',this)">Path</div>
+  <div class="tab" id="tab-budget" data-panel="budget" data-cc-section="budget" onclick="showPanel('budget',this)">Budget</div>
+  <div class="tab" data-panel="Sales" data-cc-section="sales" onclick="showPanel('Sales',this)">Sales</div>
+  <div class="tab" id="tab-marketing" data-panel="marketing" data-cc-section="marketing" onclick="openMarketing(event)">Marketing</div>
+  <div class="tab" data-panel="Ops" data-cc-section="ops" onclick="showPanel('Ops',this)">Ops</div>
+  <div class="tab" id="tab-fin-desk" data-panel="findesk" data-cc-section="finance_desk" onclick="openFinanceDesk(event)">Finance Desk</div>
+  <div class="tab" id="tab-margins" data-panel="margins" data-cc-section="margins" onclick="openMargins(event)">Margins</div>
+  <div class="tab" id="tab-l10" data-panel="l10" data-cc-section="dashboard" onclick="openLevel10(event)">Level 10</div>
+  <div class="tab" id="tab-investor" data-panel="investor" data-cc-section="investor_packet" onclick="showPanel('investor',this)">Investor Packet</div>
+  <div class="tab" data-panel="pnl" data-cc-section="pnl" onclick="showPanel('pnl',this)">P&amp;L</div>
+  <div class="tab" data-panel="history" data-cc-section="history" onclick="showPanel('history',this)">History</div>
 </div>
 
 <div class="content">
@@ -402,8 +404,24 @@ body{background:var(--dk);color:var(--tx);font-family:'Barlow',sans-serif;font-s
   </div>
   <div class="panel" id="panel-budget" data-cc-section="budget">
     <div class="sec-title">Budget</div>
-    <div class="sec-sub">Cash, caps, and debt figures load from the private database. They are not stored in this page.</div>
+    <div class="sec-sub">2027 budget and projections against actuals by month. Cash, caps, and debt figures load from the private database. They are not stored in this page.</div>
     <div id="budget-mount"><p class="cc-empty">No budget figures are stored in this file.</p></div>
+    <div id="budget-proj">
+      <div class="sec-title">2027 projections against actuals</div>
+      <div id="proj-tb">
+        <div class="sec-sub">Trailblazers Landscaping P&amp;L builder: monthly budget from the 25% margin target. Field crew stays in cost of goods. Overhead labor, other fixed costs, current actuals, and a 12-month forecast are on the page. Nothing on it saves. <a href="tbpl.html" target="_blank" rel="noopener" style="color:var(--g)">Open full page ↗</a></div>
+        <iframe class="proj-frame" data-src="tbpl.html" title="Trailblazers P&amp;L Builder" loading="lazy"></iframe>
+      </div>
+      <div id="proj-driven" style="display:none">
+        <div class="sec-sub">Driven Solutions P&amp;L builder: monthly budget from the margin target, a current-actuals column, and a 12-month forecast. Nothing on it saves. <a href="drivenppl.html" target="_blank" rel="noopener" style="color:var(--g)">Open full page ↗</a></div>
+        <iframe class="proj-frame" data-src="drivenppl.html" title="Driven P&amp;L Builder" loading="lazy"></iframe>
+      </div>
+    </div>
+  </div>
+  <div class="panel" id="panel-investor" data-cc-section="investor_packet">
+    <div class="sec-title">Investor Packet</div>
+    <div class="sec-sub">Owner only. Financials and projections for the investor package.</div>
+    <div id="investor-mount"><p class="cc-empty">The investor packet opens for Rich after sign-in.</p></div>
   </div>
   <div id="people-mount" data-cc-section="people" hidden></div>
   <div id="pay-mount" data-cc-section="pay" hidden></div>
@@ -477,32 +495,8 @@ body{background:var(--dk);color:var(--tx);font-family:'Barlow',sans-serif;font-s
     <div class="sec-sub" id="pnl-sub"></div>
     <div id="pnl-content"></div>
   </div>
-  <div class="panel" id="panel-proj" data-cc-section="projections">
-    <div class="sec-title">🧮 Projections</div>
-    <div id="proj-tb">
-      <div class="sec-sub">Trailblazers Landscaping P&amp;L builder: monthly budget from the 25% margin target. Field crew stays in cost of goods. Overhead labor, other fixed costs, current actuals, and a 12-month forecast are on the page. Nothing on it saves. <a href="tbpl.html" target="_blank" rel="noopener" style="color:var(--g)">Open full page ↗</a></div>
-      <iframe class="proj-frame" data-src="tbpl.html" title="Trailblazers P&L Builder" loading="lazy"></iframe>
-    </div>
-    <div id="proj-driven" style="display:none">
-      <div class="sec-sub">Driven Solutions P&amp;L builder: monthly budget from the margin target, a current-actuals column, and a 12-month forecast. Nothing on it saves. <a href="drivenppl.html" target="_blank" rel="noopener" style="color:var(--g)">Open full page ↗</a></div>
-      <iframe class="proj-frame" data-src="drivenppl.html" title="Driven P&L Builder" loading="lazy"></iframe>
-    </div>
-  </div>
-  <div class="panel" id="panel-charts" data-cc-section="charts">
-    <div class="sec-title">📈 Trend Charts</div>
-    <div class="sec-sub">4-week trend on the metrics that matter most.</div>
+  <div class="panel" id="panel-charts" data-cc-section="charts" hidden>
     <div class="chart-grid" id="chart-grid"></div>
-  </div>
-  <div class="panel" id="panel-tasks" data-cc-section="tasks">
-    <div class="sec-title">✅ Tasks</div>
-    <div class="sec-sub">Same to-do list as the L10 Meeting hub for this company — add here or there, it shows in both.</div>
-    <div class="add-task-row">
-      <input class="actual-inp" id="new-task-text" placeholder="New task...">
-      <input class="actual-inp" id="new-task-owner" placeholder="Owner">
-      <input class="actual-inp" id="new-task-due" type="date">
-      <button class="tbtn green" onclick="addTask()">+ Add</button>
-    </div>
-    <div id="task-list"></div>
   </div>
   <div class="panel" id="panel-history" data-cc-section="history">
     <div class="sec-title">📅 Weekly History</div>
@@ -527,6 +521,8 @@ body{background:var(--dk);color:var(--tx);font-family:'Barlow',sans-serif;font-s
 <script src="cc-path.js"></script>
 <script src="cc-ops.js"></script>
 <script src="cc-finance.js"></script>
+<script src="cc-home.js"></script>
+<script src="cc-investor.js"></script>
 <script>
 // ══════════════════════════════════════════════════════════
 // SUPABASE
@@ -756,12 +752,10 @@ function switchCompany(c) {
 }
 
 function renderLinks(){
-  const cfg = COMPANIES[co];
-  let html = cfg.links.map(l=>`<a class="link-chip" href="${l.url}" target="_blank" rel="noopener">${l.label} ↗</a>`).join('');
-  if (co==='driven') html += `<a class="link-chip" href="#driven-finance" onclick="openFinanceDesk(event)">Finance Desk</a>`;
-  if (co==='driven' && sectionAllowed('margins')) html += `<a class="link-chip" href="#margins" onclick="openMargins(event)">Margins</a>`;
-  if (co==='driven' && sectionAllowed('marketing')) html += `<a class="link-chip" href="#marketing" onclick="openMarketing(event)">Marketing</a>`;
-  document.getElementById('links-bar').innerHTML = html;
+  const bar = document.getElementById('links-bar');
+  if (!bar) return;
+  bar.innerHTML = '';
+  bar.hidden = true;
 }
 
 function syncFinanceNav(){
@@ -806,7 +800,7 @@ function openMarketing(ev){
 // TABS
 // ══════════════════════════════════════════════════════════
 function sectionKeyFor(id){
-  return { findesk:'finance_desk', margins:'margins', proj:'projections', Sales:'sales', Ops:'ops', Finance:'finance' }[id] || id;
+  return { findesk:'finance_desk', margins:'margins', proj:'projections', investor:'investor_packet', Sales:'sales', Ops:'ops', Finance:'finance' }[id] || id;
 }
 function sectionAllowed(id){
   if (!ccAccess || ccAccess.state !== 'ready') return false;
@@ -814,11 +808,21 @@ function sectionAllowed(id){
 }
 function syncPathTab(){
   const tab = document.getElementById('tab-path');
-  if (!tab) return;
-  tab.hidden = co !== 'driven' || !sectionAllowed('path');
-  if (tab.hidden && currentTab === 'path') {
-    landOnFirstVisibleTab();
+  if (tab) {
+    tab.hidden = co !== 'driven' || !sectionAllowed('path');
+    if (tab.hidden && currentTab === 'path') landOnFirstVisibleTab();
   }
+  const l10 = document.getElementById('tab-l10');
+  if (l10) l10.hidden = co !== 'driven';
+  const investor = document.getElementById('tab-investor');
+  if (investor) {
+    investor.hidden = co !== 'driven' || !sectionAllowed('investor');
+    if (investor.hidden && currentTab === 'investor') landOnFirstVisibleTab();
+  }
+}
+function openLevel10(ev){
+  if (ev) ev.preventDefault();
+  window.open('https://richolson7.github.io/driven-L10/index.html#meeting', '_blank', 'noopener');
 }
 
 function tabVisible(tab){
@@ -853,7 +857,12 @@ function markSection(){
 }
 function showPanel(id, el){
   if (!sectionAllowed(id)) return;
-  if (id === 'path' && co !== 'driven') return;
+  if ((id === 'path' || id === 'investor' || id === 'l10') && co !== 'driven') return;
+  if (id === 'investor' && window.CCInvestor) window.CCInvestor.mount(document.getElementById('investor-mount'), ccAccess);
+  if (id === 'budget') {
+    renderProj();
+    armProjectFrames();
+  }
   currentTab = id;
   document.querySelectorAll('#main-tabs .tab').forEach(t=>t.classList.remove('active'));
   if (el) el.classList.add('active');
@@ -1041,24 +1050,21 @@ function renderProj(){
 function renderAll(){
   const cfg = COMPANIES[co]; const s = state[co];
   let hs = '';
-  cfg.headerStats.forEach(st=>{
-    const v = chartW(st.key,'w4');
-    hs += `<div class="hstat"><div class="val">${v==null?'—':st.fmt(v)}</div><div class="lbl">${st.label}</div></div>`;
-  });
-  document.getElementById('h-stats').innerHTML = hs;
-
   renderDashboard();
   (co === 'driven' ? ['Sales'] : ['Sales','Finance']).forEach(renderKPITable);
   if (co === 'driven' && window.CCOps && typeof db !== 'undefined') window.CCOps.open(db);
   if (co === 'driven' && window.CCFinance && typeof db !== 'undefined') window.CCFinance.open(db);
   renderCharts();
-  renderTasks();
   renderPnl();
   renderProj();
   renderHistory();
 }
 
 function renderDashboard(){
+  if (co === 'driven' && window.CCHome) {
+    window.CCHome.open(db, { finance: sectionAllowed('finance'), weekData: state.driven.data });
+    return;
+  }
   const cfg = COMPANIES[co]; const s = state[co];
   const allKpis = [];
   ['Sales','Ops','Finance'].forEach(tab => KPIS[co][tab].forEach(k => { if(!allKpis.find(x=>x.key===k.key)) allKpis.push(k); }));
@@ -1443,8 +1449,16 @@ function openPathFromHash(){
     openMarketing();
     return;
   }
-  if (location.hash === '#budget' && sectionAllowed('budget')) {
+  if ((location.hash === '#budget' || location.hash === '#proj' || location.hash === '#projections') && sectionAllowed('budget')) {
     showPanel('budget', document.getElementById('tab-budget'));
+    return;
+  }
+  if (location.hash === '#investor' && sectionAllowed('investor')) {
+    showPanel('investor', document.getElementById('tab-investor'));
+    return;
+  }
+  if (location.hash === '#tasks') {
+    location.replace('https://richolson7.github.io/driven-L10/index.html#tasks');
     return;
   }
   const h = location.hash;
@@ -1613,7 +1627,7 @@ function renderVisibilityEditor(){
 }
 
 function armProjectFrames(){
-  if (!sectionAllowed('projections')) return;
+  if (!sectionAllowed('budget') && !sectionAllowed('projections')) return;
   document.querySelectorAll('iframe[data-src]').forEach(function(frame){
     if (!frame.getAttribute('src')) frame.src = frame.getAttribute('data-src');
   });
@@ -1631,8 +1645,6 @@ document.addEventListener('cc-locked', function(){
   resetKpiTargets();
   const dash = document.getElementById('dash-content');
   if (dash) dash.innerHTML = '';
-  const stats = document.getElementById('h-stats');
-  if (stats) stats.innerHTML = '';
   if (window.finDeskPause) window.finDeskPause();
   if (window.CCMargins) window.CCMargins.destroy();
   if (window.CCMarketing) window.CCMarketing.close();

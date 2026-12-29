@@ -21,7 +21,8 @@
       crm_deals: (source.deals || []).map(copy),
       driven_outreach: (source.outreach || []).map(copy),
       driven_outreach_tally: (source.tally || []).map(copy),
-      huddle_goals: (source.huddle || []).map(copy)
+      huddle_goals: (source.huddle || []).map(copy),
+      crm_product_categories: (source.categories || []).map(copy)
     };
     var seq = 100;
 

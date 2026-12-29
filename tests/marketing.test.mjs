@@ -157,6 +157,9 @@ mixed.google = [
   }
 ];
 const mixedHtml = CCMarketing.viewHtml(mixed);
+assert.match(mixedHtml, /Google rankings by product category/);
+assert.match(mixedHtml, /Stretch wrap\/film\/hoods/);
+assert.match(mixedHtml, /data-mkt-category="Tape"[\s\S]*No data yet/);
 assert.match(mixedHtml, /Best available/);
 assert.match(mixedHtml, /Google rows/);
 assert.match(mixedHtml, /Brave rows/);
