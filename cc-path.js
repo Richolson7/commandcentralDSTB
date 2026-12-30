@@ -23,18 +23,70 @@
     return months[Number(parts[1]) - 1] + ' ' + Number(parts[2]) + ', ' + parts[0];
   }
 
+  var HASH_TARGETS = {
+    documents: 'path-docs',
+    docs: 'path-docs',
+    accountability: 'path-accountability',
+    'accountability-chart': 'path-accountability',
+    vision: 'path-vision-tracker',
+    'vision-tracker': 'path-vision-tracker',
+    now: 'path-now',
+    going: 'path-going',
+    funnel: 'path-sales-plan',
+    sales: 'path-sales-plan',
+    marketing: 'path-mkt-plan',
+    vendor: 'path-vendor',
+    who: 'path-who',
+    rhythm: 'path-rhythm-score',
+    cash: 'path-cash-plan',
+    next: 'path-next',
+    l10: 'path-l10-section'
+  };
+
+  function parsePathHash(hash) {
+    var raw = String(hash || '');
+    if (raw.charAt(0) === '#') raw = raw.slice(1);
+    raw = decodeURIComponent(raw);
+    if (!raw) return null;
+    if (raw === 'path') return { open: true, targetId: '' };
+    if (raw.indexOf('path/') === 0) {
+      var slug = raw.slice(5).replace(/\/+$/, '');
+      return { open: true, targetId: HASH_TARGETS[slug] || slug };
+    }
+    if (raw.indexOf('path-') === 0 || raw.indexOf('seat-') === 0 || raw.indexOf('vto-') === 0) {
+      return { open: true, targetId: raw };
+    }
+    return null;
+  }
+
+  function targetFromHref(href) {
+    var parsed = parsePathHash(href);
+    if (parsed && parsed.targetId) return parsed.targetId;
+    var raw = String(href || '');
+    if (raw.charAt(0) === '#') raw = raw.slice(1);
+    return raw;
+  }
+
+  function scrollToPathTarget(id) {
+    if (!id) return false;
+    var el = document.getElementById(id);
+    if (!el) return false;
+    el.scrollIntoView({ block: 'start' });
+    return true;
+  }
+
   function bindFlow(host) {
     if (!host) return;
     var nav = host.querySelector('.path-flow');
     if (!nav || nav.dataset.bound) return;
     nav.dataset.bound = '1';
-    var links = Array.prototype.slice.call(nav.querySelectorAll('a[href^="#path-"]'));
+    var links = Array.prototype.slice.call(nav.querySelectorAll('a[href^="#path"]'));
     function mark() {
       var current = links[0];
       links.forEach(function (link) {
-        var id = link.getAttribute('href').slice(1);
+        var id = targetFromHref(link.getAttribute('href'));
         var el = document.getElementById(id);
-        if (el && el.getBoundingClientRect().top < 140) current = link;
+        if (el && el.getBoundingClientRect().top < 160) current = link;
       });
       links.forEach(function (link) { link.classList.toggle('is-current', link === current); });
     }
@@ -240,10 +292,16 @@
   function mount(host, db) {
     bindFlow(host);
     bindDocs(host, db);
-    return fillLive(host, db);
+    return fillLive(host, db).then(function () {
+      var parsed = parsePathHash(typeof location !== 'undefined' ? location.hash : '');
+      if (parsed && parsed.targetId) scrollToPathTarget(parsed.targetId);
+    });
   }
 
   return {
+    HASH_TARGETS: HASH_TARGETS,
+    parsePathHash: parsePathHash,
+    scrollToPathTarget: scrollToPathTarget,
     bindFlow: bindFlow,
     renderRocks: renderRocks,
     renderGoals: renderGoals,
