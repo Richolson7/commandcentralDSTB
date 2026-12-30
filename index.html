@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <meta name="apple-mobile-web-app-title" content="Command Center">
-<title>Command Center — Driven + Trailblazers</title>
+<title>Command Center — Driven</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" sizes="180x180">
 <link rel="icon" href="icons/favicon-32.png" type="image/png" sizes="32x32">
@@ -340,11 +340,6 @@ body{background:var(--dk);color:var(--tx);font-family:'Barlow',sans-serif;font-s
     <div class="co-dot driven"></div>
     <div><div>DRIVEN SOLUTIONS</div><div class="co-subtitle">Packaging + Logistics</div></div>
   </div>
-  <div class="co-divider"></div>
-  <div class="co-btn tb" id="co-tb" onclick="switchCompany('tb')">
-    <div class="co-dot tb"></div>
-    <div><div>TRAILBLAZERS</div><div class="co-subtitle">Total Outdoor Solutions</div></div>
-  </div>
 </div>
 
 <div class="header driven-header" id="main-header">
@@ -362,6 +357,7 @@ body{background:var(--dk);color:var(--tx);font-family:'Barlow',sans-serif;font-s
         <button class="tbtn green" onclick="shiftWeeks()">➜ Shift Weeks</button>
         <button class="tbtn" onclick="saveToHistory()">📋 Save to History</button>
         <button class="tbtn" onclick="window.print()">🖨️ Print</button>
+        <button class="tbtn" type="button" id="feedback-open">Send feedback</button>
         <span class="sync-stamp">Last sync: <span id="last-sync">—</span></span>
       </div>
     </div>
@@ -389,10 +385,12 @@ body{background:var(--dk);color:var(--tx);font-family:'Barlow',sans-serif;font-s
   <div class="tab" data-panel="Ops" data-cc-section="ops" onclick="showPanel('Ops',this)">Ops</div>
   <div class="tab" id="tab-fin-desk" data-panel="findesk" data-cc-section="finance_desk" onclick="openFinanceDesk(event)">Finance Desk</div>
   <div class="tab" id="tab-margins" data-panel="margins" data-cc-section="margins" onclick="openMargins(event)">Margins</div>
-  <div class="tab" id="tab-l10" data-panel="l10" data-cc-section="dashboard" onclick="openLevel10(event)">Level 10</div>
+  <div class="tab" id="tab-reviews" data-panel="reviews" data-cc-section="finance_desk" onclick="openBusinessReviews(event)">Business Reviews</div>
   <div class="tab" id="tab-investor" data-panel="investor" data-cc-section="investor_packet" onclick="showPanel('investor',this)">Investor Packet</div>
   <div class="tab" data-panel="pnl" data-cc-section="pnl" onclick="showPanel('pnl',this)">P&amp;L</div>
   <div class="tab" data-panel="history" data-cc-section="history" onclick="showPanel('history',this)">History</div>
+  <div class="tab" id="tab-huddle" data-panel="huddle" data-cc-section="dashboard" onclick="showPanel('huddle',this)">Weekly Huddle</div>
+  <div class="tab" id="tab-feedback" data-panel="feedback" data-cc-section="feedback" onclick="showPanel('feedback',this)">Feedback</div>
 </div>
 
 <div class="content">
@@ -408,11 +406,7 @@ body{background:var(--dk);color:var(--tx);font-family:'Barlow',sans-serif;font-s
     <div id="budget-mount"><p class="cc-empty">No budget figures are stored in this file.</p></div>
     <div id="budget-proj">
       <div class="sec-title">2027 projections against actuals</div>
-      <div id="proj-tb">
-        <div class="sec-sub">Trailblazers Landscaping P&amp;L builder: monthly budget from the 25% margin target. Field crew stays in cost of goods. Overhead labor, other fixed costs, current actuals, and a 12-month forecast are on the page. Nothing on it saves. <a href="tbpl.html" target="_blank" rel="noopener" style="color:var(--g)">Open full page ↗</a></div>
-        <iframe class="proj-frame" data-src="tbpl.html" title="Trailblazers P&amp;L Builder" loading="lazy"></iframe>
-      </div>
-      <div id="proj-driven" style="display:none">
+      <div id="proj-driven">
         <div class="sec-sub">Driven Solutions P&amp;L builder: monthly budget from the margin target, a current-actuals column, and a 12-month forecast. Nothing on it saves. <a href="drivenppl.html" target="_blank" rel="noopener" style="color:var(--g)">Open full page ↗</a></div>
         <iframe class="proj-frame" data-src="drivenppl.html" title="Driven P&amp;L Builder" loading="lazy"></iframe>
       </div>
@@ -449,7 +443,7 @@ body{background:var(--dk);color:var(--tx);font-family:'Barlow',sans-serif;font-s
     <div id="mkt-mount"><p class="cc-empty">Marketing loads after sign-in.</p></div>
   </div>
   <div class="panel" id="panel-Ops" data-cc-section="ops"><div class="sec-title">⚙️ Ops</div><div class="sec-sub">Quote time, vendor performance, and on-time delivery. Numbers load from the CRM after sign-in.</div><div id="ops-mount"><p class="cc-empty">Ops loads after sign-in.</p></div><div id="kpi-Ops" hidden></div></div>
-  <div class="panel" id="panel-Finance" data-cc-section="finance"><div class="sec-title">💰 Finance</div><div class="sec-sub">Scorecard for revenue, margin, profit, cash, labor, and AR days. Driven only. Trailblazers cash stays out.</div><div id="finance-mount"><p class="cc-empty">Finance loads after sign-in.</p></div><div id="kpi-Finance" hidden></div></div>
+  <div class="panel" id="panel-Finance" data-cc-section="finance"><div class="sec-title">💰 Finance</div><div class="sec-sub">Scorecard for revenue, margin, profit, cash, labor, and AR days. Driven only.</div><div id="finance-mount"><p class="cc-empty">Finance loads after sign-in.</p></div><div id="kpi-Finance" hidden></div></div>
   <div class="panel" id="panel-findesk" data-cc-section="finance_desk">
     <div class="sec-title">FINANCE DESK</div>
     <div class="sec-sub fin-intro">Driven Solutions. Tuesday and Friday snapshots are the clock for the weekly, monthly, and quarterly agendas. Amber’s sheet and the QuickBooks book stay on separate lines. This desk does not pay a bill or send email.</div>
@@ -458,6 +452,7 @@ body{background:var(--dk);color:var(--tx);font-family:'Barlow',sans-serif;font-s
     <div class="fin-sub" id="fin-subtabs">
       <button type="button" class="fin-tab active" data-fin-view="overview">Overview</button>
       <button type="button" class="fin-tab" data-fin-view="cash">Cash</button>
+      <button type="button" class="fin-tab" data-fin-view="accounts">Accounts</button>
       <button type="button" class="fin-tab" data-fin-view="decisions">Tue / Fri</button>
       <button type="button" class="fin-tab" data-fin-view="aging">Aging</button>
       <button type="button" class="fin-tab" data-fin-view="red">Red list</button>
@@ -472,6 +467,7 @@ body{background:var(--dk);color:var(--tx);font-family:'Barlow',sans-serif;font-s
     </div>
     <div id="fin-view-overview" class="fin-view active"></div>
     <div id="fin-view-cash" class="fin-view"></div>
+    <div id="fin-view-accounts" class="fin-view"></div>
     <div id="fin-view-decisions" class="fin-view"></div>
     <div id="fin-view-aging" class="fin-view"></div>
     <div id="fin-view-red" class="fin-view"></div>
@@ -483,6 +479,30 @@ body{background:var(--dk);color:var(--tx);font-family:'Barlow',sans-serif;font-s
     <div id="fin-view-weekly" class="fin-view"></div>
     <div id="fin-view-monthly" class="fin-view"></div>
     <div id="fin-view-quarterly" class="fin-view"></div>
+  </div>
+  <div class="panel" id="panel-reviews" data-cc-section="finance_desk">
+    <div class="sec-title">Business Reviews</div>
+    <div class="sec-sub">Driven only. Three cadences so the team stays in line. Finance Desk access.</div>
+    <div class="review-grid">
+      <article class="path-card">
+        <h3>Weekly</h3>
+        <p class="sec-sub">When: Friday, after the week’s numbers are in.</p>
+        <p class="sec-sub">Who: the team leads.</p>
+        <p class="sec-sub">Review: scorecard KPIs, open quotes, AR, and issues.</p>
+      </article>
+      <article class="path-card">
+        <h3>Monthly</h3>
+        <p class="sec-sub">When: once a month, after the month closes.</p>
+        <p class="sec-sub">Who: Rich, Dan, and Josh.</p>
+        <p class="sec-sub">Review: P&amp;L vs budget, margins by customer, and cash.</p>
+      </article>
+      <article class="path-card">
+        <h3>Quarterly</h3>
+        <p class="sec-sub">When: once a quarter.</p>
+        <p class="sec-sub">Who: Rich, Josh, Amber, Annie, and Landon.</p>
+        <p class="sec-sub">Review: rocks, goals by role, and a budget and plan check.</p>
+      </article>
+    </div>
   </div>
   <div class="panel" id="panel-margins" data-cc-section="margins">
     <div class="sec-title">MARGINS &amp; CONCENTRATION</div>
@@ -499,15 +519,33 @@ body{background:var(--dk);color:var(--tx);font-family:'Barlow',sans-serif;font-s
     <div class="chart-grid" id="chart-grid"></div>
   </div>
   <div class="panel" id="panel-history" data-cc-section="history">
-    <div class="sec-title">📅 Weekly History</div>
-    <div class="sec-sub">Save a snapshot every Friday to build a permanent record (separate from the W1–W4 rolling window).</div>
-    <div class="history-actions">
-      <button class="tbtn green" onclick="saveToHistory()">Save This Week</button>
-      <button class="tbtn" onclick="exportHistoryCSV()">Export CSV</button>
-      <button class="tbtn red" onclick="clearHistory()">Clear</button>
-    </div>
+    <div class="sec-title">Weekly History</div>
+    <div class="sec-sub">A snapshot saves every Monday. Earlier weeks stay as they were saved. Finance and cash stay with Rich, Dan, and Josh.</div>
     <div id="history-table-wrap"></div>
   </div>
+  <div class="panel" id="panel-huddle" data-cc-section="dashboard">
+    <div class="sec-title">Weekly Morning Huddle</div>
+    <div class="sec-sub">This week’s numbers. Cash, net profit, gross margin, AP outstanding, and labor stay with Rich, Dan, and Josh.</div>
+    <div id="huddle-mount"><p class="cc-empty">The weekly huddle loads after sign-in.</p></div>
+    <div id="role-metrics"><p class="cc-empty">Role numbers load after sign-in.</p></div>
+    <div id="followups-mount"><p class="cc-empty">Follow-ups load after sign-in.</p></div>
+  </div>
+  <div class="panel" id="panel-feedback" data-cc-section="feedback">
+    <div class="sec-title">Feedback</div>
+    <div class="sec-sub">Owner only. Newest first.</div>
+    <div id="feedback-mount"><p class="cc-empty">Feedback loads for Rich after sign-in.</p></div>
+  </div>
+</div>
+<div id="feedback-modal" hidden>
+  <form id="feedback-form" class="path-card">
+    <h3>Send feedback</h3>
+    <p class="sec-sub">What is wrong, or what should change?</p>
+    <textarea id="feedback-message" required maxlength="4000" rows="5"></textarea>
+    <div class="investor-actions">
+      <button class="tbtn green" type="submit">Save</button>
+      <button class="tbtn" type="button" id="feedback-cancel">Cancel</button>
+    </div>
+  </form>
 </div>
 
 </div>
@@ -523,6 +561,9 @@ body{background:var(--dk);color:var(--tx);font-family:'Barlow',sans-serif;font-s
 <script src="cc-finance.js"></script>
 <script src="cc-home.js"></script>
 <script src="cc-investor.js"></script>
+<script src="cc-feedback.js"></script>
+<script src="cc-huddle.js"></script>
+<script src="cc-history.js"></script>
 <script>
 // ══════════════════════════════════════════════════════════
 // SUPABASE
@@ -563,22 +604,6 @@ const COMPANIES = {
       {label:'P&amp;L Builder', url:'drivenppl.html'},
       {label:'QuickBooks', url:'#'},{label:'Apex', url:'#'},
       {label:'Google Drive', url:'#'},{label:'Google Calendar', url:'#'},
-    ],
-  },
-  tb: {
-    name:'TRAILBLAZERS TOTAL OUTDOOR', sub:'Command Center', badge:'Live',
-    color:'#5CB800', colorDark:'#3B6D11', colorBg:'#0A1408',
-    headerClass:'tb-header', badgeClass:'tb-badge', dbRow:'tb_cmd',
-    headerStats:[
-      {key:'revenue_weekly', label:'Weekly Revenue', fmt:v=>'$'+v.toLocaleString()},
-      {key:'close_rate', label:'Close Rate', fmt:v=>v+'%'},
-      {key:'jobs_completed', label:'Jobs Completed', fmt:v=>v},
-      {key:'cash_on_hand', label:'Cash on Hand', fmt:v=>'$'+v.toLocaleString()},
-    ],
-    links:[
-      {label:'P&amp;L Builder', url:'tbpl.html'},
-      {label:'QuickBooks', url:'#'},{label:'Jobber', url:'#'},
-      {label:'Marketing', url:'#'},{label:'Dropbox', url:'#'},
     ],
   },
 };
@@ -707,7 +732,7 @@ let realtimeStarted = false;
 function startRealtime(){
   if (realtimeStarted || !ccAccess || ccAccess.state !== 'ready') return;
   realtimeStarted = true;
-  ['driven','tb'].forEach(c => {
+  ['driven'].forEach(c => {
     db.channel(c+'-cmd-rt').on('postgres_changes',{event:'UPDATE',schema:'public',table:'dashboard_data',filter:'id=eq.'+COMPANIES[c].dbRow}, payload => {
       if (c !== co) return;
       state[c].data = payload.new.week_data || {};
@@ -734,8 +759,9 @@ function setSync(status){
 // ══════════════════════════════════════════════════════════
 function switchCompany(c) {
   co = c; const cfg = COMPANIES[c];
-  document.getElementById('co-driven').className = 'co-btn driven' + (c==='driven'?' active':'');
-  document.getElementById('co-tb').className = 'co-btn tb' + (c==='tb'?' active':'');
+  c = 'driven';
+  co = 'driven';
+  document.getElementById('co-driven').className = 'co-btn driven active';
   syncPathTab();
   document.documentElement.style.setProperty('--g', cfg.color);
   document.documentElement.style.setProperty('--gd', cfg.colorDark);
@@ -800,7 +826,7 @@ function openMarketing(ev){
 // TABS
 // ══════════════════════════════════════════════════════════
 function sectionKeyFor(id){
-  return { findesk:'finance_desk', margins:'margins', proj:'projections', investor:'investor_packet', Sales:'sales', Ops:'ops', Finance:'finance' }[id] || id;
+  return { findesk:'finance_desk', reviews:'finance_desk', margins:'margins', proj:'projections', investor:'investor_packet', Sales:'sales', Ops:'ops', Finance:'finance' }[id] || id;
 }
 function sectionAllowed(id){
   if (!ccAccess || ccAccess.state !== 'ready') return false;
@@ -812,17 +838,23 @@ function syncPathTab(){
     tab.hidden = co !== 'driven' || !sectionAllowed('path');
     if (tab.hidden && currentTab === 'path') landOnFirstVisibleTab();
   }
-  const l10 = document.getElementById('tab-l10');
-  if (l10) l10.hidden = co !== 'driven';
+  const reviews = document.getElementById('tab-reviews');
+  if (reviews) {
+    reviews.hidden = co !== 'driven' || !sectionAllowed('finance_desk');
+    if (reviews.hidden && currentTab === 'reviews') landOnFirstVisibleTab();
+  }
   const investor = document.getElementById('tab-investor');
   if (investor) {
     investor.hidden = co !== 'driven' || !sectionAllowed('investor');
     if (investor.hidden && currentTab === 'investor') landOnFirstVisibleTab();
   }
 }
-function openLevel10(ev){
+function openBusinessReviews(ev){
   if (ev) ev.preventDefault();
-  window.open('https://richolson7.github.io/driven-L10/index.html#meeting', '_blank', 'noopener');
+  if (!sectionAllowed('finance_desk')) return;
+  if (co!=='driven') switchCompany('driven');
+  const tab = document.getElementById('tab-reviews');
+  showPanel('reviews', tab);
 }
 
 function tabVisible(tab){
@@ -857,8 +889,11 @@ function markSection(){
 }
 function showPanel(id, el){
   if (!sectionAllowed(id)) return;
-  if ((id === 'path' || id === 'investor' || id === 'l10') && co !== 'driven') return;
+  if ((id === 'path' || id === 'investor' || id === 'reviews') && co !== 'driven') return;
   if (id === 'investor' && window.CCInvestor) window.CCInvestor.mount(document.getElementById('investor-mount'), ccAccess, db);
+  if (id === 'history' && window.CCHistory) window.CCHistory.open(db);
+  if (id === 'huddle' && window.CCHuddle) window.CCHuddle.open(db, sectionAllowed('finance'));
+  if (id === 'feedback' && window.CCFeedback) window.CCFeedback.loadOwnerList();
   if (id === 'budget') {
     renderProj();
     armProjectFrames();
@@ -1034,17 +1069,15 @@ function renderPnl(){
       <button type="button" class="fin-tab${profitMode==='operating'?' active':''}" onclick="window.__pnlProfitMode='operating';renderPnl()">Operating (A)</button>
       <button type="button" class="fin-tab${profitMode==='after_debt'?' active':''}" onclick="window.__pnlProfitMode='after_debt';renderPnl()">After debt service (B)</button>
     </div>
-    <p class="sec-sub">A is net operating income plus the Trailblazers add-back. Interest is already in net operating income. B subtracts estimated principal only. Principal is a month-end balance-drop estimate.</p>
+    <p class="sec-sub">A is net operating income plus the intercompany add-back. Interest is already in net operating income. B subtracts estimated principal only. Principal is a month-end balance-drop estimate.</p>
     <div class="kpi-section"><div class="kpi-sec-hdr"><div class="kpi-sec-name">Monthly P&amp;L 2026</div></div>
     <div style="overflow-x:auto"><table class="kpi-table"><thead><tr><th>Month</th><th>Income</th><th>COGS</th><th>Gross profit</th><th>GM %</th><th>Expenses</th><th>Net operating</th><th>Net income</th><th>A</th><th>Principal est.</th><th>Interest</th><th>${profitMode==='after_debt'?'B':'A'}</th><th>Labor %</th></tr></thead><tbody>${monthRows}</tbody></table></div></div>` : '<p class="cc-empty">Monthly P&amp;L is not stored yet.</p>';
   el.innerHTML = warn + `<div class="chart-grid">${block('This week · weekly net income', p.week)}${block('Trailing 90 days', p.d90)}</div>` + monthTable + arCard;
 }
 
 function renderProj(){
-  const tb = document.getElementById('proj-tb'), dr = document.getElementById('proj-driven');
-  if (!tb || !dr) return;
-  tb.style.display = (co === 'tb') ? 'block' : 'none';
-  dr.style.display = (co === 'tb') ? 'none' : 'block';
+  const dr = document.getElementById('proj-driven');
+  if (dr) dr.style.display = 'block';
 }
 
 function renderAll(){
@@ -1432,12 +1465,6 @@ async function flushBudgetCompany(c){
   if (Object.keys(pending).length) flushBudgetCompany(c);
 }
 async function loadInactiveBudgetCache(){
-  const other = co === 'driven' ? 'tb' : 'driven';
-  try {
-    const {data, error} = await db.from('dashboard_data').select('week_data').eq('id', COMPANIES[other].dbRow).single();
-    if (error) throw error;
-    budgetCache[other] = (data && data.week_data) || {};
-  } catch (e) { /* caps still show; week boxes stay blank until a save lands */ }
   hydrateBudget();
 }
 

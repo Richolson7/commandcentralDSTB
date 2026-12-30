@@ -67,7 +67,6 @@
       <div><label>Tasks done on time (#)</label><input type="number" id="done" min="0"></div>
       <div><label>Amber's errors this week (#)</label><input type="number" id="err" min="0"></div>
       <div><label>Cash position, Driven ($)</label><input type="number" id="cd"></div>
-      <div><label>Cash position, Trailblazers ($)</label><input type="number" id="ct"></div>
       <div class="full"><label>Dates that slipped (task, old date, new date)</label><textarea id="slip"></textarea></div>
       <div class="full"><label>Blockers</label><textarea id="block"></textarea></div>
       <div class="full"><label>Decision needed from Rich</label><textarea id="dec"></textarea></div>
@@ -117,8 +116,8 @@ $("btnRich").onclick=async()=>{ const p=pass(); if(!p)return;
   try{ render(await rpc("cc_fin_rich_check",{p_pass:p})); say("Friday check logged.",true);}catch(e){say(e.message,false);} };
 $("btnLog").onclick=async()=>{ const p=pass(); if(!p)return;
   try{ const rows=await rpc("cc_fin_get_log",{p_pass:p}); const f=v=>v==null?"":v; const d=v=>v?String(v).replace("T"," ").slice(0,16):"";
-    const heads=["Week","Meeting held","Logged","Report in","Tasks","Errors","Cash D / TB","Rich check","Blockers","Decision needed"];
-    const cells=r=>[r.week_of,r.meeting_held===null?"":(r.meeting_held?"Y":"N"),d(r.meeting_logged_at),d(r.report_submitted_at),f(r.tasks_done)+"/"+f(r.tasks_due),f(r.amber_errors),f(r.cash_driven)+" / "+f(r.cash_tb),r.rich_check_done?"Y":"",f(r.blockers),f(r.decisions_needed)];
+    const heads=["Week","Meeting held","Logged","Report in","Tasks","Errors","Cash","Rich check","Blockers","Decision needed"];
+    const cells=r=>[r.week_of,r.meeting_held===null?"":(r.meeting_held?"Y":"N"),d(r.meeting_logged_at),d(r.report_submitted_at),f(r.tasks_done)+"/"+f(r.tasks_due),f(r.amber_errors),f(r.cash_driven),r.rich_check_done?"Y":"",f(r.blockers),f(r.decisions_needed)];
     $("log").innerHTML="<table><tr>"+heads.map(h=>`<th>${h}</th>`).join("")+"</tr>"+
     rows.map(r=>`<tr>${cells(r).map((c,i)=>`<td data-label="${heads[i]}">${c}</td>`).join("")}</tr>`).join("")+"</table>"; say("",true);}catch(e){say(e.message,false);} };
 const saved=sessionStorage.getItem("finpass"); if(saved) $("pass").value=saved;
