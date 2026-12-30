@@ -442,6 +442,7 @@
       return vendorCard(r.vendor, Number(r.past_45), 'bad',
         '<div class="fin-badges">' + badge('st-r', 'Past 45 days') + '</div>' +
         '<div class="fin-item-meta">Oldest bill ' + esc(r.oldest_bill ? fmtDay(r.oldest_bill) : 'not on file') + '</div>' +
+        '<div class="fin-item-meta">Account ' + esc(accountNameOf(r) || 'Pending Amber') + '</div>' +
         '<div class="fin-item-meta">Last contact ' + esc(contactText) + '</div>' +
         '<div class="fin-item-meta">Proposed pay date ' + esc(pay ? pay.value : 'blank') + '</div>' +
         '<div class="fin-form"><input class="actual-inp" type="date" data-pay-input="' + idx + '" aria-label="Proposed pay date for ' + esc(r.vendor) + '"><div><button type="button" class="tbtn" data-act="save-pay" data-idx="' + idx + '">Save date</button></div><div class="sec-sub">Saving a date does not pay the vendor.</div></div>');
@@ -450,7 +451,7 @@
   function futureCards(f) {
     if (!f.future.length) return '<div class="sec-sub">No future-dated bills were listed on this snapshot.</div>';
     return list(f.future.map(function (b) {
-      return vendorCard(b.vendor, Number(b.open_balance), '', '<div class="fin-item-meta">Bill ' + esc(b.bill_id || '') + ' · bill date ' + esc(fmtDay(b.bill_date)) + '</div><div class="fin-badges">' + badge('st-n', 'Future-dated · QuickBooks book') + '</div>');
+      return vendorCard(b.vendor, Number(b.open_balance), '', '<div class="fin-item-meta">Bill ' + esc(b.bill_id || '') + ' · bill date ' + esc(fmtDay(b.bill_date)) + ' · Account ' + esc(accountNameOf(b) || 'Pending Amber') + '</div><div class="fin-badges">' + badge('st-n', 'Future-dated · QuickBooks book') + '</div>');
     }).join(''));
   }
   function dueBlock(f) {
@@ -516,7 +517,7 @@
     const f = pack();
     if (!f.cash && !f.dec) return empty('No finance snapshot is in the log yet. Pending Amber. No stand-in balance is shown.');
     return rhythm() + scoreLegend(f) + sourceLine(f.cash || f.dec) +
-      '<div class="sec-sub">Header cash on hand is the weekly KPI. The tiles below keep the QuickBooks book and Amber’s sheet apart.</div>' +
+      '<div class="sec-sub">The tiles below keep the QuickBooks book and Amber’s sheet apart.</div>' +
       section('Cash, AR, and AP', coreTiles(f)) +
       section('Aging buckets', f.aging ? tiles(['current_0_30', '31_45', '46_60', '60_plus'].map(function (k) {
         return tile(f.aging[k], bucketLabel(k) + (k === 'current_0_30' ? ' incl. future' : k === '60_plus' ? ' (61+ on the snapshot)' : ''));
@@ -524,6 +525,28 @@
       section('Red list', f.reds.length ? list(f.reds.map(function (r) {
         return vendorCard(r.vendor, Number(r.past_45), 'bad', '<div class="fin-item-meta">Oldest bill ' + esc(r.oldest_bill ? fmtDay(r.oldest_bill) : 'not on file') + ' · past-45 portion</div>');
       }).join('')) : pendingBox('No red-vendor list is in this snapshot.'));
+  }
+  function accountNameOf(item) {
+    return (item && (item.account || item.account_name || item.bank_account || item.draws_from)) || '';
+  }
+  function renderAccounts() {
+    const f = pack();
+    const latest = sources()[0];
+    const listed = [];
+    sources().forEach(function (snap) {
+      ((snap.payload && snap.payload.qbo_accounts) || []).forEach(function (account) {
+        if (account && account.name && listed.indexOf(account.name) < 0) listed.push(account.name);
+      });
+    });
+    if (!listed.length) return empty('No Driven bank or credit account is on the snapshots. Pending Amber.');
+    const latestAccounts = (latest && latest.payload && latest.payload.qbo_accounts) || [];
+    const rows = listed.map(function (name) {
+      const hit = latestAccounts.filter(function (account) { return account.name === name; })[0];
+      const balance = hit && hit.balance != null && hit.balance !== '' ? money(hit.balance) : 'Pending Amber';
+      return '<tr><td>' + esc(name) + '</td><td class="num">' + esc(balance) + '</td><td>Pending Amber</td><td>Pending Amber</td><td>' + esc(fmtWhen(asOf(latest))) + '</td></tr>';
+    }).join('');
+    return '<div class="sec-sub">One row per Driven account named on a snapshot. A balance, a bill, or an autopay with no account on the latest snapshot stays Pending Amber. Credit accounts are not on file. Pending Amber.</div>' +
+      '<div class="path-table-wrap"><table class="path-table"><thead><tr><th>Account</th><th>Latest balance</th><th>Autopays and 14-day bills</th><th>Cash left</th><th>Last updated</th></tr></thead><tbody>' + rows + '</tbody></table></div>';
   }
   function renderCash() {
     const f = pack();
@@ -577,6 +600,7 @@
     const note = (snap.payload && snap.payload.autopay) || f.pc.autopay || f.pd.autopay;
     let html = sourceLine(snap);
     html += '<div class="fin-note">' + esc(note || 'Autopay status is not in this snapshot. Pending Amber.') + '</div>';
+    html += '<div class="sec-sub">Account each autopay draws from: Pending Amber.</div>';
     html += section('Duplicate check', duplicateCards(f.lines));
     const notes = entries('portal_autopay_note');
     html += section('Notes on this desk', notes.length ? list(notes.map(function (s) {
@@ -650,6 +674,7 @@
       sheetLinks(p));
     html += section('Monday standing items', list([
       ['Cash by account versus the previous snapshot', 'cash'],
+      ['Accounts', 'accounts'],
       ['AP aging', 'aging'],
       ['Red list of vendors past 45-day terms', 'red'],
       ['Bills due in the next 14 days and cash left after', 'due'],
@@ -710,6 +735,7 @@
     const views = {
       overview: renderOverview,
       cash: renderCash,
+      accounts: renderAccounts,
       decisions: renderDecisions,
       aging: renderAging,
       red: renderRed,

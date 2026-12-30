@@ -1,5 +1,5 @@
 /* Driven Finance scorecard.
-   Reads cc_finance_scorecard() only. Cash is Driven cash. Trailblazers cash is not shown.
+   Reads cc_finance_scorecard() only. Cash is Driven cash.
    Net profit switches between operating income and after debt service. */
 (function (root, factory) {
   var api = factory(root);
@@ -140,8 +140,8 @@
       { key: 'revenue', label: 'Revenue', actual: income, display: money(income), target: null, floor: null, trend: ((payload && payload.months) || []).map(function (row) { return num(row.income); }), note: 'Latest month in the QuickBooks monthly P&L. No monthly revenue target is stored.' },
       { key: 'gross_profit', label: 'Gross margin $', actual: num(month.gross_profit), display: money(num(month.gross_profit)), target: null, floor: null, trend: ((payload && payload.months) || []).map(function (row) { return num(row.gross_profit); }), note: 'Gross profit dollars for the same month.' },
       { key: 'gross_margin', label: 'Gross margin %', actual: num(month.gm_pct), display: pct(num(month.gm_pct)), target: t.gross_margin && t.gross_margin.target, floor: t.gross_margin && t.gross_margin.floor, trend: ((payload && payload.months) || []).map(function (row) { return num(row.gm_pct); }), note: 'Target and floor come from the Command Center KPI targets.' },
-      { key: 'net_profit', label: profitMode === 'after_debt' ? 'After debt service (B)' : 'Operating (A)', actual: profit, display: money(profit), target: null, floor: null, trend: ((payload && payload.months) || []).map(function (row) { return num(profitMode === 'after_debt' ? row.after_debt_service : (row.adjusted_earnings != null ? row.adjusted_earnings : row.net_operating_income)); }), note: (profitMode === 'after_debt' ? 'B is operating A minus estimated principal. Interest is already in operating income. Principal is a month-end balance-drop estimate.' : 'A is net operating income plus the Trailblazers add-back.') + (profitPct == null ? '' : ' This is ' + pct(profitPct) + ' of monthly income.') },
-      { key: 'cash', label: 'Cash on hand', actual: cash, display: money(cash), target: t.cash_on_hand && t.cash_on_hand.target, floor: t.cash_on_hand && t.cash_on_hand.floor, trend: cashRows.map(function (row) { return num(row.cash_driven); }), note: 'QuickBooks book balance, unreconciled.' + (amber == null ? '' : ' Amber tracker bank balance: ' + money(amber) + '.') + ' Trailblazers cash is left out.' },
+      { key: 'net_profit', label: profitMode === 'after_debt' ? 'After debt service (B)' : 'Operating (A)', actual: profit, display: money(profit), target: null, floor: null, trend: ((payload && payload.months) || []).map(function (row) { return num(profitMode === 'after_debt' ? row.after_debt_service : (row.adjusted_earnings != null ? row.adjusted_earnings : row.net_operating_income)); }), note: (profitMode === 'after_debt' ? 'B is operating A minus estimated principal. Interest is already in operating income. Principal is a month-end balance-drop estimate.' : 'A is net operating income plus the intercompany add-back.') + (profitPct == null ? '' : ' This is ' + pct(profitPct) + ' of monthly income.') },
+      { key: 'cash', label: 'Cash on hand', actual: cash, display: money(cash), target: t.cash_on_hand && t.cash_on_hand.target, floor: t.cash_on_hand && t.cash_on_hand.floor, trend: cashRows.map(function (row) { return num(row.cash_driven); }), note: 'QuickBooks book balance, unreconciled.' + (amber == null ? '' : ' Amber tracker bank balance: ' + money(amber) + '.') + '' },
       { key: 'labor', label: 'Labor % of sales', actual: num(month.labor_pct), display: pct(num(month.labor_pct)), target: t.labor_pct_sales && t.labor_pct_sales.target, floor: t.labor_pct_sales && t.labor_pct_sales.floor, reverse: true, trend: ((payload && payload.months) || []).map(function (row) { return num(row.labor_pct); }), note: 'Monthly labor percent. Weekly labor swings because payroll posts every other week. Stored weeks: ' + laborWeeks.map(function (v) { return v == null ? '—' : pct(v); }).join(', ') + '.' },
       { key: 'ar', label: 'AR days', actual: num(payload && payload.ar_days), display: num(payload && payload.ar_days) == null ? '—' : String(num(payload.ar_days)), target: t.ar_days && t.ar_days.target, floor: t.ar_days && t.ar_days.floor, reverse: true, trend: [num(payload && payload.ar_days)], note: 'Current AR days from the QuickBooks pull. A weekly AR history is not stored.' }
     ];
@@ -224,7 +224,7 @@
         '<p class="fin-score-note">' + esc(card.note) + '</p></article>';
     }).join('');
     var tb = num(month.tb_intercompany_expense);
-    var tbNote = tb ? '<p class="fin-score-note">This month records a Trailblazers intercompany amount of ' + money(tb) + '. It is listed here and is not added to Driven cash.</p>' : '';
+    var tbNote = tb ? '<p class="fin-score-note">This month records an intercompany amount of ' + money(tb) + '. It is listed here and is not added to Driven cash.</p>' : '';
     return '<div data-fin-scorecard>' +
       '<div class="fin-score-toggle" role="group" aria-label="Profit view">' +
       '<button type="button" class="fin-tab' + (profitMode === 'operating' ? ' active' : '') + '" data-fin-profit="operating">Operating (A)</button>' +

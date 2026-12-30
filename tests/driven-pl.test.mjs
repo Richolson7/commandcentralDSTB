@@ -14,10 +14,10 @@ assert.match(driven, /floor 12%/);
 assert.doesNotMatch(driven, /state\.margin \* 12 \/ 25/);
 assert.doesNotMatch(driven, /applyMarginTarget\(28\)/);
 
-assert.match(trailblazers, /value="25"/);
-assert.match(trailblazers, /margin:\s*25/);
-assert.match(trailblazers, /applyMarginTarget\(25\)/);
-assert.match(trailblazers, /state\.margin \* 12 \/ 25/);
+assert.match(trailblazers, /drivenppl\.html/);
+assert.doesNotMatch(trailblazers, /Trailblazers/);
+assert.doesNotMatch(index, /Trailblazers/);
+assert.match(index, /Business Reviews/);
 
 assert.equal(index.includes('org-dylan'), false);
 assert.match(index, /id="tab-path"/);

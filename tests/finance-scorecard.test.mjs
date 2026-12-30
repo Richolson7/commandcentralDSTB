@@ -29,8 +29,8 @@ assert.match(operating, /After debt service \(B\)/);
 assert.match(operating, /QuickBooks book balance, unreconciled/);
 assert.match(operating, /\$40/);
 assert.doesNotMatch(operating, /\$25/);
-assert.match(operating, /Trailblazers intercompany/);
-assert.match(operating, /Trailblazers cash is left out/);
+assert.match(operating, /intercompany amount/);
+assert.doesNotMatch(operating, /Trailblazers/);
 assert.doesNotMatch(operating, /cash_tb/);
 
 const after = CCFinance.render(payload, targets, 'after_debt');
