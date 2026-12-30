@@ -12,6 +12,10 @@ Sign in with your Driven email and password or Google; the screen stays on sign-
 
 Rich can open or close a section from **Who can see a section**. Path, people, and pay start as owner-only. Everyone else on the list still sees Sales, including customer mix, and the rest of the operating tabs.
 
+## Growth Path
+
+Open **Path**. The owner-only Growth Path uses a Level 10 layout: Documents, Accountability Chart, Vision Tracker, then the remaining stages. **Accountability Chart** in the main menu opens `#path/accountability`. Vision Tracker uses V/TO headings and leaves a marked empty slot where a piece is not written yet.
+
 The private tables are in `supabase/migrations/20261202120000_command_center_private.sql`. They are not applied until Rich runs that file. Until then, sign-in can succeed and the page still refuses to load company data.
 
 ## Customer mix

@@ -378,7 +378,8 @@ body{background:var(--dk);color:var(--tx);font-family:'Barlow',sans-serif;font-s
 <div class="tabs" id="main-tabs">
   <div class="tab active" data-panel="dashboard" data-cc-section="dashboard" onclick="showPanel('dashboard',this)">Scorecard</div>
   <div class="tab" data-panel="Finance" data-cc-section="finance" onclick="showPanel('Finance',this)">Finance</div>
-  <div class="tab" id="tab-path" data-panel="path" data-cc-section="path" onclick="showPanel('path',this)">Path</div>
+  <div class="tab" id="tab-path" data-panel="path" data-cc-section="path" onclick="openPathTab(event)">Path</div>
+  <div class="tab" id="tab-accountability" data-panel="path" data-cc-section="path" onclick="openAccountabilityChart(event)">Accountability Chart</div>
   <div class="tab" id="tab-budget" data-panel="budget" data-cc-section="budget" onclick="showPanel('budget',this)">Budget</div>
   <div class="tab" data-panel="Sales" data-cc-section="sales" onclick="showPanel('Sales',this)">Sales</div>
   <div class="tab" id="tab-marketing" data-panel="marketing" data-cc-section="marketing" onclick="openMarketing(event)">Marketing</div>
@@ -821,6 +822,19 @@ function openMarketing(ev){
   const tab = document.getElementById('tab-marketing');
   showPanel('marketing', tab);
 }
+function openPathTab(ev){
+  if (ev) ev.preventDefault();
+  if (!sectionAllowed('path')) return;
+  if (location.hash !== '#path') location.hash = 'path';
+  else showPanel('path', document.getElementById('tab-path'));
+}
+function openAccountabilityChart(ev){
+  if (ev) ev.preventDefault();
+  if (!sectionAllowed('path')) return;
+  if (co!=='driven') switchCompany('driven');
+  if (location.hash !== '#path/accountability') location.hash = 'path/accountability';
+  else openPathFromHash();
+}
 
 // ══════════════════════════════════════════════════════════
 // TABS
@@ -834,10 +848,13 @@ function sectionAllowed(id){
 }
 function syncPathTab(){
   const tab = document.getElementById('tab-path');
+  const chartTab = document.getElementById('tab-accountability');
+  const pathOpen = co === 'driven' && sectionAllowed('path');
   if (tab) {
-    tab.hidden = co !== 'driven' || !sectionAllowed('path');
+    tab.hidden = !pathOpen;
     if (tab.hidden && currentTab === 'path') landOnFirstVisibleTab();
   }
+  if (chartTab) chartTab.hidden = !pathOpen;
   const reviews = document.getElementById('tab-reviews');
   if (reviews) {
     reviews.hidden = co !== 'driven' || !sectionAllowed('finance_desk');
@@ -878,10 +895,11 @@ function syncSectionJump(){
   const tabs = Array.from(document.querySelectorAll('#main-tabs .tab')).filter(tabVisible);
   sel.innerHTML = tabs.map(function(tab){
     const label = tab.textContent.replace(/\s+/g, ' ').trim();
-    return '<option value="' + tab.dataset.panel + '">' + label + '</option>';
+    const value = tab.id === 'tab-accountability' ? 'accountability' : tab.dataset.panel;
+    return '<option value="' + value + '">' + label + '</option>';
   }).join('');
   const active = tabs.find(function(tab){ return tab.classList.contains('active'); });
-  if (active) sel.value = active.dataset.panel;
+  if (active) sel.value = active.id === 'tab-accountability' ? 'accountability' : active.dataset.panel;
 }
 function markSection(){
   if (document.body) document.body.dataset.section = currentTab || 'dashboard';
@@ -928,7 +946,12 @@ function showPanel(id, el){
   if (window.marginsPause) window.marginsPause();
   if (id === 'path') {
     const h = location.hash;
-    if (h !== '#path' && !h.startsWith('#path-') && !h.startsWith('#seat-')) history.replaceState(null, '', '#path');
+    const pathHash = window.CCPath && CCPath.parsePathHash ? CCPath.parsePathHash(h) : null;
+    if (!pathHash) history.replaceState(null, '', '#path');
+    const pathTab = document.getElementById('tab-path');
+    const chartTab = document.getElementById('tab-accountability');
+    if (pathTab) pathTab.classList.toggle('active', !(h === '#path/accountability' || h.indexOf('#path/accountability') === 0));
+    if (chartTab) chartTab.classList.toggle('active', h === '#path/accountability' || h.indexOf('#path/accountability') === 0);
   } else if (id === 'budget') {
     if (location.hash !== '#budget') history.replaceState(null, '', '#budget');
   } else if (location.hash.startsWith('#path') || location.hash.startsWith('#seat-') || location.hash === '#driven-finance' || location.hash === '#budget' || location.hash === '#margins' || location.hash === '#marketing') {
@@ -1489,10 +1512,17 @@ function openPathFromHash(){
     return;
   }
   const h = location.hash;
-  if ((h === '#path' || h.startsWith('#path-') || h.startsWith('#seat-')) && sectionAllowed('path')) {
-    showPanel('path', document.getElementById('tab-path'));
-    const el = document.getElementById(decodeURIComponent(h.slice(1)));
-    if (el) requestAnimationFrame(() => el.scrollIntoView());
+  const pathHash = window.CCPath && CCPath.parsePathHash ? CCPath.parsePathHash(h) : null;
+  if (pathHash && sectionAllowed('path')) {
+    const chart = h === '#path/accountability' || h.indexOf('#path/accountability') === 0;
+    showPanel('path', document.getElementById(chart ? 'tab-accountability' : 'tab-path'));
+    const target = pathHash.targetId || (h === '#path' ? '' : decodeURIComponent(h.slice(1)));
+    if (target && window.CCPath && CCPath.scrollToPathTarget) {
+      requestAnimationFrame(() => CCPath.scrollToPathTarget(target));
+    } else {
+      const el = document.getElementById(target);
+      if (el) requestAnimationFrame(() => el.scrollIntoView());
+    }
   }
 }
 
@@ -1708,6 +1738,14 @@ CCGate.attach(db, { onReady: startCommandCenter });
 const sectionJump = document.getElementById('section-jump');
 if (sectionJump) sectionJump.addEventListener('change', function(){
   const id = sectionJump.value;
+  if (id === 'accountability') {
+    openAccountabilityChart();
+    return;
+  }
+  if (id === 'path') {
+    openPathTab();
+    return;
+  }
   const tab = document.querySelector('#main-tabs .tab[data-panel="' + id + '"]');
   if (!tab) return;
   if (id === 'findesk') openFinanceDesk();

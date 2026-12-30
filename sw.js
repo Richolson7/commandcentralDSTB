@@ -2,7 +2,7 @@
    so finance figures and API responses are never written into Cache Storage. */
 importScripts('cc-cache-policy.js');
 
-var CACHE = 'cc-shell-v1';
+var CACHE = 'cc-shell-v2';
 
 function shellUrl(name) {
   return new URL(name, self.registration.scope).toString();
