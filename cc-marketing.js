@@ -61,24 +61,24 @@
     { key: 'walks_website', label: 'Website' },
     { key: 'walks_email', label: 'Email' },
     { key: 'walks_google_ai', label: 'Google / AI search' },
-    { key: 'walks_fb_ig', label: 'Facebook' },
+    { key: 'walks_fb_ig', label: 'Facebook / Instagram' },
     { key: 'walks_marketplace', label: 'Marketplace' }
   ];
 
   var POST_FIELDS = [
     { key: 'posts_linkedin_company', label: 'LinkedIn company', planned: 3, hint: 'Tue, Wed, Fri' },
     { key: 'posts_linkedin_profile', label: "Rich's profile", planned: 2, hint: 'Mon and Thu' },
-    { key: 'posts_fb_ig', label: 'Facebook', planned: 5, hint: 'Monday through Friday, next to LinkedIn. No link in the caption.' },
+    { key: 'posts_fb_ig', label: 'Facebook and Instagram', planned: 5, hint: 'Monday through Friday, next to LinkedIn. No link in the caption.' },
     { key: 'posts_gbp', label: 'Google Business Profile', planned: 1, hint: 'Monday' },
     { key: 'posts_video', label: 'Phone video', planned: 1, hint: 'One a week' }
   ];
 
   var RHYTHM = [
-    { key: 'rhythm_monday', label: 'Monday', detail: 'Numbers reviewed right after L10. GBP post ships. Profile post 1 ships. Facebook post, no link in the caption. This week\'s batch was approved on Friday.' },
-    { key: 'rhythm_tuesday', label: 'Tuesday', detail: 'Company LinkedIn post. Facebook post, no link in the caption. Monthly blog the first Tuesday.' },
-    { key: 'rhythm_wednesday', label: 'Wednesday', detail: 'Company LinkedIn post. Facebook post, no link in the caption. Weekly phone video shot.' },
-    { key: 'rhythm_thursday', label: 'Thursday', detail: 'Profile post 2 plus the weekly video, cut for LinkedIn, Reels and Facebook. Facebook post, no link in the caption.' },
-    { key: 'rhythm_friday', label: 'Friday', detail: 'Company LinkedIn post. Facebook post, no link in the caption. Friday read: comments, replies and form fills. Draft and approve next week\'s batch for Monday through Friday.' },
+    { key: 'rhythm_monday', label: 'Monday', detail: 'Numbers reviewed right after L10. GBP post ships. Profile post 1 ships. Facebook and Instagram post, no link in the caption. This week\'s batch was approved on Friday.' },
+    { key: 'rhythm_tuesday', label: 'Tuesday', detail: 'Company LinkedIn post. Facebook and Instagram post, no link in the caption. Monthly blog the first Tuesday.' },
+    { key: 'rhythm_wednesday', label: 'Wednesday', detail: 'Company LinkedIn post. Facebook and Instagram post, no link in the caption. Weekly phone video shot.' },
+    { key: 'rhythm_thursday', label: 'Thursday', detail: 'Profile post 2 plus the weekly video, cut for LinkedIn, Reels and Facebook. Facebook and Instagram post, no link in the caption.' },
+    { key: 'rhythm_friday', label: 'Friday', detail: 'Company LinkedIn post. Facebook and Instagram post, no link in the caption. Friday read: comments, replies and form fills. Draft and approve next week\'s batch for Monday through Friday.' },
     { key: 'rhythm_ai_fix', label: 'Every week', detail: 'One AI-search fix, drafted into Friday\'s batch for the next Monday through Friday. Nothing on the site changes without an OK on that draft.' },
     { key: 'rhythm_brief', label: 'First Friday', detail: 'Monthly Driven Brief. Monthly AI visibility check goes in the numbers.' }
   ];
@@ -172,7 +172,7 @@
   var WEEKLY_CADENCE = [
     { when: 'Friday morning', item: 'Next week’s Monday–Friday batch is drafted. Rich OKs it in one pass on Friday.' },
     { when: 'Monday–Friday', item: 'LinkedIn: company page 3 posts a week, Rich’s profile 2 posts a week, daily comments on target accounts.' },
-    { when: 'Monday–Friday', item: 'Facebook, adapted from LinkedIn. No links in captions.' },
+    { when: 'Monday–Friday', item: 'Facebook and Instagram, adapted from LinkedIn. No links in captions.' },
     { when: 'Weekly', item: 'One phone video, plus the Reels plan. Google Business Profile post.' },
     { when: 'Weekly', item: 'Email nurture for new leads and dormant prospects. One owner per contact.' },
     { when: 'Monthly', item: 'The Driven Brief. One event a month as the baseline. Rich goes, plus Amber. Nothing is registered or paid without Rich’s OK.' }
@@ -195,7 +195,7 @@
     { name: 'drivensol.com SEO and custom-packaging hub', goal: 'People-business homepage, /custom-packaging hub, weekly Google Business Profile post. Nothing goes live without Rich OK.', live: 'seo' },
     { name: 'Weekly video and Reels', goal: 'One phone video a week, plus the Reels plan.', live: 'video' },
     { name: 'Email nurture', goal: 'New leads, dormant prospects, and the monthly Driven Brief. One owner per contact.', live: 'email' },
-    { name: 'Facebook', goal: 'Monday through Friday, adapted from LinkedIn. No links in captions.', live: 'social' },
+    { name: 'Facebook and Instagram', goal: 'Monday through Friday, adapted from LinkedIn. No links in captions.', live: 'social' },
     { name: 'Monthly events', goal: 'One event a month as the baseline. Rich goes, plus Amber. Nothing registered or paid without Rich OK.', live: 'events' }
   ];
 
@@ -204,7 +204,7 @@
     { n: '2', name: 'Targeted email nurture', call: 'KEEP', change: 'New-lead sequence, then dormant prospects and the monthly Driven Brief.' },
     { n: '3', name: 'drivensol.com, SEO and Google Business Profile', call: 'KEEP, fix first', change: 'GA4 and Search Console first. Line walk page and a CTA above the fold.' },
     { n: '4', name: 'Video', call: 'KEEP, 1 a week', change: 'One phone video a week.' },
-    { n: '5', name: 'Facebook', call: '5 a week', change: 'Monday through Friday, next to LinkedIn. No links in captions. 2 free link posts a month.' },
+    { n: '5', name: 'Facebook and Instagram', call: '5 a week', change: 'Monday through Friday, next to LinkedIn. No links in captions. 2 free link posts a month.' },
     { n: '6', name: 'Facebook Marketplace', call: 'TEST', change: 'Custom pallet listing. Review messages after 30 days.' },
     { n: '7', name: 'Truck capacity post', call: 'PAUSE', change: 'Until hauling rules and insurance are checked.' },
     { n: '8', name: 'Blog', call: 'MONTHLY', change: 'One post a month, with an FAQ.' },
@@ -213,7 +213,7 @@
 
   var FIXES = [
     { id: 1, sort_order: 1, title: 'Turn on GA4, Search Console and Bing Webmaster for drivensol.com. Submit the sitemap. Same ask as the plan\'s existing GA4 item.', effort: 'About 1 hour', needs_ok: 'Yes', status: 'open', status_on: null },
-    { id: 2, sort_order: 2, title: 'Confirm the facts every listing needs: street address (or service-area only), delivery area, legal name vs Driven Solutions, and the right LinkedIn, Facebook links. Brain Section 4 is still blank.', effort: '15 minutes', needs_ok: 'Yes. Rich to confirm.', status: 'open', status_on: null },
+    { id: 2, sort_order: 2, title: 'Confirm the facts every listing needs: street address (or service-area only), delivery area, legal name vs Driven Solutions, and the right LinkedIn, Facebook and Instagram links. Brain Section 4 is still blank.', effort: '15 minutes', needs_ok: 'Yes. Rich to confirm.', status: 'open', status_on: null },
     { id: 3, sort_order: 3, title: 'Finish Google Business Profile. Open Bing Places and Apple Business Connect with the same facts. Free.', effort: '2 to 3 hours over a week or two', needs_ok: 'Yes', status: 'open', status_on: null },
     { id: 4, sort_order: 4, title: 'FAQ blocks on Home, VMI, Custom Pallets, Stretch Wrap and Services. 5 to 6 real questions each, a direct answer in the first sentence. Facts from the Brain only. No made-up numbers.', effort: 'About 1 hour a page to draft', needs_ok: 'Yes, per page', status: 'open', status_on: null },
     { id: 5, sort_order: 5, title: 'Schema: add LocalBusiness with the address and service area, FAQPage on the FAQ pages, and fix the sameAs links. Whether GoDaddy lets us add custom schema is still unconfirmed.', effort: '1 to 2 hours', needs_ok: 'Yes', status: 'open', status_on: null },
@@ -708,7 +708,7 @@
     return '<section data-mkt-view-panel="rock">' +
       '<div class="mkt-card"><p class="goal-flag">Q1 2027 marketing rock</p>' +
       '<p class="path-lead">Book 26 marketing-sourced free line walks by March 31, 2027. That is 2 a week for 13 weeks. On track means at least 8 by January 31 and at least 17 by February 28. Baseline revenue ' + BASELINE_REVENUE + '.</p>' +
-      '<p class="sec-sub">Marketing-sourced means the line walk came from LinkedIn, the website, email nurture, Google or AI search, Facebook, or Marketplace.</p>' +
+      '<p class="sec-sub">Marketing-sourced means the line walk came from LinkedIn, the website, email nurture, Google or AI search, Facebook or Instagram, or Marketplace.</p>' +
       '<div class="goal-amt" data-mkt-rock-label>' + esc(rock.actual) + ' of 26</div>' +
       '<div class="mkt-track" aria-hidden="true"><div class="mkt-fill" style="width:' + pct + '%"></div><div class="mkt-mark" style="left:' + mark + '%"></div></div>' +
       '<p class="goal-note">' + esc(read) + ' The green line on the chart is line walks booked. The amber line is the on-track path through 8, 17, and 26.</p>' +
@@ -1336,7 +1336,7 @@
         else if (channel.live === 'seo') live = 'Sessions ' + (latest.website_sessions == null ? 'not entered' : latest.website_sessions) + '. GBP views ' + (latest.gbp_views == null ? 'not entered' : latest.gbp_views);
         else if (channel.live === 'video') live = 'Videos shipped ' + (latest.posts_video == null ? '—' : latest.posts_video);
         else if (channel.live === 'email') live = 'Open rate ' + (latest.email_open_rate == null ? 'not tracked' : latest.email_open_rate + '%');
-        else if (channel.live === 'social') live = 'Facebook posts ' + (latest.posts_fb_ig == null ? '—' : latest.posts_fb_ig);
+        else if (channel.live === 'social') live = 'FB/IG posts ' + (latest.posts_fb_ig == null ? '—' : latest.posts_fb_ig);
         else live = 'Events are logged outside this tab until a week records them.';
       }
       return '<tr><td class="num" data-label="#">' + (index + 1) + '</td><td data-label="Channel">' + esc(channel.name) + '</td><td data-label="Goal">' + esc(channel.goal) + '</td><td data-label="Live">' + esc(live) + '</td></tr>';
@@ -1402,7 +1402,7 @@
       '<p class="sec-sub">Locked Dec 28, 2026. Changes only at the quarterly review. Nothing posts, publishes, or sends without Rich’s OK on that draft.</p>' +
       '<div class="mkt-card"><p><b>One goal:</b> book free line walks with avatar plants. Marketing fills the calendar with line walks and supports sales. Social is support, not the engine.</p>' +
       '<p class="mkt-hint">Lead line: “We’re in the people business. Packaging is the tool to get there.” One offer: the free line walk.</p>' +
-      '<p class="mkt-hint">Channels, in order: LinkedIn first, SEO and the custom-packaging hub, one phone video a week, email nurture, then Facebook Monday through Friday.</p>' +
+      '<p class="mkt-hint">Channels, in order: LinkedIn first, SEO and the custom-packaging hub, one phone video a week, email nurture, then Facebook and Instagram Monday through Friday.</p>' +
       '<p class="mkt-hint">Q1 rock: 26 marketing-sourced free line walks by Mar 31, 2027. On track means 8 by Jan 31 and 17 by Feb 28. Paid ads stay off until after $2M revenue.</p></div></section>' +
       '<section class="mkt-stage" data-stage="calendar"><div class="kpi-sec-hdr"><div class="kpi-sec-name">Marketing schedule</div></div>' +
       '<p class="sec-sub">Weekly cadence and the Q1 2027 dated milestones.</p>' +

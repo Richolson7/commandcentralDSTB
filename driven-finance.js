@@ -782,7 +782,7 @@
       setStatus('No finance snapshot is in the log. Pending Amber.');
     } else {
       const p = top.payload || {};
-      setStatus('Latest source snapshot as of ' + esc(fmtWhen(asOf(top))) + '. ' + chip('qbo', 'QuickBooks book') + ' ' + chip('amber', 'Amber sheet') + ' ' + chip('wait', p.confirmation_status || 'Unconfirmed') + ' Header cash on hand is the weekly KPI and is a different figure.');
+      setStatus('Latest source snapshot as of ' + esc(fmtWhen(asOf(top))) + '. ' + chip('qbo', 'QuickBooks book') + ' ' + chip('amber', 'Amber sheet') + ' ' + chip('wait', p.confirmation_status || 'Unconfirmed') + '');
     }
     render();
     if (!timer) timer = setInterval(load, 60000);

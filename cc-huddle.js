@@ -12,6 +12,13 @@
     if (!isFinite(n)) return 'Pending';
     return n + '%';
   }
+  function mondayOf(date) {
+    var copy = new Date(date.getTime());
+    var day = copy.getDay();
+    var back = day === 0 ? 6 : day - 1;
+    copy.setDate(copy.getDate() - back);
+    return copy.toISOString().slice(0, 10);
+  }
   function tile(label, value) {
     return '<div class="sum-card"><div class="sum-num">' + value + '</div><div class="sum-lbl">' + label + '</div></div>';
   }
@@ -41,16 +48,21 @@
     var host = document.getElementById('role-metrics');
     if (!host || !window.CCOps) return;
     var model = await window.CCOps.load(db);
-    var annie = model && model.byPerson && (model.byPerson.Annie || model.byPerson['Annie Schutz']);
-    var annieText = annie && annie.n ? ((Math.round((annie.hours / annie.n) * 10) / 10) + ' h') : 'Pending';
+    var annie = null;
+    Object.keys((model && model.byPerson) || {}).forEach(function (name) {
+      if (/annie/i.test(name)) annie = model.byPerson[name];
+    });
+    var annieText = annie && annie.n ? ((Math.round((annie.hours / annie.n) * 10) / 10) + ' h') : (model && model.avgHours != null ? model.avgHours + ' h' : 'Pending');
     var reviews = await db.from('mkt_gbp_reviews').select('review_count, week_of').order('week_of', { ascending: false }).limit(1);
     var reviewCount = reviews.data && reviews.data[0] ? reviews.data[0].review_count : null;
     var deals = await db.from('crm_deals').select('id, stage, thank_you_sent, est_ship_date, delivered_on');
+    var weekStart = mondayOf(new Date());
     var shipped = (deals.data || []).filter(function (deal) {
-      return ['shipped', 'delivered', 'invoice_sent', 'paid'].indexOf(deal.stage) >= 0;
+      var day = String(deal.est_ship_date || deal.delivered_on || '').slice(0, 10);
+      return ['shipped', 'delivered', 'invoice_sent', 'paid'].indexOf(deal.stage) >= 0 && day >= weekStart;
     });
     var noted = shipped.filter(function (deal) { return deal.thank_you_sent === true; }).length;
-    var thankText = shipped.length ? (noted + ' of ' + shipped.length) : 'Pending';
+    var thankText = shipped.length ? (Math.round((noted / shipped.length) * 1000) / 10) + '%' : 'Pending';
     var vendors = model && model.vendors || [];
     var received = 0;
     var onTime = 0;
@@ -80,11 +92,13 @@
       var quotes = (deals.data || []).filter(function (row) {
         return row.sales_rep === name && (row.stage === 'working_on_quote' || row.stage === 'quote_sent');
       }).length;
-      return '<p class="sec-sub"><a href="https://richolson7.github.io/driven-L10/index.html#tasks">' + name + '</a>: ' +
-        follow + ' follow-ups, ' + open + ' open, ' + overdue + ' overdue, ' + done + ' done, ' + quotes + ' open quotes</p>';
-    }).join('');
-    host.innerHTML = '<div class="sec-title" style="font-size:1.2rem">Follow-ups &amp; Tasks</div>' +
-      '<div class="sec-title" style="font-size:1.2rem">What we need to do</div>' + lines;
+      return {
+        follow: '<p class="sec-sub"><a href="https://richolson7.github.io/driven-L10/huddle.html">' + name + '</a>: ' + follow + ' follow-ups, ' + overdue + ' overdue tasks, ' + quotes + ' quotes working</p>',
+        need: '<p class="sec-sub"><a href="https://richolson7.github.io/driven-L10/index.html#tasks">' + name + '</a>: ' + open + ' open, ' + overdue + ' overdue, ' + done + ' done, ' + quotes + ' open quotes</p>'
+      };
+    });
+    host.innerHTML = '<div class="sec-title" style="font-size:1.2rem">Follow-ups &amp; Tasks</div>' + lines.map(function (row) { return row.follow; }).join('') +
+      '<div class="sec-title" style="font-size:1.2rem">What we need to do</div>' + lines.map(function (row) { return row.need; }).join('');
   }
   window.CCHuddle = { open: open };
 })();
